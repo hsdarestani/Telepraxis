@@ -10,8 +10,6 @@ Version 0.1 | 2026-12-16 | Proposed, not a medical or legal approval
 | [03 Architecture](03-architecture.md) | Engineering decisions and contracts |
 | [04 Business processes](04-business-processes.md) | Clinical, operational and settlement workflows |
 | [05 Compliance](05-compliance.md) | Legal, safety, privacy and security release gates |
-| [06 Roadmap and feasibility](06-roadmap.md) | Effort, costs, sequencing and decision gates |
-| [07 INDAMED discovery](07-indamed-discovery.md) | Concrete German vendor questionnaire |
 | [08 Verification](08-verification.md) | Test strategy and definition of done |
 | [09 Evidence register](09-evidence.md) | Primary sources and limitations |
 
