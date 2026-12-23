@@ -1,0 +1,75 @@
+# Feature acceptance matrix
+
+The mode describes the exercised operation. Real means local application logic using synthetic records. Demo includes simulated external or clinical steps. Every row is partial against the complete benchmark. A passing browser example covers only its assertions in tests/examples.py. No medical approval or vendor verification.
+
+| ID | Role | Alle Funktionen | Implementation | Mode | Full target | Browser example | Limitation |
+|---|---|---|---|---|---|---|---|
+| P01 | Patientin | [Profil • Konto erstellen](https://telepraxis.smarbiz.sbs/?demo=P01) | Partial | Demo | Register, verify contact, resume on iOS/Android; own branding | Example passed | Fixed example contact and simulated delivery, one use code, PWA manifest only |
+| P02 | Patientin | [Profil • Anmeldung und Geräte](https://telepraxis.smarbiz.sbs/?demo=P02) | Partial | Demo | Expiring tokens, revoke devices, recovery verified | Example passed | Expiring practice sessions and guest revocation. No account directory |
+| P03 | Patientin | [Profil • Wohnort](https://telepraxis.smarbiz.sbs/?demo=P03) | Partial | Real | Edit and reconcile identifiers without duplicates | Example passed | City and insurance selection only |
+| P04 | Patientin | [Vorgänge • Versicherung prüfen](https://telepraxis.smarbiz.sbs/?demo=P04) | Partial | Demo | Evidence recorded; clinician confirms coverage route | Example passed | Structured evidence decision, no card reader |
+| P05 | Patientin | [Termin buchen • Versicherung](https://telepraxis.smarbiz.sbs/?demo=P05) | Partial | Demo | Correct eligibility and price disclosure per route | Example passed | Illustrative flat price only |
+| P06 | Patientin | [Vorgänge • Sorgerecht](https://telepraxis.smarbiz.sbs/?demo=P06) | Partial | Demo | Guardian authorization verified, records isolated | Example passed | Reviewed synthetic guardian request. No separate child login |
+| P07 | Patientin | [Start • Suche](https://telepraxis.smarbiz.sbs/?demo=P07) | Partial | Real | Browse supported indications; emergency warning | Example passed | Service titles only |
+| P08 | Patientin | [Start • Leistungen](https://telepraxis.smarbiz.sbs/?demo=P08) | Partial | Demo | Request is not a guarantee of document issuance | Example passed | Approval is separate |
+| P09 | Patientin | [Termin buchen](https://telepraxis.smarbiz.sbs/?demo=P09) | Partial | Real | Required data and consent validated and resumed | Example passed | Local draft, submitted version number, no question archive |
+| P10 | Patientin | [Termin buchen • Anhang](https://telepraxis.smarbiz.sbs/?demo=P10) | Partial | Demo | Authorized scan/quarantine, safe retrieval | Example passed | Only a generated text fixture can be imported. Images and PDF are preset examples. |
+| P11 | Patientin | [Termin wählen](https://telepraxis.smarbiz.sbs/?demo=P11) | Partial | Real | No double booking; timezone correct | Example passed | Transactional practice slots, no external calendar |
+| P12 | Patientin | [Sofortsprechstunde](https://telepraxis.smarbiz.sbs/?demo=P12) | Partial | Demo | Capacity-aware queue, ETA uncertainty, cancellation | Example passed | Local illustrative ETA |
+| P13 | Arzt | [Arzt • Prüfen](https://telepraxis.smarbiz.sbs/?demo=P13) | Partial | Demo | Atomic assignment, requeue if declined or timeout | Example passed | Manual reassignment, no timeout |
+| P14 | Patientin | [Termine • Kalender herunterladen](https://telepraxis.smarbiz.sbs/?demo=P14) | Partial | Demo | Device checks, expiring room access, retry | Example passed | Calendar alarm, no push delivery |
+| P15 | Patientin | [Raum • MeetOne](https://telepraxis.smarbiz.sbs/?demo=P15) | Partial | Demo | Real certified session end-to-end with verified doctor | Example passed | Animated counterpart, no remote media |
+| P16 | Patientin | [Raum • Nachrichten](https://telepraxis.smarbiz.sbs/?demo=P16) | Partial | Demo | Secure messaging; audio-only care only if legally permitted | Example passed | Preset server chat, no live audio |
+| P17 | Patientin | [Termine](https://telepraxis.smarbiz.sbs/?demo=P17) | Partial | Real | State sync and refund when applicable | Example passed | Shared server state within a synthetic practice |
+| P18 | Patientin | [Dokumente](https://telepraxis.smarbiz.sbs/?demo=P18) | Partial | Demo | Only correct patient and released version accessible | Example passed | Version checked text downloads and withdrawal. Synthetic documents |
+| P19 | Patientin | [Dokumente • Rezept](https://telepraxis.smarbiz.sbs/?demo=P19) | Partial | Demo | Signed and transmitted by clinician; verified status | Example passed | No signing service |
+| P20 | Patientin | [Privat • Rezept](https://telepraxis.smarbiz.sbs/?demo=P20) | Partial | Demo | Valid approved route and clinician signature | Example passed | No signing service |
+| P21 | Patientin | [Dokumente • AU](https://telepraxis.smarbiz.sbs/?demo=P21) | Partial | Demo | Correct eligibility, dispatch and patient copy | Example passed | No transmission |
+| P22 | Patientin | [Dokumente • Überweisung](https://telepraxis.smarbiz.sbs/?demo=P22) | Partial | Demo | Clinician-issued document or in-person handoff | Example passed | Illustrative record |
+| P23 | Patientin | [Dokumente • Einlösen](https://telepraxis.smarbiz.sbs/?demo=P23) | Partial | Demo | Approved token/eGK route, patient choice | Example passed | Choose local route |
+| P24 | Patientin | [Dokumente • Einlösen](https://telepraxis.smarbiz.sbs/?demo=P24) | Partial | Demo | Explicit selection, secure transfer, outcome reconciliation | Example passed | Choose delivery |
+| P25 | Patientin | [Dokumente • Rechnung](https://telepraxis.smarbiz.sbs/?demo=P25) | Partial | Demo | Correct invoice, secure payment, reconciliation | Example passed | Fixed test price |
+| P26 | Patientin | [Erstattung anfordern](https://telepraxis.smarbiz.sbs/?demo=P26) | Partial | Demo | Idempotent refund and visible status | Example passed | Request and admin confirmation |
+| P27 | Patientin | [Kassenvertrag prüfen](https://telepraxis.smarbiz.sbs/?demo=P27) | Partial | Demo | Eligibility, enrollment, effective dates, no false entitlements | Example passed | Example enrolment only |
+| P28 | Patientin | [Profil • Support](https://telepraxis.smarbiz.sbs/?demo=P28) | Partial | Real | Ticket creation, tracked resolution, limited access | Example passed | Server ticket |
+| P29 | Patientin | [Profil • Datenauskunft und Vorgänge](https://telepraxis.smarbiz.sbs/?demo=P29) | Partial | Demo | Export, correction, erasure subject to retention | Example passed | JSON export and request review. No legal retention engine |
+| P30 | Patientin | [Profil • Schrift](https://telepraxis.smarbiz.sbs/?demo=P30) | Partial | Real | Keyboard, screen reader, readable forms; German primary | Example passed | No formal accessibility audit |
+| P31 | Patientin | [Fachgebiet](https://telepraxis.smarbiz.sbs/?demo=P31) | Partial | Demo | Route to qualified eligible specialist; availability | Example passed | Fixed matching |
+| D01 | Arzt | [Vorgänge • Berufszulassung](https://telepraxis.smarbiz.sbs/?demo=D01) | Partial | Demo | Verify Approbation, scope, practice and KV eligibility | Example passed | Synthetic review with role decisions |
+| D02 | Arzt | [Praxiszuordnung prüfen](https://telepraxis.smarbiz.sbs/?demo=D02) | Partial | Demo | Practice grants access; revoke on departure | Example passed | Association example, no legal membership |
+| D03 | Arzt | [Praxis • Sicherer Zugang](https://telepraxis.smarbiz.sbs/?demo=D03) | Partial | Demo | Strong MFA, scoped patient access | Example passed | Challenge verified by server, no independent factor delivery |
+| D04 | Arzt | [Kalender • Sprechzeiten](https://telepraxis.smarbiz.sbs/?demo=D04) | Partial | Real | Publish availability without overlaps | Example passed | Seven day window, 15 minute intervals |
+| D05 | Arzt | [Übersicht • Prüfen](https://telepraxis.smarbiz.sbs/?demo=D05) | Partial | Real | View authorized intake, accept/decline and reason | Example passed | Shared request |
+| D06 | Arzt | [Behandlung starten](https://telepraxis.smarbiz.sbs/?demo=D06) | Partial | Demo | New/known patient rules, manual evidence path | Example passed | Manual confirmation |
+| D07 | Arzt | [Raum • MeetOne](https://telepraxis.smarbiz.sbs/?demo=D07) | Partial | Demo | Join correct encounter; fallback/escalation | Example passed | No live provider |
+| D08 | Arzt | [Akte • Nachweis](https://telepraxis.smarbiz.sbs/?demo=D08) | Partial | Demo | Only relevant records, audit access | Example passed | Fixture only |
+| D09 | Arzt | [Raum • Dokumentation](https://telepraxis.smarbiz.sbs/?demo=D09) | Partial | Demo | Authoritative medical record in PVS; corrections tracked | Example passed | Structured presets |
+| D10 | Arzt | [Freigabe • Rezept](https://telepraxis.smarbiz.sbs/?demo=D10) | Partial | Demo | Draft handoff, clinician approval, authoritative status | Example passed | Simulated signature |
+| D11 | Arzt | [Freigabe • AU](https://telepraxis.smarbiz.sbs/?demo=D11) | Partial | Demo | Rules, medical judgment and release | Example passed | No clinical rules |
+| D12 | Arzt | [Raum • Weiteres Vorgehen](https://telepraxis.smarbiz.sbs/?demo=D12) | Partial | Demo | Document disposition and next steps | Example passed | Preset choice |
+| D13 | Arzt | [Raum • Abrechnung](https://telepraxis.smarbiz.sbs/?demo=D13) | Partial | Demo | Complete clinical record; reviewed EBM/GOÄ data | Example passed | Example categories |
+| D14 | Arzt | [Abschluss • MEDICAL OFFICE](https://telepraxis.smarbiz.sbs/?demo=D14) | Partial | Demo | Validated format, accepted by practice, reconciliation | Example passed | Synthetic acknowledgement |
+| D15 | Arzt | [Praxis • Abrechnung](https://telepraxis.smarbiz.sbs/?demo=D15) | Partial | Demo | Reconciled settlement statement | Example passed | Synthetic settlement states. No vendor statements |
+| D16 | Arzt | [Vorgänge • Praxiseinladung](https://telepraxis.smarbiz.sbs/?demo=D16) | Partial | Demo | Invite eligible patient and isolate practice context | Example passed | Invite shared patient only |
+| D17 | Arzt | [Praxis • Pausieren](https://telepraxis.smarbiz.sbs/?demo=D17) | Partial | Real | No stranded appointment; revoke active tokens | Example passed | Owner can revoke all guest devices, no clinician credential expiry |
+| A01 | Verwaltung | [Vorgänge • Praxiszuordnung](https://telepraxis.smarbiz.sbs/?demo=A01) | Partial | Demo | Verified organization, role and consent boundaries | Example passed | Isolated practice sessions, no real MVZ provisioning |
+| A02 | Verwaltung | [Team • Mitarbeiterzugang](https://telepraxis.smarbiz.sbs/?demo=A02) | Partial | Demo | Least privilege and access audits | Example passed | No access enforcement |
+| A03 | Verwaltung | [Übersicht](https://telepraxis.smarbiz.sbs/?demo=A03) | Partial | Real | Capacity, wait and incident signals without excess PHI | Example passed | Aggregates from the current practice session |
+| A04 | Verwaltung | [Vorgänge • Fragebogen veröffentlichen](https://telepraxis.smarbiz.sbs/?demo=A04) | Partial | Real | Versioned publication with medical approval | Example passed | Restricted preset templates |
+| A05 | Verwaltung | [Berufszulassung prüfen](https://telepraxis.smarbiz.sbs/?demo=A05) | Partial | Demo | Expired credentials prevent new assignment | Example passed | Synthetic expiry only |
+| A06 | Verwaltung | [Übersicht • Support](https://telepraxis.smarbiz.sbs/?demo=A06) | Partial | Real | Redacted default views, scoped escalation | Example passed | Local ticket lifecycle |
+| A07 | Verwaltung | [Finanzen](https://telepraxis.smarbiz.sbs/?demo=A07) | Partial | Demo | Ledger, disputes, failed payment, invoice audit | Example passed | Claims, rejections, retries, payments, CSV and example settlement |
+| A08 | Verwaltung | [Vorgänge • Schnittstellenprüfung](https://telepraxis.smarbiz.sbs/?demo=A08) | Partial | Demo | Failed messages visible, safe retry and dedup | Example passed | Synthetic adapter state and retry |
+| A09 | Verwaltung | [Vorgänge • Kassenvertrag](https://telepraxis.smarbiz.sbs/?demo=A09) | Partial | Demo | Effective dated contract rules and audit | Example passed | No external effective date checks |
+| A10 | Verwaltung | [System • Aktivitäten](https://telepraxis.smarbiz.sbs/?demo=A10) | Partial | Real | Immutable audit events and legal retention | Example passed | Bounded export and server events, no independently immutable audit storage |
+| A11 | Verwaltung | [Vorgänge • Störungsmanagement](https://telepraxis.smarbiz.sbs/?demo=A11) | Partial | Demo | Alert, contain, communicate, recover | Example passed | Service interruption and recovery simulation |
+| A12 | Verwaltung | [Übersicht](https://telepraxis.smarbiz.sbs/?demo=A12) | Partial | Real | Aggregated metrics; no patient advertising trackers | Example passed | Session booking volumes and cancellations |
+| A13 | Verwaltung | [Team • Angebot](https://telepraxis.smarbiz.sbs/?demo=A13) | Partial | Real | Approved claims, language, availability disclaimers | Example passed | Limited catalogue, no CMS |
+| X01 | Patientin | [Vorgänge • Apothekensprechstunde](https://telepraxis.smarbiz.sbs/?demo=X01) | Partial | Demo | Separate consent, approved workflow, pharmacy settlement | Example passed | Partner referral simulation |
+| X02 | Arzt | [Arzt • Vorgänge • Laborauftrag](https://telepraxis.smarbiz.sbs/?demo=X02) | Partial | Demo | Contract eligibility, order/result and clinical follow-up | Example passed | Consent and synthetic result follow up |
+| X03 | Patientin | [Kassenvertrag prüfen](https://telepraxis.smarbiz.sbs/?demo=X03) | Partial | Demo | Signed contract and tested claims route | Example passed | Demonstration only |
+| X04 | Verwaltung | [Vorgänge • Regionale Versorgung](https://telepraxis.smarbiz.sbs/?demo=X04) | Partial | Demo | Separately negotiated and approved service | Example passed | No partner agreement |
+| X05 | Verwaltung | [Vorgänge • Bereitschaft](https://telepraxis.smarbiz.sbs/?demo=X05) | Partial | Demo | Staffed rota, escalation, measured SLA; no unsupported claim | Example passed | Rota decisions, no real staff or service level guarantee |
+| X06 | Patientin | [Profil • Rezeptanfrage](https://telepraxis.smarbiz.sbs/?demo=X06) | Partial | Demo | Separate intended-purpose/legal assessment and physician decision; otherwise disabled | Example passed | Written case, no real prescribing |
+| X07 | Patientin | [Vorgänge • Ersteinschätzung](https://telepraxis.smarbiz.sbs/?demo=X07) | Partial | Demo | Approved assessment product/workflow; MDR determination | Example passed | Manual synthetic handoff only |
+| X08 | Verwaltung | [Vorgänge • Schnittstellenprüfung](https://telepraxis.smarbiz.sbs/?demo=X08) | Partial | Demo | Second adapter passes common contract tests | Example passed | Example connection only |

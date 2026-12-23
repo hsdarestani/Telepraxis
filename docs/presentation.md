@@ -25,3 +25,14 @@ Additional verification from the repository root with PYTHONPATH=. and Chromium:
     python tests/browser_test.py tests/cases_browser.py
 
 These exercise 16 role chains with synthetic decisions, schedule conflicts and billing stages. Document download requires a current version and unrevoked access at download time. A downloaded copy cannot be withdrawn. OTP delivery is visible in the synthetic inbox, so it does not establish real identity. The manifest and service worker target installed web use and do not cache medical records. No native device certification.
+
+## Isolated examples
+
+See [presenter instructions](ashkan.md) and [acceptance matrix](acceptance.md). An owner opens /?demo=P26 or selects an entry in Alle Funktionen. Each load creates a separate practice using a per-tab random identifier bound to the owner session. Browser preferences and drafts are held in memory during the example. Reset and exit request disposal. Abandoned practices expire after one hour. No external credentials are needed. Do not enter real information.
+
+With the environment described above run
+
+    python tests/groups.py
+    python tests/browser_test.py tests/examples.py
+
+The second suite opens every example in Chromium and performs an action with an asserted result. It also checks the refund across roles, reset, owner restoration, failed handoff and retry, and restricted synthetic file import. The first suite samples T01 through T22. T18 viewport coverage is in the browser suite. No independent audit, penetration test, medical review, native device testing or vendor certification is implied. The integration selector provides four outcomes per service. Some checks are status simulations only. It is not a protocol implementation.

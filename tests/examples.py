@@ -111,7 +111,7 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('Provider failure and retry passed')
  launch('P10')
- click('Datei hinzufügen')
+ p.locator('[data-key=sampleFile] summary').click()
  f=p.locator('input[type=file]')
  f.set_input_files(dict(name='invalid.txt',mimeType='text/plain',buffer=b'bad'))
  p.get_by_text('Nur der unveränderte Musterbefund ist zulässig').wait_for()
