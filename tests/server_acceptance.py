@@ -40,3 +40,15 @@ with tempfile.TemporaryDirectory() as tmp:
     denied(401,doctor,'poll')
     assert req(doctor)[0]['data']['visits'][0]['uid'] != v['uid']
     print('Isolation, race, duplicate, consent, invite and revocation tests passed')
+    challenge=req(owner,'code',purpose='account')[0]['example']
+    assert not req(owner,'verifyCode',purpose='account',code='bad')[0]['valid']
+    assert req(owner,'verifyCode',purpose='account',code=challenge)[0]['valid']
+    assert not req(owner,'verifyCode',purpose='account',code=challenge)[0]['valid']
+    doc=dict(uid=root['data']['visits'][1]['uid'],number=3,version=1)
+    assert req(owner,'document',**doc)[0]['version']==1
+    denied(404,alien,'document',**doc)
+    denied(403,owner,'document',role=2,**doc)
+    denied(404,owner,'document',**dict(doc,version=2))
+    req(owner,'logout')
+    denied(401,owner,'poll')
+    print('OTP, logout and document access passed')

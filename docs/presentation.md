@@ -14,3 +14,14 @@ From the repository root with Python 3.11+, Playwright and Chromium, set PYTHONP
     python tests/browser_test.py tests/workflows.py
 
 Synthetic test evidence dated 2026-12-23. T02 partial role projection and practice isolation. T06 race with eight bookings and idempotent retry. T08 and T11 two distinct Chromium contexts through acceptance, room, message, document release and revocation. T13 synthetic payment and refund. T16 synthetic ticket. T18 Chromium viewport checks at 360, 375, 1024 and 1280 pixels. These are partial scenarios. No production signoff or integrated vendor pass. Public bundle and session smoke check [deployment](https://github.com/hsdarestani/beonmeet/actions/runs/51313037181).
+
+## Shared tasks and practice controls
+
+Use Vorgänge on the home screen. Choose a new case and confirm the decision. The responsible role sees an actionable item, while the originating role sees its status. Use the role chooser or a second profile with the appropriate invite. Test Laborauftrag as Arzt, Patientin and Arzt. Test Fragebogen veröffentlichen as Verwaltung, Arzt and Verwaltung. Calendar availability is under Arzt > Kalender. Claims are in Verwaltung > Finanzen after simulated practice handoff. Exported calendar files contain a fifteen minute alarm. No push notification service is implied.
+
+Additional verification from the repository root with PYTHONPATH=. and Chromium:
+
+    python tests/decisions.py
+    python tests/browser_test.py tests/cases_browser.py
+
+These exercise 16 role chains with synthetic decisions, schedule conflicts and billing stages. Document download requires a current version and unrevoked access at download time. A downloaded copy cannot be withdrawn. OTP delivery is visible in the synthetic inbox, so it does not establish real identity. The manifest and service worker target installed web use and do not cache medical records. No native device certification.
