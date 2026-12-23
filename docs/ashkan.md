@@ -26,3 +26,11 @@ Im normalen Profil unter Geräte verbinden einen Arzt einladen. Den Einmallink i
 ## Testkonto
 
 Im normalen Profil unter Konto erstellen den Beispielcode bestätigen. Unter Testkonto verwalten den Zugang erstellen. Kennung, Testpasswort und Ersatzcode werden einmal angezeigt. In einem zweiten Browser unter Profil und Testkonto verwalten anmelden. Eine Wiederherstellung ersetzt beide Codes und meldet bisherige Patienten ab. Die Praxis läuft nach 24 Stunden ab.
+
+## Gemeinsame Vorstellung
+
+Für die gemeinsame Sitzung die Einladungen der Praxis in getrennten Browserprofilen öffnen. Die Beispiele unter Alle Funktionen haben eigene Daten. Für den Dateitest nur die angebotenen Muster im Format PDF, PNG oder TXT verwenden.
+
+Nach dem Gespräch die Dokumente prüfen und freigeben. Die Patientin kann die aktuelle Fassung öffnen und bei einem Rezept den gewünschten Apothekenweg bestätigen. Bei geöffnetem Portal erfolgt die erste Rückmeldung nach etwa zwölf Sekunden, die zweite nach etwa dreißig Sekunden. Bis zur ersten Rückmeldung kann die Patientin den Auftrag stornieren. Alle Vorgänge bleiben in der Testpraxis.
+
+In der Verwaltung zeigt das Aktivitätsprotokoll die letzten Änderungen. Der JSON Export enthält zusätzlich die protokollierten Dokumentabrufe der laufenden Praxis.

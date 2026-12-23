@@ -935,7 +935,13 @@ function additions(){
  if(page===7&&progress('interrupted')===2)$('#controls')?.closest('.box')?.insertAdjacentHTML('beforebegin',tag('Video gestört · Nachrichten verfügbar'))
  if(progress('interrupted')===1&&page===0)$('main').insertAdjacentHTML('afterbegin',tag('Buchungen vorübergehend pausiert'))
 }
-function exportLog(){fileOut('Aktivitaeten.json',JSON.stringify(data.events,null,2),'application/json')}
+async function exportLog(){
+ try{
+  const {records}=await api('audit')
+  if(!records.length)return toast('Keine Aktivitäten vorhanden')
+  fileOut('Aktivitaeten.json',JSON.stringify(records,null,2),'application/json')
+ }catch{toast('Export fehlgeschlagen. Bitte erneut versuchen.')}
+}
 function calendarFile(){
  const list=data.visits.filter(v=>v.state<4&&!v.instant)
  if(!list.length)return toast('Keine geplanten Termine')

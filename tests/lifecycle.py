@@ -192,3 +192,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert actual['state']==state and len(actual['events'])==state+1
         denied(409,lambda:write(patient,'cancelRoute',uid=visit,ref=order['ref']))
     print('Decline reasons, disposition, authorization and pharmacy callbacks passed')
+    for token in (patient,doctor):
+        denied(403,lambda:send(token,'audit',role=2))
+    records=send(admin,'audit')[0]['records']
+    assert any(r['action']=='download' and r['document']==0 for r in records)
+    assert any(r['action']=='release' for r in records)
+    assert not send(other,'audit',role=2)[0]['records']

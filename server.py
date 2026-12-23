@@ -594,6 +594,13 @@ def transact(c,token,m):
             require(scope==-1,403)
             require(c.execute('delete from sessions where practice=? and role=0 and substr(token,1,16)=?',(pid,m['device'])).rowcount==1,404)
         return dict(devices=[row[0] for row in c.execute('select substr(token,1,16) from sessions where practice=? and role=0 and expires>?',(pid,now))]),None
+    if op=='audit':
+        permit(role,2)
+        rows=c.execute("""select stamp,role,op,visit,revision,null from events where practice=?
+                          union all select stamp,role,'download',visit,null,document from downloads where practice=?
+                          order by 1 desc,5 desc""",(pid,pid))
+        return dict(records=[dict(stamp=t,role=r,action=a,visit=v,revision=n,document=k)
+                             for t,r,a,v,n,k in rows]),None
     if op=='deliveries':
         permit(role,2)
         records=c.execute('select service,stamp,operation,state,body from deliveries where practice=? order by rowid desc limit 150',(pid,))
