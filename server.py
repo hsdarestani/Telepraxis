@@ -178,6 +178,14 @@ def apply(d,r,m):
         allow=['reminder asyncRx city topic','','staff incident retry question catalog connection0 connection1 connection2 connection3']
         if k=='ticket':
             require((r,f.get(k,0),p) in [(0,0,1),(2,1,2),(2,2,3),(0,3,0)],403)
+            tickets=d.setdefault('tickets',[])
+            if p==1:
+                require(len(tickets)<100,429)
+                f['topic']=number(m.get('topic',0),2)
+                tickets.insert(0,dict(number=101+len(tickets),topic=f['topic'],steps=[]))
+            elif not tickets:
+                tickets.append(dict(number=100,topic=f.get('topic',0),steps=[]))
+            tickets[0]['steps'].append(dict(status=p,actor=r,stamp=int(time.time())))
         else:
             require(k in allow[r].split(),403)
             if k in ['question','catalog','city','topic']:number(p,1 if k in ['catalog','city'] else 2)
@@ -245,6 +253,9 @@ def project(d,r):
     contract=out['flow'].get('contract')
     if contract and not contract['validFrom']<=day()<=contract['validUntil']:
         out['flow']['enrolled']=0
+    if r==1:
+        out.pop('tickets',None)
+        for key in ('topic','ticket'):out['flow'].pop(key,None)
     if r!=2:out.pop('versions',None)
     out['cases']=[x for x in out.get('cases',[]) if any(actor==r for actor,_ in routes[x['kind']])]
     for x in out['visits']:

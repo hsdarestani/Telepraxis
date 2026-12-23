@@ -18,3 +18,11 @@ Nur die vorgegebenen Testdaten verwenden. Zahlungen, medizinische Dokumente, Zus
 Für [Befund beifügen](https://telepraxis.smarbiz.sbs/?demo=P10) unter Datei hinzufügen den Musterbefund speichern und genau diese Datei auswählen. Andere Inhalte werden abgewiesen.
 
 [Alle Beispiele und Grenzen](acceptance.md)
+
+## Zwei Browser
+
+Im normalen Profil unter Geräte verbinden einen Arzt einladen. Den Einmallink in einem anderen Browserprofil öffnen. Als Patientin ins Wartezimmer gehen. Als Arzt die Behandlung starten und den Nachweis bestätigen. Beide Seiten wählen Video verbinden und erlauben die Geräte. Nur Testmaterial und fiktive Nachrichten verwenden. Die direkte WebRTC Verbindung benötigt einen erreichbaren Gegenpart. Es gibt keinen TURN Dienst. MeetOne bleibt simuliert.
+
+## Testkonto
+
+Im normalen Profil unter Konto erstellen den Beispielcode bestätigen. Unter Testkonto verwalten den Zugang erstellen. Kennung, Testpasswort und Ersatzcode werden einmal angezeigt. In einem zweiten Browser unter Profil und Testkonto verwalten anmelden. Eine Wiederherstellung ersetzt beide Codes und meldet bisherige Patienten ab. Die Praxis läuft nach 24 Stunden ab.

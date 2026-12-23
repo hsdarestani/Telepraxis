@@ -403,7 +403,11 @@ function modules(keys){return keys.split(' ').map(k=>{
  }
 let a=actions[k],p=progress(k),last=a.length-3;return fold(k,a[0],'<p>'+a[1]+'</p>'+bar(p/last*100)+(p===last?tag(a.at(-1)):primary(a[p+2],"advanceFlow('"+k+"')"))+(k==='asyncRx'&&p?btn('Anfrage stellen','start(1);draft.async=true;render()'):'')+(k==='guardian'&&p===last?btn('Termin für Mia','start();draft.child=true;render()'):'')+(k==='access'?btn('Abmelden','go(15)'):''))}).join('')}
 function update(k,v,label){state()[k]=v;save(label);render()}
-function support(){let p=progress('ticket');return fold('ticket','Support',(!p&&!role?select('Anliegen',['Termin','Abrechnung','Technik'],progress('topic'),"state().topic=+this.value")+primary('Anfrage senden',"update('ticket',1,'Anfrage erfasst')"):!p?'Keine Anfragen':tag('Nr. 102 · '+['Termin','Abrechnung','Technik'][progress('topic')])+' '+tag(['','Offen','In Bearbeitung','Gelöst'][p])+row(role===2&&p<3?btn(p===1?'Übernehmen':'Lösen',"update('ticket',"+(p+1)+",'Support aktualisiert')"):!role&&p===3?btn('Schließen',"update('ticket',0,'Anfrage geschlossen')"):'')),false)}
+function ticketHistory(){
+ const topics=['Termin','Abrechnung','Technik'],states=['Geschlossen','Eingegangen','In Bearbeitung','Gelöst']
+ return (data.tickets||[]).map(t=>fold('ticket'+t.number,'Nr. '+t.number+' · '+topics[t.topic],t.steps.map(e=>'<p>'+stamp(e.stamp)+' · '+roles[e.actor]+' · '+states[e.status]+'</p>').join(''),false)).join('')
+}
+function support(){let p=progress('ticket');return fold('ticket','Support',(!p&&!role?select('Anliegen',['Termin','Abrechnung','Technik'],progress('topic'),"state().topic=+this.value")+primary('Anfrage senden',"update('ticket',1,'Anfrage erfasst')"):!p?'Keine Anfragen':tag('Nr. '+(data.tickets?.[0]?.number||100)+' · '+['Termin','Abrechnung','Technik'][progress('topic')])+' '+tag(['','Offen','In Bearbeitung','Gelöst'][p])+row(role===2&&p<3?btn(p===1?'Übernehmen':'Lösen',"update('ticket',"+(p+1)+",'Support aktualisiert')"):!role&&p===3?btn('Schließen',"update('ticket',0,'Anfrage geschlossen')"):'')),false)+ticketHistory()}
 function item(i,k,val,msg){data.visits[i][k]=val;save(msg);render()}
 function redeem(i){let v=data.visits[i];return fold('rx'+i,'Rezept einlösen · '+person(v),v.redeemed?tag(v.route?'Versendet':'Abholung bestätigt'):select('Apotheke',['Apotheke am Park','Versandapotheke'],v.route||0,"data.visits["+i+"].route=+this.value")+primary('Übermittlung erlauben',"item("+i+",'redeemed',true,'Rezept übermittelt')"))}
 function billing(i){let v=data.visits[i],p=v.pay||0;if(!v.ins||(!p&&v.state===5))return ''
@@ -659,7 +663,7 @@ function boot(){
 if(online){
  changeRole=r=>request('start',{role:r},()=>{draft=null;go()},'')
  transition=(i,s)=>withVisit('transition',i,{target:s,verified:s===3,proof:data.visits[i].proof||0},()=>go(s===2||s===3?7:1,i),states[s])
- update=(k,v,label)=>request('setting',{key:k,value:v},render,label)
+ update=(k,v,label)=>request('setting',{key:k,value:v,topic:progress('topic')},render,label)
  advanceFlow=k=>update(k,progress(k)+1,actions[k][0])
  connect=n=>update('connection'+n,1,'Verbindung geprüft')
  pause=()=>request('availability',{open:!data.open,off:data.off})

@@ -100,3 +100,31 @@ with tempfile.TemporaryDirectory() as tmp:
     denied(403,op='login',name=name,secret=account['password'])
     assert req(op='login',name=name,secret=renewed['password'])[1]
     print('Account registration, session scope, revocation and single-use recovery passed')
+    denied(401,patient,'poll')
+    patient=join(0)
+    def setting(actor,value,topic=0):
+        return change(actor,'setting',key='ticket',value=value,topic=topic)
+    setting(patient,1,2)
+    assert req(admin)[0]['data']['tickets'][0]['topic']==2
+    assert 'tickets' not in req(doctor)[0]['data']
+    denied(403,doctor,'setting',role=2,key='ticket',value=2,rev=req(doctor)[0]['rev'],rid=s.uid())
+    denied(403,admin,'setting',key='ticket',value=3,rev=req(admin)[0]['rev'],rid=s.uid())
+    setting(admin,2);setting(admin,3);setting(patient,0)
+    denied(422,patient,'setting',key='ticket',value=1,topic=9,rev=req(patient)[0]['rev'],rid=s.uid())
+    tickets=setting(patient,1,1)['data']['tickets']
+    assert [t['topic'] for t in tickets]==[1,2]
+    assert [e['status'] for e in tickets[1]['steps']]==[1,2,3,0]
+    print('Ticket history, scope, recovery and repeat requests passed')
+    shift=dict(day=s.day(1),start=12,end=16,mode='open')
+    change(doctor,'schedule',**shift)
+    change(doctor,'schedule',**shift)
+    slots=req(patient)[0]['data']['schedule'][s.day(1)]
+    assert slots.count('09:15')==1
+    denied(403,patient,'schedule',role=1,rev=req(patient)[0]['rev'],rid=s.uid(),**shift)
+    denied(422,doctor,'schedule',rev=req(doctor)[0]['rev'],rid=s.uid(),**dict(shift,end=10))
+    denied(409,doctor,'schedule',rev=req(doctor)[0]['rev'],rid=s.uid(),**dict(shift,mode='close',end=19))
+    change(doctor,'schedule',**dict(shift,mode='close'))
+    assert '09:15' not in req(patient)[0]['data']['schedule'][s.day(1)]
+    with patch.object(s.time,'time',return_value=now+86460):
+        denied(401,patient,'poll')
+    print('Schedule conflict, deduplication, publish, expiry and recovery passed')
