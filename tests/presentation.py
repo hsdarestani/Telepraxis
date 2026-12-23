@@ -9,6 +9,7 @@ with sync_playwright() as pw:
   p.goto(sys.argv[1])
   p.set_default_timeout(2200)
   def check():
+   p.wait_for_function('!busy')
    assert not errors,errors
    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),p.locator('main').inner_text()[:70]
   def click(t):

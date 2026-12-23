@@ -1,0 +1,43 @@
+import os,server,tempfile,threading,sys,runpy
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+class Local(server.Handler):
+ def do_GET(self):
+  self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(Path('index.html').read_bytes())
+with tempfile.TemporaryDirectory() as tmp:
+ server.DB=tmp+'/test.db';server.init()
+ http=server.ThreadingHTTPServer(('127.0.0.1',0),Local)
+ url=os.environ['TP_ORIGIN']='http://localhost:'+str(http.server_port)
+ threading.Thread(target=http.serve_forever,daemon=True).start()
+ if len(sys.argv)>1:
+  script=sys.argv[1];sys.argv=[script,url];runpy.run_path(script);sys.exit()
+ with sync_playwright() as pw:
+  b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
+  errors=[]
+  def open_page(link):
+   p=b.new_page(reduced_motion='reduce')
+   p.set_default_timeout(6000)
+   p.on('pageerror',lambda e:errors.append(str(e)))
+   p.on('response',lambda r:print('http',r.status) if r.status>=400 else None)
+   p.goto(link);p.locator('nav').wait_for();return p
+  def click(p,t):
+   p.get_by_text(t,exact=True).first.click()
+   p.wait_for_function('!busy')
+   assert not errors,errors
+  a=open_page(url)
+  click(a,'Profil');click(a,'Geräte verbinden')
+  a.locator('details[data-key=devices] button').nth(1).click()
+  link=a.locator('#invite input').input_value()
+  d=open_page(link)
+  assert d.locator('header select').count()==0
+  click(a,'Start');click(a,'Termin buchen');click(a,'Weiter');click(a,'09:00');click(a,'Weiter');a.check('#agree');click(a,'Termin anfragen')
+  click(d,'Annehmen');a.wait_for_function('data.visits[0].state===1');click(a,'Wartezimmer');click(a,'Senden')
+  click(d,'Behandlung starten');click(d,'Bestätigen und starten')
+  d.locator('input').first.check();click(d,'Behandlung abschließen');click(d,'Signieren und freigeben')
+  a.wait_for_function('data.visits[0].state===4')
+  click(a,'Dokumente');click(a,'Öffnen')
+  assert a.get_by_text('Rezept',exact=True).count()
+  d.on('dialog',lambda dialog:dialog.accept());click(d,'Widerrufen')
+  a.wait_for_function('data.visits[0].revoked')
+  assert not errors,errors
+  print('two browser workflow OK')

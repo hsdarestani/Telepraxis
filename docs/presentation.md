@@ -1,1 +1,16 @@
-Open index.html in Chromium. Synthetic browser-only presentation. No patient information, remote video, medical signatures, billing or integrations. Roles are views sharing localStorage within one browser, not authorization. Reset via Profil. Run python tests/presentation.py file://$PWD/index.html after installing Python Playwright and its Chromium browser. Bundled Lucide and Animate.css licenses appear at the end of index.html.
+# Telepraxis presentation environment
+
+Use synthetic cases only. The initial browser controls a 24 hour practice and can switch roles. In Profil, Praxis or System open Geräte verbinden. Choose a role and open the one time link within ten minutes in a different browser profile. Andere Geräte trennen revokes all guests. The patient and physician can exchange preset messages. Clinical signing, external services, claims and payments remain simulated. Never enter patient records. Local file mode remains standalone.
+
+The API requires TP_MODE=synthetic and TP_ORIGIN. Run behind TLS with a same origin /api proxy. Use a private database directory. The standard library HTTP service and SQLite are presentation infrastructure only. Project architecture in 03 remains the target. An expired practice is cleaned up on a subsequent new session. No live medical identity, MFA or production retention guarantees.
+
+## Repeatable checks
+
+From the repository root with Python 3.11+, Playwright and Chromium, set PYTHONPATH=. and optionally CHROME to Chromium. Run:
+
+    python tests/server_acceptance.py
+    python tests/browser_test.py
+    python tests/browser_test.py tests/presentation.py
+    python tests/browser_test.py tests/workflows.py
+
+Synthetic test evidence dated 2026-12-23. T02 partial role projection and practice isolation. T06 race with eight bookings and idempotent retry. T08 and T11 two distinct Chromium contexts through acceptance, room, message, document release and revocation. T13 synthetic payment and refund. T16 synthetic ticket. T18 Chromium viewport checks at 360, 375, 1024 and 1280 pixels. These are partial scenarios. No production signoff or integrated vendor pass. Public bundle and session smoke check [deployment](https://github.com/hsdarestani/beonmeet/actions/runs/51313037181).

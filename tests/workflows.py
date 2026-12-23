@@ -9,6 +9,7 @@ with sync_playwright() as pw:
   p.emulate_media(reduced_motion="reduce");p.goto(sys.argv[1])
   p.set_default_timeout(1200)
   def check():
+   p.wait_for_function('!busy')
    assert not errors,errors
    p.evaluate("""()=>{for(const element of document.querySelectorAll('[onclick],[onchange]'))for(const k of ['onclick','onchange']) if(element.hasAttribute(k)) new Function(element.getAttribute(k))}""")
    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -28,5 +29,5 @@ with sync_playwright() as pw:
   role(0);click('Sofortsprechstunde');click('Warteliste prüfen');click('Angaben bestätigen und einreihen')
   role(1);click('Prüfen');click('Neu zuweisen');click('Annehmen');role(0);click('Wartezimmer');click('Senden')
   role(1);click('Behandlung starten');click('Bestätigen und starten');click('Senden');click('Gespräch beenden');click('Gespräch öffnen')
-  role(0);click('Profil');section('asyncRx');click('Fragebogen anfordern');click('Anfrage stellen');click('Weiter');p.check('#agree');click('Termin anfragen');role(1);click('Annehmen');click('Anfrage bearbeiten');click('Behandlung abschließen');click('Signieren und freigeben');click('An MEDICAL OFFICE senden')
+  role(0);click('Profil');section('asyncRx');click('Fragebogen anfordern');click('Anfrage stellen');click('Weiter');p.check('#agree');click('Termin anfragen');role(1);click('Annehmen');click('Anfrage bearbeiten');click('Bestätigen und starten');click('Behandlung abschließen');click('Signieren und freigeben');click('An MEDICAL OFFICE senden')
   print(width,'extended OK')
