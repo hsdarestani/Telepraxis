@@ -406,7 +406,7 @@ def fixture(key):
     if key=='P25':v.update(ins=1,pay=0)
     if key=='P26':v.update(ins=1,pay=1,state=5)
     if key=='A06':d['flow'].update(ticket=1,topic=1)
-    if key=='A10':d['events']=['09:30 · Arzt · Freigabe','09:15 · Patientin · Buchung']
+
     if key in ('A05','D02','P27','X03'):
         kind={'A05':'accessReview','D02':'practice'}.get(key,'benefits')
         case_action(d,routes[kind][0][0],dict(kind=kind,choice=0))
@@ -493,7 +493,14 @@ def example_session(c,token,m):
         require(c.execute('select count(*) from practices where expires>?',(now,)).fetchone()[0]<10000,429)
         require(c.execute("select count(*) from practices where id like ? and expires>?",(parent[0]+':%',now)).fetchone()[0]<200,429)
         pid=parent[0]+':'+uid()
-        c.execute('insert into practices values(?,?,?,?)',(pid,0,json.dumps(d),now+3600))
+        revision=0
+        if m['feature']=='A10':
+            visit=d['visits'][1]['uid']
+            for stamp,actor,action,label in [(now-1200,0,'book','Patientin · Buchung'),(now-300,1,'release','Arzt · Freigabe')]:
+                revision+=1
+                c.execute('insert into events values(?,?,?,?,?,?)',(pid,revision,stamp,actor,action,visit))
+                d['events'].insert(0,dt.datetime.fromtimestamp(stamp,zone).strftime('%H:%M')+' · '+label)
+        c.execute('insert into practices values(?,?,?,?)',(pid,revision,json.dumps(d),now+3600))
         c.execute('insert into sessions values(?,?,?,?)',(digest(isolated),pid,-1,now+3600))
         m=dict(m,op='start')
     require(m['op']!='join',403)

@@ -76,6 +76,11 @@ with sync_playwright() as pw:
   elif k in ('D15','A10'):
    with p.expect_download() as save:click('CSV herunterladen' if k=='D15' else 'Aktivitäten exportieren')
    assert save.value.path().stat().st_size>10
+   if k=='A10':
+    import json
+    records=json.loads(save.value.path().read_text())
+    assert [x['action'] for x in records]==['release','book']
+    assert records[0]['visit']==records[1]['visit']
   elif k=='D17':click('Pausieren');assert not p.evaluate('data.open')
   elif k=='A02':click('Einladen');click('Termine freigeben');click('Zugang entziehen');assert p.evaluate('data.flow.staff')==3
   elif k in ('A03','A12'):
