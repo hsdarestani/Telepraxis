@@ -111,6 +111,10 @@ def apply(d,r,m):
         jobs=d.setdefault('jobs',{})
         jobs[k]=provider.submit(m['service'],m['outcome'],jobs.get(k,{}))
         return ''
+    if d.get('example'):
+        for service in provider.dependencies(m):
+            status=d.get('jobs',{}).get(str(service),{}).get('status','success')
+            require(status=='success',{'pending':425,'rejected':424,'error':502}.get(status,422))
     if op=='case':return case_action(d,r,m)
     if op=='schedule':
         permit(r,1,2);calendar_action(d,m);return ''
@@ -242,11 +246,24 @@ def fixture(key):
     if key=='P26':v.update(ins=1,pay=1,state=5)
     if key=='A06':d['flow'].update(ticket=1,topic=1)
     if key=='A10':d['events']=['09:30 · Arzt · Freigabe','09:15 · Patientin · Buchung']
+    if key in ('A05','D02','P27','X03'):
+        kind={'A05':'accessReview','D02':'practice'}.get(key,'benefits')
+        case_action(d,routes[kind][0][0],dict(kind=kind,choice=0))
     if key=='P09':d['flow'].update(question=1,qversion=2)
     d['example']=key
     return d
 
 class MockProvider:
+    def dependencies(self,m):
+        op=m['op']
+        if op=='case':
+            return {'coverage':[6],'lab':[16],'accessReview':[10],'region':[17],
+                    'pharmacy':[15],'benefits':[14],'connector':[2,3]}.get(m['kind'],[])
+        if op=='release':
+            return [n+4 for n in (0,1) if n in m['docs']]
+        return {'handoff':[1,2,3],'payment':[8,11],'redeem':[13],'claim':[7],
+                'message':[9],'verify':[10],'book':[12]}.get(op,[])
+
     def submit(self, service, outcome, previous):
         require(type(service) is int and 1<=service<=18)
         require(outcome in ('pending','rejected','error','success'))

@@ -342,6 +342,7 @@ function exampleBar(){
  let k=data.example
  if(!k&&page!==0)return
  let controls=btn('Alle Funktionen','showExamples()','clipboard-list')
+ if(k==='P26'&&data.visits[0]?.pay===2&&role===0)controls+=primary('Erstattung prüfen',"request('start',{role:2},()=>{go(2);document.querySelector('details').open=true},'')")
  if(k)controls+=demo+'<b>'+k+' · '+examples[k]+'</b>'+btn('Neu starten','location.reload()')+btn('Beenden',"location.assign('/')")+btn('Schnittstellen','providerDialog()')
  $('main').insertAdjacentHTML('afterbegin','<div class="row exampleBar">'+controls+'</div>')
 }
@@ -361,10 +362,11 @@ function simulate(i){
 async function launchExample(k){
  let kind=casesById[k],target=destinations[k]||0
  let r=kind?+workflows[kind][1][0]:k[0]==='A'?2:k[0]==='D'||k==='P13'?1:0
+ if(['A05','D02','P27','X03'].includes(k))r=+workflows[kind][1][1]
  exampleToken=crypto.randomUUID()
  ingest(await api('example',{feature:k,role:r}))
  service=({P19:4,P21:5,P04:6,A07:7,P20:8,P15:9,D07:9,D06:10,P25:11,P26:11,P14:12,P23:13,P24:13,X03:14,X01:15,X02:16,X04:17})[k]||1
- if(kind)return openTask(kind)
+ if(kind)return openTask(kind,entries()[0]?.id)
  if([4,5,12].includes(target)){start();if(target!==4)go(target);return}
  if(typeof target==='string'){
   go(target==='staff'||target==='editor'?1:target==='ticket'&&role===2?0:/^(rx|bill)/.test(target)?2:3)
@@ -393,7 +395,7 @@ async function request(op,args={},done=render,msg='Gespeichert'){
  catch(e){
  if(e===401)return closed()
  if(e===409){try{ingest(await api('start'));go()}catch{}}
- toast(({403:'Aktion nicht verfügbar',409:'Stand aktualisiert. Bitte erneut prüfen.',422:'Bitte Angaben und Verfügbarkeit prüfen.'})[e]||'Verbindung prüfen und erneut versuchen.')
+ toast(({425:'Übertragung ausstehend',424:'Anfrage abgelehnt',502:'Dienst nicht erreichbar',403:'Aktion nicht verfügbar',409:'Stand aktualisiert. Bitte erneut prüfen.',422:'Bitte Angaben und Verfügbarkeit prüfen.'})[e]||'Verbindung prüfen und erneut versuchen.')
  }finally{lock(false)}
 }
 function closed(){revision=-1;stream?.getTracks().forEach(t=>t.stop());$('header').innerHTML='';$('main').innerHTML=box(title('Sitzung beendet')+btn('Neu starten','location.reload()'))}
@@ -485,14 +487,14 @@ const entries=()=>data.cases||[],mine=x=>!x.closed&&+workflows[x.kind][1][x.step
 const stamp=n=>new Date(n*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})
 function submitCase(kind,cid=''){
  let choice=+$('#choice').value
- request('case',{kind,case:cid,choice},()=>go(21),'Vorgang gespeichert')
+ request('case',{kind,case:cid,choice},()=>exampleToken?openTask(kind,cid||entries()[0].id):go(21),'Vorgang gespeichert')
 }
 function openCase(kind,cid=''){
  let def=workflows[kind],x=entries().find(e=>e.id===cid),steps=x?.steps||[],j=steps.length
  let content=title(def[0])+(['staffing','catalogue','incidentCase','consent','family','clinicInvite'].includes(kind)?'':demo)+bar(100*j/def[1].length)
  content+=steps.map((s,i)=>box('<small>'+stamp(s.at)+' · '+roles[s.actor]+'</small><h3>'+def[i+2][s.choice]+'</h3>')).join('')
  if(!x||mine(x))content+=box(select('Entscheidung',def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check'))
- else if(!x.closed)content+=tag('Zuständig · '+roles[+def[1][j]])
+ else if(!x.closed)content+=tag('Zuständig · '+roles[+def[1][j]])+(exampleToken?btn('Als '+roles[+def[1][j]]+' fortfahren','nextActor('+def[1][j]+')'):'')
  else if(x.denied)content+=tag('Nicht freigegeben')
  else{
  content+=tag('Abgeschlossen')
@@ -502,6 +504,7 @@ function openCase(kind,cid=''){
  return '<div class="panel">'+btn('Alle Vorgänge','go(21)')+content+'</div>'
 }
 let selectedCase='',selectedKey='',chosenDate=1
+function nextActor(r){request('start',{role:r},render,'')}
 function openTask(k,c=''){selectedCase=c;selectedKey=k;go(22)}
 function taskRow(x){
  let def=workflows[x.kind],n=x.steps.length
@@ -545,7 +548,7 @@ function analytics(){
  return box(row(tag('Warteliste · '+active)+tag('Stornoquote · '+Math.round(100*cancelled/Math.max(1,total))+' %')+tag('Fragebogen · Version '+(progress('qversion')||1)))+services.map(([name],i)=>{let n=data.visits.filter(x=>x.type===i).length;return '<b>'+name+' · '+n+'</b>'+bar(100*n/Math.max(1,total))}).join(''))
 }
 function additions(){
- if(page===3&&online&&!exampleToken)$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
+ if(page===3&&online&&(!exampleToken||data.example==='D17'))$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
  if(!online)return
  if(page===0){
  let count=entries().filter(mine).length
@@ -596,6 +599,7 @@ async function checkCode(k){
  }catch{toast('Erneut versuchen')}
 }
 async function signOut(){
+ if(exampleToken)return location.assign('/')
  try{await api('logout');closed()}catch{toast('Verbindung prüfen')}
 }
 async function downloadDoc(n,i){
