@@ -14,6 +14,7 @@ def init():
     with closing(sqlite3.connect(DB)) as c:
         c.executescript("""
         pragma journal_mode=WAL;
+        create table if not exists accounts(practice text primary key,name text unique,password text,recovery text);
         create table if not exists media(room text primary key,call text,offer text,answer text,expires integer);
         create table if not exists codes(id text primary key,value text,expires integer,attempts integer,practice text);
         create table if not exists downloads(practice text,visit text,stamp integer,role integer,document integer);
@@ -374,6 +375,21 @@ def transact(c,token,m):
     now=int(time.time());op=m['op'];new=None
     require(isinstance(op,str))
     session=c.execute('select practice,role from sessions where token=? and expires>?',(digest(token),now)).fetchone()
+    if op in ('login','recover'):
+        require('exampleToken' not in m,403)
+        name=m['name'];secret=m['secret']
+        require(type(name) is str and type(secret) is str and 8<=len(secret)<=80)
+        account=c.execute('select a.practice,a.password,a.recovery from accounts a join practices p on p.id=a.practice where a.name=? and p.expires>?',(name,now)).fetchone()
+        require(account and secrets.compare_digest(account[2 if op=='recover' else 1],digest(secret)),403)
+        pid=account[0]
+        if op=='recover':
+            password=secrets.token_urlsafe(18);recovery=secrets.token_urlsafe(24)
+            c.execute('update accounts set password=?,recovery=? where name=?',(digest(password),digest(recovery),name))
+            c.execute('delete from sessions where practice=? and role=0',(pid,))
+            return dict(name=name,password=password,recovery=recovery),None
+        new=secrets.token_urlsafe(32)
+        c.execute('insert into sessions values(?,?,0,(select expires from practices where id=?))',(digest(new),pid,pid))
+        return dict(ok=True),new
     if op=='join':
         invite=digest(m['invite'])
         session=c.execute('select practice,role from invites where token=? and expires>?',(invite,now)).fetchone()
@@ -381,7 +397,7 @@ def transact(c,token,m):
     elif op=='start' and not session:
         for table in ('sessions','invites','practices'):
             c.execute('delete from '+table+' where expires<=?',(now,))
-        for table in ('events','receipts','codes','downloads'):
+        for table in ('events','receipts','codes','downloads','accounts'):
             c.execute('delete from '+table+' where practice not in(select id from practices)')
         require(c.execute("select count(*) from practices where instr(id,':')=0").fetchone()[0]<2000,429)
         session=(uid(),-1);new=secrets.token_urlsafe(32)
@@ -408,6 +424,19 @@ def transact(c,token,m):
             c.execute('update practices set revision=?,body=? where id=?',(rev,json.dumps(d),pid))
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,'queue',''))
     if op=='provider':require(scope==-1,403)
+    if op in ('register','devices','removeDevice'):
+        permit(role,0)
+        require('example' not in d,403)
+        if op=='register':
+            require(scope==-1 and d['flow'].get('account')==2,403)
+            require(not c.execute('select 1 from accounts where practice=?',(pid,)).fetchone(),409)
+            name='Demo'+uid()[:12];password=secrets.token_urlsafe(18);recovery=secrets.token_urlsafe(24)
+            c.execute('insert into accounts values(?,?,?,?)',(pid,name,digest(password),digest(recovery)))
+            return dict(name=name,password=password,recovery=recovery),None
+        if op=='removeDevice':
+            require(scope==-1,403)
+            require(c.execute('delete from sessions where practice=? and role=0 and substr(token,1,16)=?',(pid,m['device'])).rowcount==1,404)
+        return dict(devices=[row[0] for row in c.execute('select substr(token,1,16) from sessions where practice=? and role=0 and expires>?',(pid,now))]),None
     if op=='signal':
         permit(role,0,1)
         v=next((v for v in d['visits'] if v['uid']==m['uid']),None)

@@ -408,7 +408,7 @@ function item(i,k,val,msg){data.visits[i][k]=val;save(msg);render()}
 function redeem(i){let v=data.visits[i];return fold('rx'+i,'Rezept einlösen · '+person(v),v.redeemed?tag(v.route?'Versendet':'Abholung bestätigt'):select('Apotheke',['Apotheke am Park','Versandapotheke'],v.route||0,"data.visits["+i+"].route=+this.value")+primary('Übermittlung erlauben',"item("+i+",'redeemed',true,'Rezept übermittelt')"))}
 function billing(i){let v=data.visits[i],p=v.pay||0;if(!v.ins||(!p&&v.state===5))return ''
 return fold('bill'+i,'Rechnung · '+date(v.day),'<p>'+ins[v.ins]+' · 35,00 € · '+services[v.type][0]+'</p>'+tag(['Offen','Bezahlt','Erstattung beantragt','Erstattet'][p])+row(!p&&role===0?primary('Mit Karte bezahlen',"item("+i+",'pay',1,'Zahlung bestätigt')"):p===1&&v.state===5?btn('Erstattung anfordern',"item("+i+",'pay',2,'Erstattung beantragt')"):p===2&&role===2?btn('Erstatten',"item("+i+",'pay',3,'Erstattung abgeschlossen')"):'')+(p?btn('Beleg öffnen','go(16,'+i+')','receipt-text'):''))}
-function patientMore(){return box(select('Wohnort',['Berlin','Potsdam'],progress('city'),"update('city',+this.value,'Profil gespeichert')")+btn(data.large?'Normale Schrift':'Größere Schrift','fontSize()')+modules('account access proof guardian benefit reminder assist triage asyncRx privacy')+support())}
+function patientMore(){return (online&&!exampleToken?btn('Testkonto verwalten','accountDialog()'):'')+box(select('Wohnort',['Berlin','Potsdam'],progress('city'),"update('city',+this.value,'Profil gespeichert')")+btn(data.large?'Normale Schrift':'Größere Schrift','fontSize()')+modules('account access proof guardian benefit reminder assist triage asyncRx privacy')+support())}
 function adminMore(){if(!page)return box(tag('Auslastung · '+(times.length-data.off.length)+' von 6 Zeiten geöffnet')+bar(data.open?(6-data.off.length)*100/6:0)+support()+modules('incident rota'))
 if(page===1)return box(modules('group staff policy kv')+fold('editor','Leistungen und Fragebogen',select('Zusatzfrage',['Keine','Bisher behandelt?','Vorbefund vorhanden?'],progress('question'),"state().pending=+this.value")+primary('Prüfen und veröffentlichen',"update('question',state().pending??0,'Fragebogen veröffentlicht')")+select('Angebot',['Alle Leistungen','Nur Sprechstunde'],progress('catalog'),"update('catalog',+this.value,'Angebot aktualisiert')"),false))
 if(page===2)return box(data.visits.map((v,i)=>billing(i)).join('')||'Keine offenen Zahlungen')
@@ -788,6 +788,27 @@ function calendarFile(){
 function taskLink(kind,x){
  const link=btn(workflows[kind][0],"openTask('"+kind+"','"+(x?.id||'')+"')",'clipboard-list','task')
  return link+(kind==='family'&&progress('guardian')===2?btn('Termin für Mia','start();draft.child=true;render()'):'')
+}
+function accountDialog(){
+ const d=document.createElement('dialog')
+ d.className='directory'
+ d.innerHTML=title('Testkonto')+demo+'<div id="accountResult" role="status"></div>'+(
+ owner?row(btn('Zugang erstellen',"accountAction('register')")+btn('Aktive Geräte',"accountAction('devices')")):'')+
+ fold('login','Anmeldung und Wiederherstellung','<label>Kennung<input autocomplete="off" id="alias"></label><label>Testpasswort oder Ersatzcode<input type="password" autocomplete="off" id="secret"></label>'+row(primary('Anmelden',"accountAction('login')")+btn('Passwort erneuern',"accountAction('recover')")),false)+btn('Schließen',"this.closest('dialog').close()")
+ document.body.append(d);d.onclose=()=>d.remove();d.showModal()
+}
+async function accountAction(op,device){
+ let el=$('#accountResult')
+ try{
+  let a=await api(op,{name:$('#alias').value.trim(),secret:$('#secret').value.trim(),device})
+  if(a.ok){storage().removeItem('tp.draft');location.assign('/');return}
+  if(a.devices){
+   el.innerHTML=a.devices.map(x=>row('Gerät '+x.slice(0,6)+btn('Abmelden',"accountAction('removeDevice','"+x+"')"))).join('')||'Keine weiteren Geräte'
+  }else{
+   el.textContent='Kennung '+a.name+' · Testpasswort '+a.password+' · Ersatzcode '+a.recovery
+   $('#alias').value=a.name;$('#secret').value=''
+  }
+ }catch(e){el.textContent=e===409?'Konto bereits vorhanden':op==='register'?'Zuerst den Code unter Konto erstellen bestätigen':'Zugangsdaten prüfen'}
 }
 function accountBox(k){
  let confirmed=progress(k)===2

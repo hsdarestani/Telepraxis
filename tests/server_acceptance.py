@@ -84,3 +84,19 @@ with tempfile.TemporaryDirectory() as tmp:
         assert req(doctor)[0]['data']['visits'][0]['rerouted']
     with patch.object(s.time,'time',return_value=now+605):
         assert req(patient)[0]['data']['visits'][0]['timedOut']
+    denied(403,patient,'register')
+    code=req(owner,'code',purpose='account')[0]['example']
+    req(owner,'verifyCode',purpose='account',code=code)
+    account=req(owner,'register')[0]
+    name=account['name']
+    denied(409,owner,'register')
+    denied(403,op='login',name=name,secret='incorrect')
+    guest=req(op='login',name=name,secret=account['password'])[1]
+    assert req(guest,role=2)[0]['role']==0
+    req(owner,'removeDevice',device=s.digest(guest)[:16])
+    denied(401,guest,'poll')
+    renewed=req(op='recover',name=name,secret=account['recovery'])[0]
+    denied(403,op='recover',name=name,secret=account['recovery'])
+    denied(403,op='login',name=name,secret=account['password'])
+    assert req(op='login',name=name,secret=renewed['password'])[1]
+    print('Account registration, session scope, revocation and single-use recovery passed')
