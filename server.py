@@ -81,8 +81,7 @@ def case_action(d,r,m):
         if k=='accessReview':f['licence']=0 if refused else int(time.time())+86400
         if k=='benefits':f['enrolled']=0 if refused else choice0+1
         if k=='catalogue' and not refused:
-            f['question']=choice0
-            f['qversion']=f.get('qversion',1)+1
+            publish(d,choice0)
         if k=='connector':f['connection'+str(choice0)]=1 if choice==0 else 0
         if k=='incidentCase':f['interrupted']=0 if choice==0 else choice0+1
     elif k=='incidentCase':f['interrupted']=choice0+1
@@ -115,7 +114,7 @@ def apply(d,r,m):
         require(d.get('example'),403)
         k=str(m['service'])
         jobs=d.setdefault('jobs',{})
-        jobs[k]=provider.submit(m['service'],m['outcome'],jobs.get(k,{}))
+        jobs[k]=provider.submit(m['service'],m['outcome'],jobs.get(k,{}),m)
         return ''
     if d.get('example'):
         for service in provider.dependencies(m):
@@ -168,7 +167,7 @@ def apply(d,r,m):
             require(k in allow[r].split(),403)
             if k in ['question','catalog','city','topic']:number(p,1 if k in ['catalog','city'] else 2)
             else:require(p==f.get(k,0)+1,409)
-        if k=='question':f['qversion']=f.get('qversion',1)+1
+        if k=='question':publish(d,p)
         f[k]=p
     else:
         require(v,404);s=v['state']
@@ -228,6 +227,7 @@ def apply(d,r,m):
     return v['uid'] if v else ''
 def project(d,r):
     out=json.loads(json.dumps(d))
+    if r!=2:out.pop('versions',None)
     out['cases']=[x for x in out.get('cases',[]) if any(actor==r for actor,_ in routes[x['kind']])]
     for x in out['visits']:
         if r==2:
@@ -267,6 +267,53 @@ def fixture(key):
     d['example']=key
     return d
 
+class Adapter:
+    def __init__(self,operation,field,values,reply):
+        self.operation,self.field,self.values,self.reply=operation,field,values,reply
+
+    def execute(self,payload,outcome,previous,request_id,now):
+        require(type(payload) is dict and list(payload)==[self.field])
+        require(payload[self.field] in self.values)
+        require(outcome in ('pending','rejected','error','timeout','success'))
+        history=previous.get('history',[])
+        for event in history:
+            if event['id']==request_id:
+                require(event['request']==payload and event['status']==outcome,409)
+                return previous
+        require(len(history)<100,429)
+        response={'success':self.reply,'error':'UNAVAILABLE','timeout':'DEADLINE_EXCEEDED',
+                  'pending':'PROCESSING','rejected':'REFUSED'}[outcome]
+        event=dict(id=request_id,request=payload,status=outcome,stamp=now,response=response)
+        return dict(operation=self.operation,reference=previous.get('reference') or uid(),
+                    attempt=len(history)+1,history=history+[event],**event)
+
+adapters=[Adapter(op,key,values.split(','),ack) for op,key,values,ack in [
+ ('INDAMED','record','visit,correction','IMPORTED'),
+ ('HL7','message','ADT,ORU','AA'),
+ ('FHIR','resource','Patient,Encounter','201'),
+ ('ERezept','task','issue,revoke','SIGNED_DEMO'),
+ ('KIM','document','eAU,Arztbrief','DELIVERED_DEMO'),
+ ('eGK','proof','card,substitute','MATCH'),
+ ('KV','claim','EBM,revision','ACCEPTED'),
+ ('GOAE','invoice','consultation,followup','INVOICED'),
+ ('MeetOne','channel','video,audio','ROOM_READY'),
+ ('Identity','proof','id,manual','VERIFIED_DEMO'),
+ ('Payment','action','capture,refund','SETTLED_DEMO'),
+ ('Notification','channel','sms,email','SENT_DEMO'),
+ ('Pharmacy','route','pickup,shipping','RESERVED'),
+ ('Insurance','plan','basic,selective','ELIGIBLE'),
+ ('Assistance','session','assisted,private','READY'),
+ ('Labor','order','initial,repeat','RECEIVED'),
+ ('Region','region','BE,BB','COVERED'),
+ ('Storage','operation','backup,restore','CHECKED')]]
+
+def publish(d,question):
+    f=d['flow']
+    history=d.setdefault('versions',[])
+    if not history:history.append(dict(version=f.get('qversion',1),question=f.get('question',0)))
+    f.update(question=question,qversion=f.get('qversion',1)+1)
+    history.append(dict(version=f['qversion'],question=question,stamp=int(time.time())))
+
 class MockProvider:
     def dependencies(self,m):
         op=m['op']
@@ -278,11 +325,11 @@ class MockProvider:
         return {'handoff':[1,2,3],'payment':[8,11],'redeem':[13],'claim':[7],
                 'message':[9],'verify':[10],'book':[12]}.get(op,[])
 
-    def submit(self, service, outcome, previous):
+    def submit(self, service, outcome, previous,m):
         require(type(service) is int and 1<=service<=18)
-        require(outcome in ('pending','rejected','error','success'))
-        return dict(service=service,status=outcome,attempt=previous.get('attempt',0)+1,
-                    reference=previous.get('reference') or uid(),stamp=int(time.time()))
+        adapter=adapters[service-1]
+        payload=m.get('payload',{adapter.field:adapter.values[0]})
+        return adapter.execute(payload,outcome,previous,m.get('rid') or uid(),int(time.time()))
 
 provider=MockProvider()
 
@@ -328,6 +375,7 @@ def transact(c,token,m):
     row=c.execute('select revision,body from practices where id=? and expires>?',(pid,now)).fetchone()
     require(row,401)
     rev,body=row;d=json.loads(body);role=number(m.get('role',0),2) if scope==-1 else scope
+    if op=='provider':require(scope==-1,403)
     if op=='signal':
         permit(role,0,1)
         v=next((v for v in d['visits'] if v['uid']==m['uid']),None)

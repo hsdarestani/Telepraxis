@@ -93,3 +93,19 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not d['visits'][0].get('signed');done(21)
         assert chain(d,'staffing',[2,0,0])['closed']
         chain(d,'incidentCase',[1,0,0]);assert d['flow']['interrupted']==0;done(22)
+
+for adapter in s.adapters:
+    payload={adapter.field:adapter.values[1]}
+    reject(lambda:adapter.execute({},'success',{},'invalid',0))
+    job={}
+    for i,state in enumerate(('pending','timeout','error','rejected','success')):
+        job=adapter.execute(payload,state,job,str(i),i)
+        assert adapter.execute(payload,state,job,str(i),i)==job
+        assert job['attempt']==i+1 and job['status']==state
+    assert job['response']==adapter.reply
+d=s.fresh()
+for q in (1,2,1):command(d,2,'setting',key='question',value=q)
+assert [v['question'] for v in d['versions']]==[0,1,2,1]
+assert 'versions' not in s.project(d,0)
+reject(lambda:command(d,1,'setting',key='question',value=2))
+print('18 adapter contracts, replay and questionnaire versions passed')

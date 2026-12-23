@@ -150,6 +150,7 @@ textarea{width:100%;font:inherit;border:1px solid #adbfbd;border-radius:12px;pad
 @media(min-width:950px){main .consult{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start;max-width:none}.consult>section:first-child{position:sticky;top:80px}}
 @media(max-width:600px){dialog.directory{margin:auto 0 0;width:100%;max-width:none;border-radius:24px 24px 0 0}.queueRow{font-size:.84rem}.decision .row{gap:7px}}
 @media(prefers-reduced-motion:no-preference){.decision button,.week button{transition:background .16s,transform .16s}button:active{transform:scale(.97)}.queueRow,.bubble{animation:appearDemo .2s ease-out}}
+@media(max-width:1120px){header{padding:12px;gap:6px;flex-wrap:wrap}.brand{gap:5px;font-size:18px}header select{max-width:125px}}@media(max-width:390px){.brand .mark{display:none}.brand .badge{padding:3px 4px}header select{padding:7px;max-width:116px}}
 </style><body><header></header><main></main>
 <template id="art"><svg class="art" viewBox="0 0 440 320" aria-hidden="true">
 <defs><linearGradient id="iv" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0f3f1"/></linearGradient><linearGradient id="teal" x2=".9" y2=".6"><stop stop-color="#21c9ab"/><stop offset="1" stop-color="#067769"/></linearGradient><filter id="sh" x="-60%" y="-60%" width="240%" height="240%"><feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#185d59" flood-opacity=".28"/></filter></defs>
@@ -307,6 +308,10 @@ function journey(){
   while(panel.firstChild!==notes)left.append(panel.firstChild)
   panel.prepend(left);panel.classList.add('consult')
   notes.insertAdjacentHTML('afterbegin',title('Behandlungsakte')+fold('past','Bisherige Termine',data.visits.filter(x=>x.state===4&&!!x.child===!!data.visits[id].child).map(x=>'<p>'+date(x.day)+' · '+services[x.type][0]+' · '+plans[x.plan]+'</p>').join('')||'Keine früheren Termine',false))
+ }
+ if(role===2&&page===1&&data.versions){
+  const versions=data.versions.slice().reverse().map(v=>box('Version '+v.version+' · '+['Basisfragebogen','Bisher behandelt?','Vorbefund vorhanden?'][v.question]+(v.version===progress('qversion')?tag('Aktiv'):btn('Als neue Version übernehmen',"update('question',"+v.question+",'Veröffentlicht')")))).join('')
+  main.insertAdjacentHTML('beforeend',fold('versions','Versionsverlauf',versions,false))
  }
  if(role||![4,5,6].includes(page))return
  const panel=main.querySelector('.panel')
@@ -540,12 +545,13 @@ function exampleBar(){
 function providerDialog(){
  let d=document.createElement('dialog')
  d.setAttribute('aria-label','Schnittstellen')
- d.innerHTML=title('Schnittstellen')+demo+select('Dienst',servicesDemo,service-1,'service=+this.value+1;providerStatus()')+'<div id="job" role="status"></div>'+row(['In Bearbeitung','Abgelehnt','Technischer Fehler','Erfolgreich'].map((t,i)=>btn(t,"simulate("+i+")")).join(''))+btn('Schließen',"this.closest('dialog').close()")
+ d.innerHTML=title('Schnittstellen')+demo+select('Dienst',servicesDemo,service-1,'service=+this.value+1;providerStatus()')+'<div id="job" role="status"></div>'+row(['In Bearbeitung','Abgelehnt','Technischer Fehler','Erfolgreich','Zeitüberschreitung'].map((t,i)=>btn(t,"simulate("+i+")")).join(''))+btn('Schließen',"this.closest('dialog').close()")
  document.body.append(d);d.onclose=()=>d.remove();d.showModal();providerStatus()
 }
 function providerStatus(){
  let j=data.jobs?.[service]
- $('#job').innerHTML=j?'<p>'+({pending:'Ausstehend',rejected:'Abgelehnt',error:'Verbindung unterbrochen',success:'Bestätigt'})[j.status]+' · Versuch '+j.attempt+' · '+j.reference.slice(0,8)+'</p>':'<p>Keine Übertragung</p>'
+ $('#job').innerHTML=j?'<p>'+({timeout:'Zeitüberschreitung',pending:'Ausstehend',rejected:'Abgelehnt',error:'Verbindung unterbrochen',success:'Bestätigt'})[j.status]+' · Versuch '+j.attempt+' · '+j.reference.slice(0,8)+'</p>':'<p>Keine Übertragung</p>'
+ if(j?.history)$('#job').insertAdjacentHTML('beforeend','<ol>'+j.history.map(h=>'<li>'+stamp(h.stamp)+' · '+h.response+'</li>').join('')+'</ol>')
  if(service===18)$('#job').insertAdjacentHTML('beforeend',btn('Datenbestand prüfen','snapshotCheck()'))
 }
 async function snapshotCheck(){
@@ -555,7 +561,7 @@ async function snapshotCheck(){
  }catch{if($('#job'))$('#job').textContent='Prüfung fehlgeschlagen'}
 }
 function simulate(i){
- request('provider',{service,outcome:['pending','rejected','error','success'][i]},()=>{if($('#job'))providerStatus()},'')
+ request('provider',{service,outcome:['pending','rejected','error','success','timeout'][i]},()=>{if($('#job'))providerStatus()},'')
 }
 async function launchExample(k){
  let kind=casesById[k],target=destinations[k]||0
