@@ -93,8 +93,8 @@ with sync_playwright() as pw:
   p.get_by_text(t,exact=True).first.click()
   p.wait_for_function('!busy')
  click('Erstattung anfordern')
- p.locator('header select').select_option('2');p.wait_for_function('role===2')
- click('Finanzen');p.locator('[data-key=bill0] summary').click();click('Erstatten')
+ click('Erstattung prüfen');click('Erstatten')
+ assert p.get_by_text('Erstattet',exact=True).is_visible()
  assert p.evaluate('data.visits[0].pay')==3
  click('Neu starten');p.wait_for_selector('.exampleBar')
  assert p.evaluate('data.visits[0].pay')==1
