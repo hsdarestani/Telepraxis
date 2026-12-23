@@ -1,0 +1,89 @@
+"""Cross-role regression checks on isolated SQLite installations."""
+import os,tempfile,sqlite3
+from contextlib import closing
+from unittest.mock import patch
+import server as s
+
+def send(token='',op='start',**m):
+    with closing(sqlite3.connect(s.DB)) as c,c:
+        c.execute('begin immediate')
+        return s.transact(c,token,dict(m,op=op))
+
+def denied(code,fn):
+    try:fn()
+    except s.Reject as ex:assert ex.args[0]==code,ex
+    else:raise AssertionError('Expected denial')
+
+with tempfile.TemporaryDirectory() as tmp:
+    s.DB=tmp+'/db';s.init()
+    _,owner=send()
+    _,other=send()
+    def guest(r):
+        return send(op='join',invite=send(owner,'invite',role=r)[0]['invite'])[1]
+    patient,doctor,admin=map(guest,range(3))
+    def data(t):return send(t)[0]['data']
+    def write(t,op,**args):
+        return send(t,op,rev=send(t)[0]['rev'],rid=s.uid(),**args)[0]['data']
+    def step(actor,kind,choice,cid=None):
+        return write(actor,'case',kind=kind,choice=choice,case=cid)['cases'][0]
+    for k in ('pdf','png','txt'):
+        blob=send(patient,'sample',kind=k)[0]['content']
+        denied(403,lambda:write(admin,'attachment',kind=k,content=blob))
+        denied(422,lambda:write(patient,'attachment',kind=k,content=blob[:-1]+'!'))
+        d=write(patient,'attachment',kind=k,content=blob)
+        b=dict(file=2 if k=='png' else 1,consent=True,instant=True,receipt=d['flow']['attachment'])
+        denied(409,lambda:write(other,'book',booking=b))
+        v=write(patient,'book',booking=b)['visits'][0]
+        assert 'upload' not in v
+        denied(409,lambda:write(patient,'book',booking=b))
+        for t in (doctor,patient):assert send(t,'readFile',uid=v['uid'])[0]['content']==blob
+        denied(404,lambda:send(other,'readFile',uid=v['uid']))
+        denied(403,lambda:send(admin,'readFile',uid=v['uid']))
+        write(patient,'transition',target=5,uid=v['uid'])
+        denied(404,lambda:send(doctor,'readFile',uid=v['uid']))
+    print('P10 synthetic quarantine, approved types, replay, download scope and cancellation passed')
+    denied(403,lambda:write(admin,'setting',key='question',value=2))
+    case=step(admin,'catalogue',2)['id']
+    denied(403,lambda:step(admin,'catalogue',0,case))
+    step(doctor,'catalogue',1,case)
+    assert 'versions' not in data(admin)
+    case=step(admin,'catalogue',1)['id']
+    step(doctor,'catalogue',0,case)
+    assert 'versions' not in data(admin)
+    step(admin,'catalogue',0,case)
+    denied(409,lambda:step(admin,'catalogue',0,case))
+    assert data(patient)['flow']['qversion']==2
+    b=dict(day=s.day(2),time='09:00',consent=True,question=1,answer=2,qversion=2)
+    denied(409,lambda:write(patient,'book',booking=dict(b,qversion=1)))
+    denied(409,lambda:write(patient,'book',booking=dict(b,answer=0)))
+    denied(422,lambda:write(patient,'book',booking=dict(b,consent=False)))
+    v=write(patient,'book',booking=b)['visits'][0];vid=v['uid']
+    assert data(doctor)['visits'][0]['answer']==2
+    print('A04 P09 review, rejection, consent and stale submissions passed')
+    case=step(doctor,'accessReview',0)['id']
+    step(admin,'accessReview',0,case);step(admin,'accessReview',0,case)
+    snapshot=data(doctor)
+    with patch.object(s.time,'time',return_value=data(doctor)['flow']['licence']+1):
+        denied(403,lambda:s.apply(snapshot,1,dict(op='transition',uid=vid,target=1)))
+    case=step(doctor,'accessReview',0)['id']
+    step(admin,'accessReview',1,case)
+    denied(403,lambda:write(doctor,'transition',uid=vid,target=1))
+    denied(409,lambda:write(patient,'book',booking=dict(b,time='11:30')))
+    case=step(doctor,'accessReview',0)['id']
+    step(admin,'accessReview',0,case);step(admin,'accessReview',0,case)
+    for t,target in [(doctor,1),(patient,2),(doctor,3)]:
+        write(t,'transition',uid=vid,target=target,verified=True)
+    denied(403,lambda:write(patient,'release',uid=vid,docs=[0,3]))
+    write(doctor,'release',uid=vid,docs=[0,1,2,3])
+    rec=send(admin,'deliveries')[0]['records']
+    assert {1,3,4,5}.issubset({r['service'] for r in rec if r['op']=='release'})
+    denied(403,lambda:send(patient,'deliveries'))
+    for i in range(4):
+        assert send(patient,'document',uid=vid,version=1,number=i)[0]['number']==i
+    denied(404,lambda:send(other,'document',uid=vid,version=1,number=0))
+    write(doctor,'correct',uid=vid,note=2)
+    denied(404,lambda:send(patient,'document',uid=vid,version=1,number=0))
+    assert send(patient,'document',uid=vid,version=2,number=0)[0]['version']==2
+    write(doctor,'revoke',uid=vid)
+    denied(404,lambda:send(patient,'document',uid=vid,version=2,number=0))
+    print('Credential withdrawal, renewal, clinical sign-off, adapter responses and version controls passed')

@@ -1,4 +1,5 @@
 """Isolated synthetic practice sessions. Never accept real healthcare records."""
+import base64,struct,zlib
 import os, json, sqlite3, secrets, hashlib, time, datetime as dt
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
@@ -30,6 +31,40 @@ def require(cond,code=422):
     if not cond: raise Reject(code)
 def digest(s):return hashlib.sha256(s.encode()).hexdigest()
 def uid():return secrets.token_hex(12)
+def report_pdf():
+    content=b'BT /F1 20 Tf 60 740 Td (Telepraxis   DEMO) Tj 0 -48 Td /F1 13 Tf (Vorbefund   /   Praxis am Park) Tj 0 -30 Td (Kontrolle vereinbart. Medizinisch ungueltig.) Tj ET'
+    objects=[b'<< /Type /Catalog /Pages 2 0 R >>',
+             b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+             b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+             b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+             b'<< /Length %d >>\nstream\n'%len(content)+content+b'\nendstream']
+    pdf=b'%PDF-1.4\n'
+    offsets=[]
+    for i,body in enumerate(objects,1):
+        offsets.append(len(pdf))
+        pdf+=b'%d 0 obj\n'%i+body+b'\nendobj\n'
+    start=len(pdf)
+    pdf+=b'xref\n0 6\n0000000000 65535 f \n'+b''.join(b'%010d 00000 n \n'%n for n in offsets)
+    return pdf+b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n'%start
+
+def sample_png():
+    def chunk(tag,body):
+        return struct.pack('>I',len(body))+tag+body+struct.pack('>I',zlib.crc32(tag+body))
+    rows=bytearray()
+    for y in range(120):
+        rows.append(0)
+        for x in range(200):
+            radius=(x-105)**2+3*(y-62)**2
+            rows.extend((180,97,82) if radius<750 else (221,154,128) if radius<1400 else (238,195,171))
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',200,120,8,2,0,0,0))+
+            chunk(b'tEXt',b'Description\0Telepraxis DEMO')+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b''))
+
+samples={'txt':b'TELEPRAXIS DEMO | Vorbefund | Kontrolle vereinbart','pdf':report_pdf(),'png':sample_png()}
+
+def encoded(kind):
+    require(kind in samples)
+    return base64.b64encode(samples[kind]).decode('ascii')
+
 def fresh():
     v=dict(type=0,ins=0,sym=0,dur=0,spec=0,time='10:15',plan=0)
     return dict(visits=[dict(v,uid=uid(),day=day(1),state=1,docs=[]),dict(v,uid=uid(),day=day(-8),state=4,docs=[3],version=1)],open=True,off=[],flow={},ins=0,events=[])
@@ -126,7 +161,11 @@ def apply(d,r,m,check=True):
     v=next((x for x in visits if x['uid']==m.get('uid')),None)
     if op=='attachment':
         permit(r,0)
-        require(m['sample']=='TELEPRAXIS DEMO | Vorbefund | Kontrolle vereinbart')
+        kind=m.get('kind','txt')
+        raw=m.get('content')
+        if raw is None and m.get('sample')==samples['txt'].decode():raw=encoded('txt')
+        require(type(kind) is str and raw==encoded(kind))
+        d['pendingFile']=dict(kind=kind,content=raw)
         d['flow']['attachment']=uid()
         return ''
     if op=='provider':
@@ -155,7 +194,9 @@ def apply(d,r,m,check=True):
         require(a['question']==f.get('question',0) and (not a['question'] or a['answer']),409)
         require(not b.get('child') or f.get('guardian')==2)
         if b.get('receipt'):
-            require(a['file']==1 and b['receipt']==f.get('attachment'),409)
+            require(b['receipt']==f.get('attachment') and 'pendingFile' in d,409)
+            require(a['file']==(2 if d['pendingFile']['kind']=='png' else 1))
+            a['upload']=d.pop('pendingFile')
             a['receipt']=f.pop('attachment')
         a.update(child=bool(b.get('child')),instant=bool(b.get('instant')),state=0,docs=[],plan=0,consent=True,created=int(time.time()),qversion=f.get('qversion',1))
         a['async']=bool(b.get('async'))
@@ -233,7 +274,8 @@ def apply(d,r,m,check=True):
         elif op=='release':
             permit(r,1);require(s==3 and v.get('checked'))
             doc=m['docs'];require(type(doc) is list and 3 in doc and len(doc)<=4)
-            v.update({k:number(m.get(k,0),n) for k,n in dict(note=2,plan=2,finding=2,code=1).items()})
+            v.update({k:number(m.get(k,0),n) for k,n in dict(note=2,plan=2,finding=2,code=1,rx=2,leave=2,referral=2).items()})
+            require(f.get('licence',int(time.time())+1)>time.time(),403)
             v.update(docs=sorted(set(number(i,3) for i in doc)),state=4,signed=True,version=1,sent=False)
         elif op=='revoke':
             permit(r,1);require(s==4 and not v.get('revoked') and v.get('signed'))
@@ -256,6 +298,7 @@ def apply(d,r,m,check=True):
     return v['uid'] if v else ''
 def project(d,r):
     out=json.loads(json.dumps(d))
+    out.pop('pendingFile',None)
     contract=out['flow'].get('contract')
     if contract and not contract['validFrom']<=day()<=contract['validUntil']:
         out['flow']['enrolled']=0
@@ -265,10 +308,13 @@ def project(d,r):
     if r!=2:out.pop('versions',None)
     out['cases']=[x for x in out.get('cases',[]) if any(actor==r for actor,_ in routes[x['kind']])]
     for x in out['visits']:
+        x.pop('upload',None)
         if r==2:
             for k in list(x):
                 if k not in 'uid day time state ins pay sent instant type claim journal revoked code'.split():del x[k]
         elif r==0:
+            if x['state']!=4 or x.get('revoked'):
+                for k in ('note','finding','rx','leave','referral'):x.pop(k,None)
             for k in ['history','reason','proof','code','claim','journal']:x.pop(k,None)
         else:x.pop('pay',None)
     if r!=0:out['flow'].pop('attachment',None)
@@ -528,6 +574,15 @@ def transact(c,token,m):
         require(scope==-1 and 'example' in d,403)
         require(d.get('jobs',{}).get('18',{}).get('status','success')=='success',502)
         return dict(snapshot=digest(body),revision=rev,visits=len(d['visits'])),None
+    if op=='sample':
+        permit(role,0)
+        return dict(kind=m['kind'],content=encoded(m['kind'])),None
+    if op=='readFile':
+        permit(role,0,1)
+        v=next((x for x in d['visits'] if x['uid']==m['uid']),None)
+        require(v and v.get('upload') and not v.get('revoked') and v['state']!=5,404)
+        c.execute('insert into downloads values(?,?,?,?,?)',(pid,v['uid'],now,role,-1))
+        return v['upload'],None
     if op=='document':
         permit(role,0,1)
         v=next((x for x in d['visits'] if x['uid']==m['uid']),None)

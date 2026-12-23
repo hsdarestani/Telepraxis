@@ -25,7 +25,7 @@ jobs:
       - run: python tests/browser_test.py tests/accounts.py
       - run: python tests/browser_test.py tests/public_check.py
       - run: python tests/browser_test.py
-      - run: python tests/server_acceptance.py && python tests/decisions.py && python tests/groups.py
+      - run: python tests/server_acceptance.py && python tests/decisions.py && python tests/groups.py && python tests/lifecycle.py
       - run: python tests/browser_test.py tests/examples.py
       - run: python tests/browser_test.py tests/presentation.py
       - run: python tests/browser_test.py tests/workflows.py

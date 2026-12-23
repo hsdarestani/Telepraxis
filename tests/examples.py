@@ -121,3 +121,15 @@ with sync_playwright() as pw:
  click('Weiter');click('09:00');click('Weiter');p.check('#agree');click('Termin anfragen')
  assert p.evaluate('!!data.visits[0].receipt && !data.flow.attachment')
  print('Restricted sample upload passed')
+ for kind,action in [('pdf','PDF speichern'),('png','Bild speichern')]:
+  launch('P10')
+  p.locator('[data-key=sampleFile] summary').click()
+  with p.expect_download() as save:click(action)
+  payload=save.value.path().read_bytes()
+  p.locator('input[type=file]').set_input_files(dict(name='Musterbefund.'+kind,mimeType='application/pdf' if kind=='pdf' else 'image/png',buffer=payload))
+  p.get_by_text('Musterbefund geprüft').wait_for()
+  click('Weiter');click('09:00');click('Weiter');p.check('#agree');click('Termin anfragen')
+  p.locator('header select').select_option('1');wait();click('Prüfen')
+  with p.expect_download() as received:click('Original speichern')
+  assert received.value.path().read_bytes()==payload
+ print('PDF and PNG upload, booking and clinician download passed')
