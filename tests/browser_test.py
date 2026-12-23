@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as tmp:
  if len(sys.argv)>1:
   script=sys.argv[1];sys.argv=[script,url];runpy.run_path(script);sys.exit()
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
+  b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'])
   errors=[]
   def open_page(link):
    p=b.new_page(reduced_motion='reduce')
@@ -33,6 +33,18 @@ with tempfile.TemporaryDirectory() as tmp:
   click(a,'Start');click(a,'Termin buchen');click(a,'Weiter');click(a,'09:00');click(a,'Weiter');a.check('#agree');click(a,'Termin anfragen')
   click(d,'Annehmen');a.wait_for_function('data.visits[0].state===1');click(a,'Wartezimmer');click(a,'Senden')
   click(d,'Behandlung starten');click(d,'Bestätigen und starten')
+  a.wait_for_function('data.visits[0].state===3')
+  for page in [a,d]:
+   click(page,'Video verbinden')
+  for page in [a,d]:
+   page.wait_for_function("document.querySelector('#remote').videoWidth>0",timeout=17000)
+   assert page.evaluate("document.querySelector('#remote').srcObject.getAudioTracks()[0].readyState==='live'")
+  for sender,receiver in [(a,d),(d,a)]:
+   sender.locator('#chatText').fill('Test <b> Text')
+   click(sender,'Senden')
+   receiver.locator('#messages .bubble:not(.mine)').filter(has_text='Test <b> Text').wait_for()
+   assert not receiver.locator('#messages b').count()
+  print('Bidirectional media and escaped chat passed')
   d.locator('input').first.check();click(d,'Behandlung abschließen');click(d,'Signieren und freigeben')
   a.wait_for_function('data.visits[0].state===4')
   click(a,'Dokumente');click(a,'Öffnen')

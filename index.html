@@ -173,10 +173,10 @@ function list(active,limit=99){return data.visits.map((v,i)=>i).filter(i=>(data.
 function home(){return '<section class="hero"><article><b>Guten Tag, Lea</b><h1>Ihre Termine<br>und Befunde</h1>'+primary('Termin buchen','start()','calendar')+'</article>'+$('#art').innerHTML+'</section>'+(storage().getItem('tp.draft')?btn('Anfrage fortsetzen','resume()'):'')+title('Wie können wir helfen?')+'<div class="grid">'+services.slice(0,progress('catalog')?1:4).map(([t,h,i],n)=>btn('<span class="symbol">'+icons[i]+'</span><h3>'+t+'</h3><small>'+h+'</small>','start('+n+')','','tile')).join('')+'</div>'+title('Nächster Termin')+list(true,1)}
 function documents(i){let v=data.visits[i];if(v.state!==4)return '';return v.docs.map(n=>box('<div class="row spread"><div><h3>'+docs[n]+'</h3><small>'+date(v.day)+' · '+person(v)+' · '+medic(v)+'</small></div>'+btn('Öffnen','showDoc('+n+','+i+')','files')+'</div>')).join('')}
 function backToRecord(){go(9,id)} function showDoc(n,index){id=index;page=9;scrollTo(0,0);let v=data.visits[id];$('main').innerHTML='<div class="panel">'+box(demo+tag('Medizinisch ungültig')+delivery(v,n)+title(docs[n])+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+[ 'Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+index+')','download'):''))+'</div>';exampleBar()}
-async function device(){let room=$('video');if(stream)return;$('#controls button').disabled=true;try{let media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!room.isConnected){media.getTracks().forEach(t=>t.stop());return}stream=media;room.srcObject=media;$('#controls').innerHTML=row(['Audio','Video'].map((t,i)=>btn(t+' aus','toggleTrack(this,'+i+')',i?'camera':'mic')).join(''))}catch{if(room.isConnected)$('#controls').textContent='Kein Kamerazugriff. Bitte Berechtigungen prüfen.'}}
+async function device(){let room=$('#self');if(stream)return;$('#controls button').disabled=true;try{let media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!room.isConnected){media.getTracks().forEach(t=>t.stop());return}stream=media;room.srcObject=media;$('#controls').innerHTML=row(['Audio','Video'].map((t,i)=>btn(t+' aus','toggleTrack(this,'+i+')',i?'camera':'mic')).join(''))}catch{if(room.isConnected)$('#controls').textContent='Kein Kamerazugriff. Bitte Berechtigungen prüfen.'}}
 function toggleTrack(b,i){let track=(i?stream.getVideoTracks():stream.getAudioTracks())[0];track.enabled=!track.enabled;b.lastChild.textContent=(i?'Video':'Audio')+(track.enabled?' aus':' an')}
 
-function room(v){return '<div class="panel">'+tag(states[v.state])+title(role?person(v):medic(v))+(v.async?tag('Schriftliche Anfrage'):callUI(v)+box('<h3>Gerätetest · Lokale Vorschau</h3><video muted playsinline autoplay></video><div id="controls">'+btn('Kamera und Mikrofon prüfen','device()','camera')+'</div><hr>'+btn('Raum verlassen','go(1)')))+(role?box(summary(v)+record(v)+select('Weiteres Vorgehen',plans,0,'').replace('<select','<select id="plan"')+docs.slice(0,3).map((d,i)=>'<label><input type="checkbox" value="'+i+'"> '+d+' als Muster</label>').join('')+primary('Behandlung abschließen','review()','check')):'')+'</div>'}
+function room(v){return '<div class="panel">'+tag(states[v.state])+title(role?person(v):medic(v))+(v.async?tag('Schriftliche Anfrage'):callUI(v)+mediaPanel(v)+box('<h3>Gerätetest · Lokale Vorschau</h3><video id="self" muted playsinline autoplay></video><div id="controls">'+btn('Kamera und Mikrofon prüfen','device()','camera')+'</div><hr>'+btn('Raum verlassen','go(1)')))+(role?box(summary(v)+record(v)+select('Weiteres Vorgehen',plans,0,'').replace('<select','<select id="plan"')+docs.slice(0,3).map((d,i)=>'<label><input type="checkbox" value="'+i+'"> '+d+' als Muster</label>').join('')+primary('Behandlung abschließen','review()','check')):'')+'</div>'}
 function pause(){data.open=!data.open;save(data.open?'Buchung geöffnet':'Buchung pausiert');render()}
 function block(i){let t=times[i];data.off=data.off.includes(t)?data.off.filter(x=>x!==t):[...data.off,t];save('Verfügbarkeit geändert');render()}
 function practice(){return box('<h3>'+doctor+'</h3><p>Praxis am Park · Berlin</p><hr>'+row(tag(data.open?'Buchung geöffnet':'Buchung pausiert')+btn(data.open?'Pausieren':'Freigeben','pause()')))+title('Tägliche Verfügbarkeit')+box(row(times.map((t,i)=>btn(t,'block('+i+')',data.off.includes(t)?'x':'check',data.off.includes(t)?'':'selected')).join('')))}
@@ -198,7 +198,74 @@ if(role)return page===0?title('Guten Tag, Dr. Weber')+stats()+title('Sprechstund
 if(page===2)return title('Meine Dokumente')+box(data.visits.map((v,i)=>billing(i)).join('')+data.visits.map((v,i)=>v.state===4&&v.docs.includes(0)?redeem(i):'').join('')+btn('Folgetermin','start()'))+data.visits.map((v,i)=>documents(i)).join('')
 if(page===3)return title('Mein Profil')+box('<h3>'+patient+'</h3><p>'+(progress('city')?'Potsdam':'Berlin')+' · 12. April 1993</p>'+select('Versicherung',ins,data.ins,"profile(+this.value)"))+patientMore()+btn('Sitzung zurücksetzen','go(11)')
 return home()}
+let rtc
+function hangup(){
+ let old=rtc
+ rtc=null
+ if(!old)return
+ clearInterval(old.timer)
+ old.pc.close()
+ old.media?.getTracks().forEach(t=>t.stop())
+ if(old.call)api('signal',{action:'leave',uid:old.uid,call:old.call,role:old.role}).catch(()=>{})
+}
+async function connectRoom(audioOnly){
+ hangup()
+ stream?.getTracks().forEach(t=>t.stop())
+ let room=rtc={pc:new RTCPeerConnection(),uid:data.visits[id].uid,role}
+ let pc=room.pc,status=$('#connection'),remote=$('#remote')
+ let signal=(action,args={})=>api('signal',{uid:room.uid,action,call:room.call,...args})
+ function fail(){
+  if(rtc!==room)return
+  hangup();stream=null
+  status.textContent='Verbindung beendet. Bitte erneut verbinden.'
+ }
+ async function publish(action,desc){
+  await pc.setLocalDescription(desc)
+  if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+   pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')resolve()}
+   setTimeout(resolve,3000)
+  })
+  if(room!==rtc)return
+  room.call=(await signal(action,{sdp:pc.localDescription.sdp})).call
+ }
+ async function poll(){
+  if(room!==rtc||room.waiting)return
+  room.waiting=true
+  try{
+   let reply=await signal('poll')
+   if(room!==rtc)return
+   if(room.call&&reply.call!==room.call)return fail()
+   if(!reply.sdp||pc.remoteDescription)return
+   room.call=reply.call
+   await pc.setRemoteDescription({type:role?'answer':'offer',sdp:reply.sdp})
+   if(!role)await publish('answer',await pc.createAnswer())
+  }catch{fail()}finally{room.waiting=false}
+ }
+ try{
+  status.textContent='Geräte werden verbunden'
+  room.media=await navigator.mediaDevices.getUserMedia({video:!audioOnly,audio:true})
+  if(room!==rtc)return room.media.getTracks().forEach(t=>t.stop())
+  stream=room.media
+  $('#self').srcObject=stream
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream))
+  pc.ontrack=e=>{remote.srcObject=e.streams[0];remote.hidden=false;remote.play().catch(()=>remote.controls=true)}
+  pc.onconnectionstatechange=()=>{
+   if(pc.connectionState==='failed')return fail()
+   status.textContent=pc.connectionState==='connected'?'Verbunden':'Verbindung wird aufgebaut'
+  }
+  status.textContent='Warten auf die Gegenseite'
+  if(role)await publish('offer',await pc.createOffer())
+  if(room===rtc)room.timer=setInterval(poll,900)
+ }catch{fail()}
+}
+addEventListener('pagehide',hangup)
+function mediaPanel(v){
+ if(!online||v.state!==3||!currentCall)return ''
+ return '<video id="remote" autoplay playsinline hidden></video><p role="status" id="connection"></p>'+row(primary('Video verbinden','connectRoom(false)','video')+btn('Nur Audio','connectRoom(true)','mic')+btn('Trennen','hangup();render()'))
+}
+
 function render(){
+hangup()
 stream?.getTracks().forEach(t=>t.stop());stream=null
 $('header').innerHTML='<div class="brand"><span class="mark">'+icons['heart-pulse']+'</span>Telepraxis</div><nav>'+menus[role].map((t,i)=>btn(t,'go('+i+')',symbols[role][i],page===i?'active':'')).join('')+'</nav><select aria-label="Ansicht" onchange="changeRole(+this.value)">'+roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'
 $('main').innerHTML=view();afterView();exampleBar()
@@ -307,7 +374,7 @@ function checkAttachment(el){
 function attachmentForm(){return (draft.question?select(draft.question===1?'Bisher behandelt?':'Vorbefund vorhanden?', ['Bitte wählen','Ja','Nein'],draft.answer||0,'draft.answer=+this.value'):'')+demo+select('Anhang auswählen',attachment,draft.file||0,'draft.file=+this.value;checkAttachment(this)')+'<div id="attachmentStatus" role="status">'+(draft.file?tag('Geprüft'):'')+'</div>'+(online?attachmentPicker():'')}
 function callUI(v){
 let on=v.state===3&&currentCall&&progress('interrupted')!==2
-return box(row('<h3>MeetOne</h3>'+demo)+(on?'<div class="stage"><div class="avatar">'+(role?v.child?'MS':'LS':medic(v).split(' ').slice(1).map(s=>s[0]).join(''))+'</div><b>'+(role?person(v):medic(v))+'</b><div class="wave">'+[12,20,27,17,28,21,10].map((h,i)=>'<i style="height:'+h+'px;animation-delay:-'+i*.16+'s"></i>').join('')+'</div></div>'+row(btn('Gespräch beenden','currentCall=false;render()','','danger')):v.state===3&&progress('interrupted')===2?tag('Verbindung unterbrochen'):v.state===3?row(primary('Gespräch öffnen','currentCall=true;render()','video')):tag('Wartezimmer'))+title('Nachrichten')+'<div id="messages">'+messages(v)+'</div>'+select('Nachricht auswählen',phrases[role],0,'').replace('<select','<select id="phrase"')+btn('Senden','sendChat()'))}
+return box(row('<h3>MeetOne</h3>'+demo)+(on?'<div class="stage"><div class="avatar">'+(role?v.child?'MS':'LS':medic(v).split(' ').slice(1).map(s=>s[0]).join(''))+'</div><b>'+(role?person(v):medic(v))+'</b><div class="wave">'+[12,20,27,17,28,21,10].map((h,i)=>'<i style="height:'+h+'px;animation-delay:-'+i*.16+'s"></i>').join('')+'</div></div>'+row(btn('Gespräch beenden','currentCall=false;render()','','danger')):v.state===3&&progress('interrupted')===2?tag('Verbindung unterbrochen'):v.state===3?row(primary('Gespräch öffnen','currentCall=true;render()','video')):tag('Wartezimmer'))+title('Nachrichten')+'<div id="messages">'+messages(v)+'</div>'+select('Nachricht auswählen',phrases[role],0,'').replace('<select','<select id="phrase"')+'<textarea id="chatText" aria-label="Nachricht" maxlength="300" rows="2" placeholder="Nur Testdaten"></textarea>'+btn('Senden','sendChat()'))}
 const phrases=[['Guten Tag!','Ich bin bereit.','Können Sie mich hören?','Vielen Dank.'],['Guten Tag!','Wir beginnen gleich.','Ja, ich höre Sie.','Ich habe den Befund erhalten.']]
 function sendChat(){let v=data.visits[id];(v.chat??=[]).push([role,+$('#phrase').value]);save('Nachricht gesendet');render()}
 function record(v){return clinical(v)+select('Dokumentation',notes,v.note||0,'data.visits[windowVisit()].note=+this.value')+select('Befund',findings,v.finding||0,'data.visits[windowVisit()].finding=+this.value')+select('Abrechnung',v.ins?['GOÄ · Beratung','GOÄ · Kontrolle']:['EBM · Beratung','EBM · Kontrolle'],v.code||0,'data.visits[windowVisit()].code=+this.value')+row(demo+'<b>MEDICAL OFFICE</b>')}
@@ -447,7 +514,7 @@ async function request(op,args={},done=render,msg='Gespeichert'){
  toast(({425:'Übertragung ausstehend',424:'Anfrage abgelehnt',502:'Dienst nicht erreichbar',403:'Aktion nicht verfügbar',409:'Stand aktualisiert. Bitte erneut prüfen.',422:'Bitte Angaben und Verfügbarkeit prüfen.'})[e]||'Verbindung prüfen und erneut versuchen.')
  }finally{lock(false)}
 }
-function closed(){revision=-1;stream?.getTracks().forEach(t=>t.stop());$('header').innerHTML='';$('main').innerHTML=box(title('Sitzung beendet')+btn('Neu starten','location.reload()'))}
+function closed(){hangup();revision=-1;stream?.getTracks().forEach(t=>t.stop());$('header').innerHTML='';$('main').innerHTML=box(title('Sitzung beendet')+btn('Neu starten','location.reload()'))}
 async function refresh(){
  if(busy||revision<0||document.hidden||$('dialog[open]'))return
  let tick=epoch,version=revision
@@ -468,7 +535,7 @@ async function refresh(){
  render();toast('Aktualisiert')
  }catch(e){if(e===401)closed()}
 }
-function messages(v){return (v.chat||[]).map(([who,n])=>'<div class="bubble '+(who===role?'mine':'')+'">'+phrases[who][n]+'</div>').join('')}
+function messages(v){return (v.chat||[]).map(([who,n])=>'<div class="bubble '+(who===role?'mine':'')+'">'+(typeof n==='string'?n.replaceAll('&','&amp;').replaceAll('<','&lt;'):phrases[who][n])+'</div>').join('')}
 function devicePanel(){return box(fold('devices','Geräte verbinden','<p>Einmaliger Zugang · 10 Minuten</p>'+row(...[roles.map((t,i)=>btn(t,'linkDevice('+i+')')).join('')])+'<div id="invite"></div><hr>'+btn('Andere Geräte trennen','disconnectAll()'),false))}
 async function linkDevice(r){
  try{let res=await api('invite',{role:r});let url=location.origin+'/#join='+res.invite
@@ -509,7 +576,7 @@ if(online){
  block=i=>request('availability',{open:data.open,off:data.off.includes(times[i])?data.off.filter(t=>t!==times[i]):[...data.off,times[i]]})
  requeue=()=>withVisit('requeue',id,{reason:data.visits[id].reason||0},()=>go(1))
  verifyPatient=()=>withVisit('verify',id)
- sendChat=()=>withVisit('message',id,{phrase:+$('#phrase').value},()=>{$('#messages').innerHTML=messages(data.visits[id])},'Gesendet')
+ sendChat=()=>withVisit('message',id,{phrase:$('#chatText').value.trim()||+$('#phrase').value},()=>{$('#chatText').value='';$('#messages').innerHTML=messages(data.visits[id])},'Gesendet')
  releaseDocs=()=>{let {docs,plan,note,code,finding}=data.visits[id];withVisit('release',id,{docs,plan,note,code,finding},()=>go(14,id),'Freigabe bestätigt')}
  item=(i,k,value,msg)=>withVisit(({sent:'handoff',pay:'payment',redeemed:'redeem'})[k],i,{value,route:data.visits[i].route||0},render,msg)
  correct=reviseVisit

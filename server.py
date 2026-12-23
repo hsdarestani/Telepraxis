@@ -14,6 +14,7 @@ def init():
     with closing(sqlite3.connect(DB)) as c:
         c.executescript("""
         pragma journal_mode=WAL;
+        create table if not exists media(room text primary key,call text,offer text,answer text,expires integer);
         create table if not exists codes(id text primary key,value text,expires integer,attempts integer,practice text);
         create table if not exists downloads(practice text,visit text,stamp integer,role integer,document integer);
         create table if not exists practices(id text primary key,revision integer,body text,expires integer);
@@ -197,7 +198,11 @@ def apply(d,r,m):
             permit(r,1);require(s==0);v.update(alt=not v.get('alt'),reason=number(m.get('reason',0),1))
         elif op=='message':
             permit(r,0,1);require(s in (2,3))
-            chat=v.setdefault('chat',[]);require(len(chat)<120);chat.append([r,number(m['phrase'],3)])
+            chat=v.setdefault('chat',[]);require(len(chat)<120);phrase=m['phrase']
+            if type(phrase) is str:
+                require(0<len(phrase.strip())<=300 and phrase.isprintable())
+            else:number(phrase,3)
+            chat.append([r,phrase])
         elif op=='release':
             permit(r,1);require(s==3 and v.get('checked'))
             doc=m['docs'];require(type(doc) is list and 3 in doc and len(doc)<=4)
@@ -323,6 +328,34 @@ def transact(c,token,m):
     row=c.execute('select revision,body from practices where id=? and expires>?',(pid,now)).fetchone()
     require(row,401)
     rev,body=row;d=json.loads(body);role=number(m.get('role',0),2) if scope==-1 else scope
+    if op=='signal':
+        permit(role,0,1)
+        v=next((v for v in d['visits'] if v['uid']==m['uid']),None)
+        require(v and v['state']==3 and v.get('checked') and not v.get('async'),403)
+        require(d['flow'].get('interrupted')!=2 and d.get('jobs',{}).get('9',{}).get('status','success')=='success',409)
+        key=pid+':'+v['uid']
+        c.execute('delete from media where expires<=?',(now,))
+        action=m['action']
+        if action=='offer':
+            permit(role,1)
+            call=uid()
+            c.execute('insert or replace into media values(?,?,?,?,?)',(key,call,'','',now+1800))
+        else:
+            current=c.execute('select call,offer,answer from media where room=?',(key,)).fetchone()
+            if action=='poll':
+                return (dict(call=current[0],sdp=current[2 if role else 1]) if current else {}),None
+            require(current and current[0]==m['call'],409)
+            call=current[0]
+            if action=='leave':
+                c.execute('delete from media where room=?',(key,))
+                return {},None
+            permit(role,0)
+            require(action=='answer' and not current[2],409)
+        sdp=m['sdp']
+        require(type(sdp) is str and sdp.startswith('v=0') and len(sdp)<30000)
+        column='offer' if role else 'answer'
+        c.execute('update media set '+column+'=? where room=?',(sdp,key))
+        return dict(call=call),None
     if op=='logout':
         c.execute('delete from sessions where token=?',(digest(token),))
         return dict(closed=True),None
@@ -390,7 +423,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             require(self.path=='/api' and self.headers.get('Origin')==os.environ['TP_ORIGIN'] and self.headers.get_content_type()=='application/json',403)
-            length=int(self.headers.get('Content-Length',0));require(0<length<=8192,413)
+            length=int(self.headers.get('Content-Length',0));require(0<length<=40000,413)
             cookie=SimpleCookie(self.headers.get('Cookie','')).get('__Host-tp')
             m=json.loads(self.rfile.read(length));require(type(m) is dict)
             with closing(sqlite3.connect(DB)) as c, c:
