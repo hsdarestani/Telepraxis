@@ -128,6 +128,28 @@ details{border-bottom:1px solid #e6eeed;padding:16px 0}summary{cursor:pointer;li
 .exampleBar{margin-bottom:16px;flex-wrap:wrap;padding:10px;background:#edf6f5;border-radius:16px}
 :focus-visible{outline:3px solid #12776f;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){dialog[open],#job p{animation:appearDemo .2s ease-out}@keyframes appearDemo{from{opacity:0;transform:translateY(6px)}}}
+[hidden]{display:none!important}
+main[data-role="0"][data-page="0"] .hero{order:-2}
+main[data-role="0"][data-page="0"]{display:flex;flex-direction:column}
+main[data-page="0"] .exampleBar{background:transparent;padding:0;margin-top:24px}
+.operations,.decision{padding:18px 0;border-bottom:1px solid #dce8e7}
+.queueRow{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid #dce8e7}
+.decision b{display:block;margin-bottom:12px}
+.decision button,.operations button{border-radius:24px;min-height:44px}
+button[aria-pressed=true],.week .selected{color:white;background:#075e5a;border-color:#075e5a}
+.steps,.week{display:grid;grid-template-columns:repeat(3,1fr);padding:0;gap:6px;list-style:none;font-size:.84rem}
+.steps li{border-top:4px solid #c8dcd9;padding:10px 0}
+.steps [aria-current]{border-color:#087469;font-weight:700}
+.steps~.tag,.steps~.progress{display:none}
+.week{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));margin:18px 0}
+.week button{white-space:normal;min-height:68px;padding:8px}
+textarea{width:100%;font:inherit;border:1px solid #adbfbd;border-radius:12px;padding:12px;margin:12px 0}
+.bubble{overflow-wrap:anywhere}
+#remote:not([hidden]){display:block;width:100%;aspect-ratio:16/9;background:#12373c;border-radius:20px}
+.consult>*{min-width:0}
+@media(min-width:950px){main .consult{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start;max-width:none}.consult>section:first-child{position:sticky;top:80px}}
+@media(max-width:600px){dialog.directory{margin:auto 0 0;width:100%;max-width:none;border-radius:24px 24px 0 0}.queueRow{font-size:.84rem}.decision .row{gap:7px}}
+@media(prefers-reduced-motion:no-preference){.decision button,.week button{transition:background .16s,transform .16s}button:active{transform:scale(.97)}.queueRow,.bubble{animation:appearDemo .2s ease-out}}
 </style><body><header></header><main></main>
 <template id="art"><svg class="art" viewBox="0 0 440 320" aria-hidden="true">
 <defs><linearGradient id="iv" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0f3f1"/></linearGradient><linearGradient id="teal" x2=".9" y2=".6"><stop stop-color="#21c9ab"/><stop offset="1" stop-color="#067769"/></linearGradient><filter id="sh" x="-60%" y="-60%" width="240%" height="240%"><feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#185d59" flood-opacity=".28"/></filter></defs>
@@ -264,11 +286,71 @@ function mediaPanel(v){
  return '<video id="remote" autoplay playsinline hidden></video><p role="status" id="connection"></p>'+row(primary('Video verbinden','connectRoom(false)','video')+btn('Nur Audio','connectRoom(true)','mic')+btn('Trennen','hangup();render()'))
 }
 
+function journey(){
+ const main=$('main')
+ main.dataset.role=role
+ main.dataset.page=page
+ if(!page){
+  let bar=main.querySelector('.exampleBar')
+  if(bar&&!data.example)main.append(bar)
+  if(role===2){
+   const filters=document.createElement('section')
+   filters.className='operations'
+   filters.innerHTML=title('Terminübersicht')+row(['Alle',...states].map((t,i)=>btn(t,'filterQueue('+(i-1)+',this)')).join(''))+'<div id="queue" aria-live="polite"></div>'
+   main.querySelector('.grid').after(filters)
+   filterQueue(-1,filters.querySelector('button'))
+  }
+ }
+ if(page===7&&role===1){
+  let panel=main.querySelector('.panel'),notes=panel.lastElementChild
+  let left=document.createElement('section')
+  while(panel.firstChild!==notes)left.append(panel.firstChild)
+  panel.prepend(left);panel.classList.add('consult')
+  notes.insertAdjacentHTML('afterbegin',title('Behandlungsakte')+fold('past','Bisherige Termine',data.visits.filter(x=>x.state===4&&!!x.child===!!data.visits[id].child).map(x=>'<p>'+date(x.day)+' · '+services[x.type][0]+' · '+plans[x.plan]+'</p>').join('')||'Keine früheren Termine',false))
+ }
+ if(role||![4,5,6].includes(page))return
+ const panel=main.querySelector('.panel')
+ panel.insertAdjacentHTML('afterbegin','<ol class="steps">'+['Anliegen','Termin','Bestätigung'].map((t,n)=>'<li '+(page===n+4?'aria-current="step"':'')+'>'+t+'</li>').join('')+'</ol>')
+ if(page===5){
+  const calendar=main.querySelector('select').parentNode
+  calendar.hidden=true
+  calendar.insertAdjacentHTML('afterend','<div class="week">'+Array.from({length:7},(_,i)=>{
+   let d=day(i+1)
+   return btn(date(d).replace(' · ',' '),'draft.day=day('+(i+1)+');draft.time=null;render()','',draft.day===d?'selected':'')
+  }).join('')+'</div>')
+ }
+ if(page!==4)return
+ main.querySelectorAll('select').forEach((el,i)=>{
+  let label=el.parentElement
+  const picker=document.createElement('div')
+  picker.className='decision'
+  picker.dataset.index=i
+  picker.innerHTML='<b>'+el.getAttribute('aria-label')+'</b><div class="row"></div>'
+  label.before(picker);label.hidden=true
+  for(let opt of el.options){
+   let b=document.createElement('button')
+   b.type='button';b.textContent=opt.text;b.disabled=el.disabled
+   b.setAttribute('aria-pressed',String(opt.selected))
+   b.onclick=()=>{
+    if(el.disabled)return
+    el.value=opt.value;el.dispatchEvent(new Event('change',{bubbles:true}))
+    picker.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+   }
+   picker.lastChild.append(b)
+  }
+ })
+}
+function filterQueue(state,button){
+ button.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ let list=data.visits.filter(v=>state<0||v.state===state).sort((a,b)=>a.day.localeCompare(b.day))
+ $('#queue').innerHTML=list.map(v=>'<div class="queueRow"><b>'+date(v.day)+'</b><span>'+v.time+'</span>'+tag(states[v.state])+'</div>').join('')||empty('Keine passenden Termine')
+}
+
 function render(){
 hangup()
 stream?.getTracks().forEach(t=>t.stop());stream=null
-$('header').innerHTML='<div class="brand"><span class="mark">'+icons['heart-pulse']+'</span>Telepraxis</div><nav>'+menus[role].map((t,i)=>btn(t,'go('+i+')',symbols[role][i],page===i?'active':'')).join('')+'</nav><select aria-label="Ansicht" onchange="changeRole(+this.value)">'+roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'
-$('main').innerHTML=view();afterView();exampleBar()
+$('header').innerHTML='<div class="brand"><span class="mark">'+icons['heart-pulse']+'</span>Telepraxis<span class="badge">Demo</span></div><nav>'+menus[role].map((t,i)=>btn(t,'go('+i+')',symbols[role][i],page===i?'active':'')).join('')+'</nav><select aria-label="Ansicht" onchange="changeRole(+this.value)">'+roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'
+$('main').innerHTML=view();afterView();exampleBar();journey()
 }
 const demo='<span class="badge">Demo</span>',bar=n=>'<div class="progress"><i style="width:'+n+'%"></i></div>'
 let timer,expanded='',query='',currentCall=false

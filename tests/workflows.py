@@ -22,7 +22,7 @@ with sync_playwright() as pw:
    role(i)
    for n in range(4):
     p.locator('nav button').nth(n).click();check()
-  role(0);click('Termin buchen');p.locator('main select').nth(4).select_option('1');click('Weiter');click('09:00');click('Weiter');p.check('#agree');click('Termin anfragen')
+  role(0);click('Termin buchen');p.locator('.decision').nth(4).locator('button').nth(1).click();click('Weiter');click('09:00');click('Weiter');p.check('#agree');click('Termin anfragen')
   click('Dokumente');section('bill0');click('Mit Karte bezahlen');click('Termine');click('Stornieren');click('Absagen');click('Dokumente');section('bill0');click('Erstattung anfordern')
   role(2);click('Finanzen');section('bill0');click('Erstatten');assert p.get_by_text('Erstattet',exact=True).count()
   role(0);click('Profil');section('ticket');click('Anfrage senden');role(2);section('ticket');click('Übernehmen');click('Lösen')

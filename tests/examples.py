@@ -38,8 +38,8 @@ with sync_playwright() as pw:
    p.get_by_label('Leistungen suchen').fill('Rezept');assert p.locator('.tile:visible').count()==1
   elif k in ('P05','P08','P09','P10','P11','P31','X06'):
    if k=='X06':click('Fragebogen anfordern');click('Anfrage stellen')
-   if k=='P09':p.locator('main select').nth(5).select_option('1')
-   if k in ('P05','P08','P10','P31'):p.locator('main select').nth(dict(P05=4,P08=0,P10=5,P31=1)[k]).select_option('1')
+   if k=='P09':p.locator('.decision').nth(5).locator('button').nth(1).click()
+   if k in ('P05','P08','P10','P31'):p.locator('.decision').nth(dict(P05=4,P08=0,P10=5,P31=1)[k]).locator('button').nth(1).click()
    if k!='P11':click('Weiter')
    if k!='X06':click('09:00');click('Weiter')
    p.check('#agree');click('Termin anfragen');assert p.evaluate('data.visits[0].state')==0
