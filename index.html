@@ -150,7 +150,7 @@ function save(msg){toast(msg);data.events.unshift(new Date().toLocaleTimeString(
 const btn=(label,action,icon='',cls='')=>'<button type="button" class="'+cls+'" onclick="'+action+'">'+(icons[icon]||'')+label+'</button>',primary=(t,a,i)=>btn(t,a,i,'primary'),tag=t=>'<span class="tag">'+t+'</span>',row=t=>'<div class="row">'+t+'</div>',box=t=>'<section class="box">'+t+'</section>',title=t=>'<h2>'+t+'</h2>',select=(name,arr,val,action)=>'<label>'+name+'<select aria-label="'+name+'" onchange="'+action+'">'+arr.map((x,i)=>'<option value="'+i+'" '+(val===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>',empty=t=>box('<p>'+t+'</p>'),doctor='Dr. Jonas Weber',patient='Lea Sommer'
 function go(p=0,i){expanded='';currentCall=p===7;page=p;id=i;notice='';render();scrollTo(0,0)}
 function changeRole(r){role=r;draft=null;go()}
-function start(type=0,i){draft=i==null?{...sample,type,qversion:progress("qversion")||1,question:progress('question'),ins:data.ins,time:'',docs:[],state:0}:{...data.visits[i],time:'',instant:false,async:false};go(i==null?4:5,i)}
+function start(type=0,i){draft=i==null?{...sample,type,qversion:progress("qversion")||1,question:progress('question'),ins:data.ins,time:'',docs:[],state:0}:{...data.visits[i],time:'',instant:false,async:false};if(i!=null)delete draft.receipt;go(i==null?4:5,i)}
 function slots(){return (data.schedule?.[draft.day]||times).filter(t=>progress('interrupted')!==1&&data.open&&!data.off.includes(t)&&!data.visits.some((v,i)=>i!==id&&v.state<4&&v.day===draft.day&&v.time===t))}
 function booking(){
 let t=page===4?'Ihr Anliegen':page===5?'Termin wählen':'Angaben prüfen'
@@ -172,7 +172,7 @@ if(s===2&&!role)a+=btn('Wartezimmer verlassen','transition('+i+',1)');if(v.async
 function list(active,limit=99){return data.visits.map((v,i)=>i).filter(i=>(data.visits[i].state<4)===active).sort((a,b)=>{let x=data.visits[a],y=data.visits[b];return (active?1:-1)*(x.day+x.time).localeCompare(y.day+y.time)}).slice(0,limit).map(card).join('')||empty('Keine Termine')}
 function home(){return '<section class="hero"><article><b>Guten Tag, Lea</b><h1>Ihre Termine<br>und Befunde</h1>'+primary('Termin buchen','start()','calendar')+'</article>'+$('#art').innerHTML+'</section>'+(storage().getItem('tp.draft')?btn('Anfrage fortsetzen','resume()'):'')+title('Wie können wir helfen?')+'<div class="grid">'+services.slice(0,progress('catalog')?1:4).map(([t,h,i],n)=>btn('<span class="symbol">'+icons[i]+'</span><h3>'+t+'</h3><small>'+h+'</small>','start('+n+')','','tile')).join('')+'</div>'+title('Nächster Termin')+list(true,1)}
 function documents(i){let v=data.visits[i];if(v.state!==4)return '';return v.docs.map(n=>box('<div class="row spread"><div><h3>'+docs[n]+'</h3><small>'+date(v.day)+' · '+person(v)+' · '+medic(v)+'</small></div>'+btn('Öffnen','showDoc('+n+','+i+')','files')+'</div>')).join('')}
-function backToRecord(){go(9,id)} function showDoc(n,index){id=index;page=9;scrollTo(0,0);let v=data.visits[id];$('main').innerHTML='<div class="panel">'+box(demo+tag('Medizinisch ungültig')+delivery(v,n)+title(docs[n])+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+[ 'Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+index+')','download'):''))+'</div>'}
+function backToRecord(){go(9,id)} function showDoc(n,index){id=index;page=9;scrollTo(0,0);let v=data.visits[id];$('main').innerHTML='<div class="panel">'+box(demo+tag('Medizinisch ungültig')+delivery(v,n)+title(docs[n])+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+[ 'Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+index+')','download'):''))+'</div>';exampleBar()}
 async function device(){let room=$('video');if(stream)return;$('#controls button').disabled=true;try{let media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!room.isConnected){media.getTracks().forEach(t=>t.stop());return}stream=media;room.srcObject=media;$('#controls').innerHTML=row(['Audio','Video'].map((t,i)=>btn(t+' aus','toggleTrack(this,'+i+')',i?'camera':'mic')).join(''))}catch{if(room.isConnected)$('#controls').textContent='Kein Kamerazugriff. Bitte Berechtigungen prüfen.'}}
 function toggleTrack(b,i){let track=(i?stream.getVideoTracks():stream.getAudioTracks())[0];track.enabled=!track.enabled;b.lastChild.textContent=(i?'Video':'Audio')+(track.enabled?' aus':' an')}
 
@@ -274,7 +274,28 @@ function clinical(v){return '<p>'+(v.answer?(v.question===1?'Bisher behandelt':'
 function preview(){let d=document.createElement('dialog');d.style='border:0;border-radius:22px;padding:24px;max-width:90%';d.innerHTML=demo+title(attachment[data.visits[id].file])+(data.visits[id].file===1?'<p>Vorbefund · Praxis am Park · Kontrolle vereinbart</p>':'<svg style="width:220px;height:130px;background:#edd0b8"><ellipse cx="108" cy="72" rx="35" ry="15" fill="#d79982"/></svg>')+btn('Schließen','this.closest("dialog").close()'.replaceAll('"',"'"));document.body.append(d);d.onclose=()=>d.remove();d.showModal()}
 function verifyPatient(){data.visits[id].checked=true;save('Identität bestätigt');render()}
 function intake(){return (draft.child?tag('Mia Sommer'):'')+(draft.async?tag('Schriftliche Anfrage')+demo:'')+'<p>Bei Lebensgefahr 112 wählen.</p>'}
+const sampleReport='TELEPRAXIS DEMO | Vorbefund | Kontrolle vereinbart'
+function attachmentPicker(){
+ return fold('sampleFile','Datei hinzufügen',btn('Musterbefund speichern',"fileOut('Musterbefund.txt',sampleReport,'text/plain')")+'<label>Musterbefund auswählen<input type="file" accept=".txt" onchange="importSample(this)"></label>')
+}
+async function importSample(el){
+ let file=el.files[0],status=$('#attachmentStatus')
+ if(!file)return
+ let input=$('select[onchange*="draft.file"]')
+ delete draft.receipt;draft.file=0;input.value='0'
+ status.textContent='Datei wird geprüft'
+ try{
+  if(file.size>128||await file.text()!==sampleReport)throw Error()
+  if(!el.isConnected)return
+  request('attachment',{sample:sampleReport},()=>{
+   draft.file=1;draft.receipt=data.flow.attachment;input.value='1'
+   storage().setItem('tp.draft',JSON.stringify(draft))
+   status.textContent='Musterbefund geprüft'
+  },'')
+ }catch{status.textContent='Nur der unveränderte Musterbefund ist zulässig';el.value=''}
+}
 function checkAttachment(el){
+ delete draft.receipt
  let status=$('#attachmentStatus'),next=$('#next')
  status.textContent=draft.file?'Anhang wird geprüft':''
  next.disabled=!!draft.file
@@ -283,7 +304,7 @@ function checkAttachment(el){
  status.innerHTML=draft.file?tag('Geprüft'):''
  el.disabled=false;next.disabled=false},260)
 }
-function attachmentForm(){return (draft.question?select(draft.question===1?'Bisher behandelt?':'Vorbefund vorhanden?', ['Bitte wählen','Ja','Nein'],draft.answer||0,'draft.answer=+this.value'):'')+demo+select('Anhang auswählen',attachment,draft.file||0,'draft.file=+this.value;checkAttachment(this)')+'<div id="attachmentStatus" role="status">'+(draft.file?tag('Geprüft'):'')+'</div>'}
+function attachmentForm(){return (draft.question?select(draft.question===1?'Bisher behandelt?':'Vorbefund vorhanden?', ['Bitte wählen','Ja','Nein'],draft.answer||0,'draft.answer=+this.value'):'')+demo+select('Anhang auswählen',attachment,draft.file||0,'draft.file=+this.value;checkAttachment(this)')+'<div id="attachmentStatus" role="status">'+(draft.file?tag('Geprüft'):'')+'</div>'+(online?attachmentPicker():'')}
 function callUI(v){
 let on=v.state===3&&currentCall&&progress('interrupted')!==2
 return box(row('<h3>MeetOne</h3>'+demo)+(on?'<div class="stage"><div class="avatar">'+(role?v.child?'MS':'LS':medic(v).split(' ').slice(1).map(s=>s[0]).join(''))+'</div><b>'+(role?person(v):medic(v))+'</b><div class="wave">'+[12,20,27,17,28,21,10].map((h,i)=>'<i style="height:'+h+'px;animation-delay:-'+i*.16+'s"></i>').join('')+'</div></div>'+row(btn('Gespräch beenden','currentCall=false;render()','','danger')):v.state===3&&progress('interrupted')===2?tag('Verbindung unterbrochen'):v.state===3?row(primary('Gespräch öffnen','currentCall=true;render()','video')):tag('Wartezimmer'))+title('Nachrichten')+'<div id="messages">'+messages(v)+'</div>'+select('Nachricht auswählen',phrases[role],0,'').replace('<select','<select id="phrase"')+btn('Senden','sendChat()'))}
@@ -333,15 +354,23 @@ const catalogue={
 const examples=Object.fromEntries(Object.entries(catalogue).flatMap(([k,v])=>v.split('|').map((t,i)=>[k+String(i+1).padStart(2,'0'),t])))
 const casesById={P04:'coverage',P06:'family',P27:'benefits',P29:'consent',D01:'accessReview',D02:'practice',D16:'clinicInvite',A01:'practice',A04:'catalogue',A05:'accessReview',A08:'connector',A09:'benefits',A11:'incidentCase',X01:'pharmacy',X02:'lab',X03:'benefits',X04:'region',X05:'staffing',X07:'triageCase',X08:'connector'}
 const destinations={P01:'account',P02:'access',P03:3,P05:4,P08:4,P09:4,P10:4,P11:5,P12:12,P13:13,P14:1,P15:7,P16:7,P17:1,P18:2,P19:2,P20:2,P21:2,P22:2,P23:'rx0',P24:'rx0',P25:'bill0',P26:'bill0',P28:'ticket',P30:3,P31:4,D03:'mfa',D04:1,D05:13,D06:18,D07:7,D08:9,D09:7,D10:17,D11:17,D12:7,D13:7,D14:14,D15:3,D17:3,A02:'staff',A06:'ticket',A07:2,A10:3,A13:'editor',X06:'asyncRx'}
-const servicesDemo=['MEDICAL OFFICE · INDAMED','HL7 v2','FHIR','Elektronisches Rezept','eAU · KIM · TI','Gesundheitskarte','Kassenabrechnung','Privatrechnung','MeetOne','Identitätsprüfung','Zahlungsdienst','SMS und E Mail','Apotheke','Kassenvertrag','Assistierte Versorgung','Labor','Regionaler Partner','Datensicherung']
+const servicesDemo=['MEDICAL OFFICE · INDAMED','HL7 v2','FHIR','Elektronisches Rezept','eAU · KIM · TI','Gesundheitskarte','Kassenabrechnung','Privatrechnung','MeetOne','Identitätsprüfung','Zahlungsdienst','SMS und E Mail','Apotheke','Kassenvertrag','Assistierte Versorgung','Labor','Regionaler Partner','Datenintegrität']
 const selectedDemo=new URLSearchParams(location.search).get('demo')
 let exampleToken='',service=1
 const sandboxStore=new Map(),storage=()=>exampleToken?{getItem:k=>sandboxStore.get(k),setItem:(k,v)=>sandboxStore.set(k,v),removeItem:k=>sandboxStore.delete(k)}:localStorage
+async function switchExample(k){
+ if(busy)return
+ if(exampleToken){
+  lock(true);epoch++
+  try{await api('endExample')}catch{}
+ }
+ location.assign(k?'/?demo='+k:'/')
+}
 function showExamples(){
  let d=document.createElement('dialog')
  d.className='directory'
  d.setAttribute('aria-label','Alle Funktionen')
- d.innerHTML=row(title('Alle Funktionen')+btn('Schließen','this.closest(\'dialog\').close()'))+'<input type="search" aria-label="Funktion suchen" placeholder="Name oder Nummer" oninput="filterExamples(this.value)">'+['Patientin','Arzt','Verwaltung','Weitere Leistungen'].map((name,i)=>'<section><h3>'+name+'</h3><div class="examples">'+Object.entries(examples).filter(([k])=>k[0]==='PDAX'[i]).map(([k,t])=>btn('<small>'+k+'</small> '+t,"location.search='?demo="+k+"'")).join('')+'</div></section>').join('')+'<p hidden role="status">Keine passende Funktion</p>'
+ d.innerHTML=row(title('Alle Funktionen')+btn('Schließen','this.closest(\'dialog\').close()'))+'<input type="search" aria-label="Funktion suchen" placeholder="Name oder Nummer" oninput="filterExamples(this.value)">'+['Patientin','Arzt','Verwaltung','Weitere Leistungen'].map((name,i)=>'<section><h3>'+name+'</h3><div class="examples">'+Object.entries(examples).filter(([k])=>k[0]==='PDAX'[i]).map(([k,t])=>btn('<small>'+k+'</small> '+t,"switchExample('"+k+"')")).join('')+'</div></section>').join('')+'<p hidden role="status">Keine passende Funktion</p>'
  document.body.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector('input').focus()
 }
 function filterExamples(q){
@@ -356,7 +385,7 @@ function exampleBar(){
  if(!k&&page!==0)return
  let controls=btn('Alle Funktionen','showExamples()','clipboard-list')
  if(k==='P26'&&data.visits[0]?.pay===2&&role===0)controls+=primary('Erstattung prüfen',"request('start',{role:2},()=>{go(2);document.querySelector('details').open=true},'')")
- if(k)controls+=demo+'<b>'+k+' · '+examples[k]+'</b>'+btn('Neu starten','location.reload()')+btn('Beenden',"location.assign('/')")+btn('Schnittstellen','providerDialog()')
+ if(k)controls+=demo+'<b>'+k+' · '+examples[k]+'</b>'+btn('Neu starten','switchExample(data.example)')+btn('Beenden','switchExample()')+btn('Schnittstellen','providerDialog()')
  $('main').insertAdjacentHTML('afterbegin','<div class="row exampleBar">'+controls+'</div>')
 }
 function providerDialog(){
@@ -368,6 +397,13 @@ function providerDialog(){
 function providerStatus(){
  let j=data.jobs?.[service]
  $('#job').innerHTML=j?'<p>'+({pending:'Ausstehend',rejected:'Abgelehnt',error:'Verbindung unterbrochen',success:'Bestätigt'})[j.status]+' · Versuch '+j.attempt+' · '+j.reference.slice(0,8)+'</p>':'<p>Keine Übertragung</p>'
+ if(service===18)$('#job').insertAdjacentHTML('beforeend',btn('Datenbestand prüfen','snapshotCheck()'))
+}
+async function snapshotCheck(){
+ try{
+  let check=await api('snapshot')
+  if($('#job'))$('#job').textContent='Prüfsumme '+check.snapshot.slice(0,12)+' · '+check.visits+' Termine · Version '+check.revision
+ }catch{if($('#job'))$('#job').textContent='Prüfung fehlgeschlagen'}
 }
 function simulate(i){
  request('provider',{service,outcome:['pending','rejected','error','success'][i]},()=>{if($('#job'))providerStatus()},'')
@@ -612,7 +648,7 @@ async function checkCode(k){
  }catch{toast('Erneut versuchen')}
 }
 async function signOut(){
- if(exampleToken)return location.assign('/')
+ if(exampleToken)return switchExample()
  try{await api('logout');closed()}catch{toast('Verbindung prüfen')}
 }
 async function downloadDoc(n,i){

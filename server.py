@@ -105,6 +105,11 @@ def calendar_action(d,m):
 def apply(d,r,m):
     op=m['op']; f=d['flow']; visits=d['visits']
     v=next((x for x in visits if x['uid']==m.get('uid')),None)
+    if op=='attachment':
+        permit(r,0)
+        require(m['sample']=='TELEPRAXIS DEMO | Vorbefund | Kontrolle vereinbart')
+        d['flow']['attachment']=uid()
+        return ''
     if op=='provider':
         require(d.get('example'),403)
         k=str(m['service'])
@@ -129,6 +134,9 @@ def apply(d,r,m):
         require(b.get('consent') is True)
         require(a['question']==f.get('question',0) and (not a['question'] or a['answer']),409)
         require(not b.get('child') or f.get('guardian')==2)
+        if b.get('receipt'):
+            require(a['file']==1 and b['receipt']==f.get('attachment'),409)
+            a['receipt']=f.pop('attachment')
         a.update(child=bool(b.get('child')),instant=bool(b.get('instant')),state=0,docs=[],plan=0,consent=True,created=int(time.time()),qversion=f.get('qversion',1))
         a['async']=bool(b.get('async'))
         if a['instant']:
@@ -223,6 +231,7 @@ def project(d,r):
         elif r==0:
             for k in ['history','reason','proof','code','claim','journal']:x.pop(k,None)
         else:x.pop('pay',None)
+    if r!=0:out['flow'].pop('attachment',None)
     if r==2:out.pop('ins',None)
     else:out['events']=[]
     return out
@@ -282,6 +291,7 @@ def example_session(c,token,m):
     isolated=digest(token+':example:'+nonce)
     if m['op']=='example':
         d=fixture(m['feature'])
+        require(c.execute('select count(*) from practices where expires>?',(now,)).fetchone()[0]<10000,429)
         require(c.execute("select count(*) from practices where id like ? and expires>?",(parent[0]+':%',now)).fetchone()[0]<200,429)
         pid=parent[0]+':'+uid()
         c.execute('insert into practices values(?,?,?,?)',(pid,0,json.dumps(d),now+3600))
@@ -304,7 +314,7 @@ def transact(c,token,m):
             c.execute('delete from '+table+' where expires<=?',(now,))
         for table in ('events','receipts','codes','downloads'):
             c.execute('delete from '+table+' where practice not in(select id from practices)')
-        require(c.execute('select count(*) from practices').fetchone()[0]<2000,429)
+        require(c.execute("select count(*) from practices where instr(id,':')=0").fetchone()[0]<2000,429)
         session=(uid(),-1);new=secrets.token_urlsafe(32)
         c.execute('insert into practices values(?,?,?,?)',(session[0],0,json.dumps(fresh()),now+86400))
     require(session,401)
@@ -316,6 +326,16 @@ def transact(c,token,m):
     if op=='logout':
         c.execute('delete from sessions where token=?',(digest(token),))
         return dict(closed=True),None
+    if op=='endExample':
+        require(scope==-1 and 'example' in d,403)
+        for table in ('sessions','invites','events','receipts','codes','downloads'):
+            c.execute('delete from '+table+' where practice=?',(pid,))
+        c.execute('delete from practices where id=?',(pid,))
+        return dict(closed=True),None
+    if op=='snapshot':
+        require(scope==-1 and 'example' in d,403)
+        require(d.get('jobs',{}).get('18',{}).get('status','success')=='success',502)
+        return dict(snapshot=digest(body),revision=rev,visits=len(d['visits'])),None
     if op=='document':
         permit(role,0,1)
         v=next((x for x in d['visits'] if x['uid']==m['uid']),None)
@@ -360,7 +380,7 @@ def transact(c,token,m):
                 vid=''
             else:vid=apply(d,role,m)
             rev+=1
-            d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
+            d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(attachment='Anhang geprüft',provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,op,vid))
             c.execute('insert into receipts values(?,?)',(pid,rid))
             c.execute('update practices set revision=?,body=? where id=?',(rev,json.dumps(d),pid))
