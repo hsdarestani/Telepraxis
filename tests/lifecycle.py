@@ -113,3 +113,43 @@ with tempfile.TemporaryDirectory() as tmp:
     result=send(doctor,'transition',target=3,verified=True,uid=visit,rid=s.uid(),rev=rev)[0]
     assert result['data']['visits'][0]['chat']==[[0,1]]
     denied(409,lambda:send(doctor,'release',docs=[3],uid=visit,rid=s.uid(),rev=rev))
+    # Membership visibility is computed on every projection, including old visits.
+    fam=step(patient,'family',0)['id']
+    denied(422,lambda:write(patient,'book',booking=dict(b,child=True,time='16:00')))
+    step(admin,'family',0,fam)
+    child=write(patient,'book',booking=dict(b,child=True,time='16:00'))['visits'][0]
+    assert child['member']==data(patient)['dependent']
+    fam=step(patient,'family',1)['id']
+    step(admin,'family',1,fam)
+    assert not any(v.get('child') for v in data(patient)['visits'])
+    denied(403,lambda:write(patient,'transition',target=5,uid=child['uid']))
+    fam=step(patient,'family',0)['id'];step(admin,'family',0,fam)
+    assert data(patient)['dependent']==child['member']
+    for ins in [0,1,2]:
+        booked=write(patient,'book',booking=dict(b,instant=True,ins=ins,type=1,amount=1))['visits'][0]
+        assert booked['amount']==(2400 if ins else 0)
+        if not ins:
+            denied(403,lambda:write(patient,'payment',uid=booked['uid'],value=1))
+            continue
+        def pay(actor,value):return write(actor,'payment',uid=booked['uid'],value=value)['visits'][0]
+        pay(patient,1)
+        write(patient,'transition',uid=booked['uid'],target=5)
+        pay(patient,2);settled=pay(admin,3)
+        assert [x['cents'] for x in settled['entries']]==[2400,0,-2400]
+        assert data(patient)['visits'][0]['entries']==settled['entries']
+        assert 'entries' not in data(doctor)['visits'][0]
+    print('Member isolation, identity reuse, amount integrity and financial reconciliation passed')
+    queue=s.fresh()
+    with patch.object(s.time,'time',return_value=1600000000):
+        for i in range(8):s.apply(queue,0,dict(op='book',booking=dict(instant=True,consent=True)))
+    assert [v['position'] for v in s.project(queue,0)['visits'][:8]]==list(range(8,0,-1))
+    denied(409,lambda:s.apply(queue,0,dict(op='book',booking=dict(instant=True,consent=True))))
+    denied(409,lambda:s.apply(queue,1,dict(op='transition',uid=queue['visits'][0]['uid'],target=1)))
+    s.apply(queue,0,dict(op='transition',uid=queue['visits'][7]['uid'],target=5))
+    assert s.project(queue,0)['visits'][6]['position']==1
+    s.apply(queue,1,dict(op='transition',uid=queue['visits'][6]['uid'],target=1))
+    for day,utc_hour in [('2027-03-28',7),('2027-10-31',8)]:
+        queue['visits']=[dict(day=day,time='09:00',state=1)]
+        stamp=s.project(queue,0)['visits'][0]['startsAt']
+        assert s.dt.datetime.fromtimestamp(stamp,s.dt.timezone.utc).hour==utc_hour
+    print('Same-second FIFO, capacity, recovery and Berlin time boundaries passed')

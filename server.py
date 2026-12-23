@@ -127,8 +127,12 @@ def case_action(d,r,m):
     choice0=case['steps'][0]['choice']
     f=d['flow']
     if case['closed']:
-        if k=='family':f['guardian']=0 if refused else 2
-        if k=='coverage':f['proof']=0 if refused else 2
+        if k=='family':
+            f['guardian']=0 if refused else 2
+            if not refused:d.setdefault('dependent',uid())
+        if k=='coverage':
+            f['proof']=0 if refused else 2
+            f['evidence']=dict(route=choice0,state='review' if refused else 'confirmed',case=case['id'])
         if k=='accessReview':f['licence']=0 if refused else int(time.time())+86400
         if k=='benefits':
             f['enrolled']=0 if refused else choice0+1
@@ -198,8 +202,11 @@ def apply(d,r,m,check=True):
             require(a['file']==(2 if d['pendingFile']['kind']=='png' else 1))
             a['upload']=d.pop('pendingFile')
             a['receipt']=f.pop('attachment')
-        a.update(child=bool(b.get('child')),instant=bool(b.get('instant')),state=0,docs=[],plan=0,consent=True,created=int(time.time()),qversion=f.get('qversion',1))
+        a.update(child=bool(b.get('child')),instant=bool(b.get('instant')),state=0,docs=[],plan=0,consent=True,created=int(time.time()),sequence=max((x.get('sequence',0) for x in visits),default=0)+1,qversion=f.get('qversion',1))
         a['async']=bool(b.get('async'))
+        if a['child']:a['member']=d.setdefault('dependent',uid())
+        a['amount']=(3500,2400,2900,3200)[a['type']] if a['ins'] else 0
+        if a['amount']:a['invoice']=v.get('invoice') if v and v.get('invoice') else uid()
         if a['instant']:
             require(not a['async'] or a['type']==1)
             require(sum(1 for x in visits if x.get('instant') and x['state']<4)<8,409)
@@ -210,6 +217,7 @@ def apply(d,r,m,check=True):
             a.update(day=b['day'],time=b['time'])
         if m.get('uid'):
             require(v and v['state'] in (0,1) and v['ins']==a['ins'] and bool(v.get('child'))==a['child'],409)
+            require(not v.get('pay') or a['amount']==v.get('amount',3500),409)
             v.update(a)
         else:
             v=dict(a,uid=uid());visits.insert(0,v)
@@ -241,6 +249,7 @@ def apply(d,r,m,check=True):
         f[k]=p
     else:
         require(v,404);s=v['state']
+        if r==0 and v.get('child'):require(f.get('guardian')==2,403)
         if op=='claim':
             permit(r,2);require(s==4 and not v.get('revoked') and v.get('sent'))
             stage=number(m['stage'],4)
@@ -259,7 +268,7 @@ def apply(d,r,m,check=True):
                 require(v.get('checked') or m.get('verified') is True)
                 v.update(checked=True,proof=number(m.get('proof',0),2))
             if t==1 and s==0 and v.get('instant'):
-                require(not any(x.get('instant') and x['state']==0 and x['spec']==v['spec'] and x['created']<v['created'] for x in visits),409)
+                require(not any(x.get('instant') and x['state']==0 and x['spec']==v['spec'] and (x['created'],x.get('sequence',0))<(v['created'],v.get('sequence',0)) for x in visits),409)
             v['state']=t
         elif op=='verify':
             permit(r,1);require(s in [0,1,2]);v['checked']=True
@@ -291,6 +300,9 @@ def apply(d,r,m,check=True):
             p=number(m['value'],3)
             require(v['ins'] and (r,v.get('pay',0),p) in [(0,0,1),(0,1,2),(2,2,3)] and ((s==5)==(p!=1)),403)
             v['pay']=p
+            amount=v.setdefault('amount',3500)
+            v.setdefault('invoice',uid())
+            v.setdefault('entries',[]).append(dict(stage=p,cents={1:amount,2:0,3:-amount}[p],at=int(time.time()),ref=uid()))
         elif op=='redeem':
             permit(r,0);require(s==4 and 0 in v['docs'] and not v.get('redeemed'))
             require(v.get('signed') and not v.get('revoked'),403)
@@ -303,23 +315,34 @@ def project(d,r):
     contract=out['flow'].get('contract')
     if contract and not contract['validFrom']<=day()<=contract['validUntil']:
         out['flow']['enrolled']=0
+    if not r and out['flow'].get('guardian')!=2:
+        out['visits']=[visit for visit in out['visits'] if not visit.get('child')]
+        out.pop('dependent',None)
     if r==1:
         out.pop('tickets',None)
         for key in ('topic','ticket'):out['flow'].pop(key,None)
     if r!=2:out.pop('versions',None)
     out['cases']=[x for x in out.get('cases',[]) if any(actor==r for actor,_ in routes[x['kind']])]
+    queue=sorted((x for x in out['visits'] if x.get('instant') and not x.get('async') and x['state']==0),key=lambda x:(x.get('created',0),x.get('sequence',0)))
     for x in out['visits']:
         x.pop('upload',None)
+        if x in queue:x['position']=[v for v in queue if v['spec']==x['spec']].index(x)+1
+        if not x.get('instant') and x['state']<4:
+            x['startsAt']=int(dt.datetime.fromisoformat(x['day']+'T'+x['time']).replace(tzinfo=zone).timestamp())
         if r==2:
             for k in list(x):
-                if k not in 'uid day time state ins pay sent instant type claim journal revoked code'.split():del x[k]
+                if k not in 'uid day time state startsAt position ins pay sent instant type claim journal revoked code amount invoice entries'.split():del x[k]
         elif r==0:
             if x['state']!=4 or x.get('revoked'):
                 for k in ('note','finding','rx','leave','referral'):x.pop(k,None)
             for k in ['history','reason','proof','code','claim','journal']:x.pop(k,None)
-        else:x.pop('pay',None)
+        else:
+            for field in ('pay','invoice','entries'):x.pop(field,None)
     if r!=0:out['flow'].pop('attachment',None)
-    if r==2:out.pop('ins',None)
+    if r==2:
+        out.pop('ins',None)
+        out.pop('dependent',None)
+        out['flow'].pop('evidence',None)
     else:out['events']=[]
     return out
 
@@ -543,6 +566,7 @@ def transact(c,token,m):
     if op=='signal':
         permit(role,0,1)
         v=next((v for v in d['visits'] if v['uid']==m['uid']),None)
+        if role==0 and v and v.get('child'):require(d['flow'].get('guardian')==2,403)
         require(v and v['state']==3 and v.get('checked') and not v.get('async'),403)
         require(d['flow'].get('interrupted')!=2 and d.get('jobs',{}).get('9',{}).get('status','success')=='success',409)
         key=pid+':'+v['uid']
@@ -587,12 +611,14 @@ def transact(c,token,m):
     if op=='readFile':
         permit(role,0,1)
         v=next((x for x in d['visits'] if x['uid']==m['uid']),None)
+        if role==0 and v and v.get('child'):require(d['flow'].get('guardian')==2,403)
         require(v and v.get('upload') and not v.get('revoked') and v['state']!=5,404)
         c.execute('insert into downloads values(?,?,?,?,?)',(pid,v['uid'],now,role,-1))
         return v['upload'],None
     if op=='document':
         permit(role,0,1)
         v=next((x for x in d['visits'] if x['uid']==m['uid']),None)
+        if role==0 and v and v.get('child'):require(d['flow'].get('guardian')==2,403)
         require(v and v['state']==4 and not v.get('revoked') and m['number'] in v['docs'] and m['version']==v.get('version',1),404)
         c.execute('insert into downloads values(?,?,?,?,?)',(pid,v['uid'],now,role,m['number']))
         return dict(uid=v['uid'],version=v.get('version',1),number=m['number']),None

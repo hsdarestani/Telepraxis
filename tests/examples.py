@@ -133,3 +133,22 @@ with sync_playwright() as pw:
   with p.expect_download() as received:click('Original speichern')
   assert received.value.path().read_bytes()==payload
  print('PDF and PNG upload, booking and clinician download passed')
+ launch('P07')
+ search=p.get_by_label('Leistungen suchen')
+ search.fill('zzzz');p.get_by_text('Keine passende Leistung').wait_for()
+ search.fill('Husten');assert p.locator('.tile:visible').count()==1
+ p.locator('.tile:visible').click()
+ assert '112' in p.locator('main').inner_text()
+ for i in range(4):
+  p.locator('.decision').first.locator('button').nth(i).click()
+  assert p.evaluate('draft.type')==i
+ assert 'Überweisung' in p.locator('#serviceInfo').inner_text()
+ launch('P09')
+ click('Weiter')
+ assert p.evaluate('page')==4
+ p.locator('.decision').nth(5).locator('button').nth(1).click()
+ click('Start');click('Anfrage fortsetzen')
+ assert p.evaluate('draft.answer')==1
+ click('Weiter');click('09:00');click('Weiter')
+ assert p.locator('#next').is_disabled()
+ print('Service search, empty state, intake persistence and explicit consent passed')
