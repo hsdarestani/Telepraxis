@@ -305,7 +305,7 @@ if(page>=4)return booking()
 if(page===1)return title('Anstehende Termine')+(!role?primary('Termin buchen','start()','plus'):'')+list(true)+title('Verlauf')+list(false)
 if(role)return page===0?agenda():page===2?title(patient)+data.visits.map((v,i)=>v.state===5?'':card(i)).join(''):title('Meine Praxis')+practice()+box(modules('credentials mfa invite lab'))+title('Honorare')+box(data.visits.filter(v=>v.state===4).length+' abgeschlossene Fälle · '+data.visits.filter(v=>v.sent).length+' abgeglichen '+demo)
 if(page===2)return title('Meine Dokumente')+box(data.visits.map((v,i)=>billing(i)).join('')+data.visits.map((v,i)=>v.state===4&&v.docs.includes(0)?redeem(i):'').join('')+btn('Folgetermin','start()'))+data.visits.map((v,i)=>documents(i)).join('')
-if(page===3)return title('Mein Profil')+box('<h3>'+patient+'</h3><p>'+(progress('city')?'Potsdam':'Berlin')+' · 12. April 1993</p>'+select('Versicherung',ins,data.ins,"profile(+this.value)"))+patientMore()+btn('Sitzung zurücksetzen','go(11)')
+if(page===3)return title('Mein Profil')+box('<h3>'+patient+'</h3><p>'+(progress('city')?'Potsdam':'Berlin')+' · 12. April 1993</p>'+select('Versicherung',ins,data.ins,"profile(+this.value)")+(online?fold('contactSettings','Kontaktdaten und Kennung',demo+select('Kontaktadresse',['lea@example.org','lea.sommer@example.org'],data.contact||0,"request('profile',{ins:data.ins,contact:+this.value})")+select('Versichertenkennung',['TP 1001','TP 1002'],data.identifier||0,"request('profile',{ins:data.ins,identifier:+this.value})")+(data.primaryId?'<p>Patientennummer '+data.primaryId.slice(0,8)+'</p>':''),false):''))+patientMore()+btn('Sitzung zurücksetzen','go(11)')
 return home()}
 let rtc
 function hangup(){

@@ -198,3 +198,22 @@ with tempfile.TemporaryDirectory() as tmp:
     assert any(r['action']=='download' and r['document']==0 for r in records)
     assert any(r['action']=='release' for r in records)
     assert not send(other,'audit',role=2)[0]['records']
+    denied(403,lambda:write(admin,'profile',ins=1,identifier=1))
+    denied(422,lambda:write(patient,'profile',ins=1,identifier=2))
+    for ident in (1,0,1):
+        person=write(patient,'profile',ins=1,contact=1,identifier=ident)
+        assert len(set(person['aliases'].values()))==1
+        assert {v['member'] for v in person['visits'] if not v.get('child')}=={person['primaryId']}
+        assert data(patient)['contact']==1 and 'contact' not in data(doctor)
+    for route in range(3):
+        case=step(patient,'coverage',route)['id']
+        denied(409,lambda:write(patient,'profile',ins=0))
+        denied(403,lambda:step(patient,'coverage',0,case))
+        step(doctor,'coverage',1,case)
+        assert data(patient)['flow']['evidence']['state']=='review'
+        case=step(patient,'coverage',route)['id']
+        step(doctor,'coverage',0,case)
+        assert data(patient)['flow']['evidence']==dict(state='confirmed',route=route,case=case)
+        assert 'evidence' not in data(admin)['flow']
+    assert 'evidence' not in write(patient,'profile',ins=0)['flow']
+    print('Profile aliases, contact isolation and clinician evidence review passed')

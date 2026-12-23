@@ -33,7 +33,12 @@ with sync_playwright() as pw:
    panel=p.locator('details[open] .inside')
    panel.locator('input').fill(panel.locator('div[id^=code_] p').inner_text()[-6:])
    click('Code prüfen');p.wait_for_function('Object.values(data.flow).includes(2)')
-  elif k=='P03':choose('Wohnort');assert p.evaluate('data.flow.city')==1
+  elif k=='P03':
+   choose('Wohnort');assert p.evaluate('data.flow.city')==1
+   click('Kontaktdaten und Kennung')
+   choose('Kontaktadresse');assert p.evaluate('data.contact')==1
+   choose('Versichertenkennung')
+   assert p.evaluate('data.identifier===1 && data.aliases[0]===data.aliases[1] && !!data.primaryId')
   elif k=='P07':
    p.get_by_label('Leistungen suchen').fill('Rezept');assert p.locator('.tile:visible').count()==1
   elif k in ('P05','P08','P09','P10','P11','P31','X06'):

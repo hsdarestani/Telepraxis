@@ -105,6 +105,10 @@ def case_action(d,r,m):
     i=len(case['steps'])
     actor,count=routes[k][i];permit(r,actor)
     choice=number(m['choice'],count-1)
+    if k=='coverage' and not cid:
+        case.update(insurance=d['ins'],identifier=d.get('identifier',0))
+        d['flow']['proof']=0
+        d['flow'].pop('evidence',None)
     if k=='catalogue' and not cid:
         case['baseVersion']=d['flow'].get('qversion',1)
     if k=='benefits' and not cid:
@@ -205,6 +209,7 @@ def apply(d,r,m,check=True):
         a.update(child=bool(b.get('child')),instant=bool(b.get('instant')),state=0,docs=[],plan=0,consent=True,created=int(time.time()),sequence=max((x.get('sequence',0) for x in visits),default=0)+1,qversion=f.get('qversion',1))
         a['async']=bool(b.get('async'))
         if a['child']:a['member']=d.setdefault('dependent',uid())
+        else:a['member']=d.setdefault('primaryId',uid())
         a['amount']=(3500,2400,2900,3200)[a['type']] if a['ins'] else 0
         if a['amount']:a['invoice']=v.get('invoice') if v and v.get('invoice') else uid()
         if a['instant']:
@@ -227,7 +232,21 @@ def apply(d,r,m,check=True):
         require(type(m['open']) is bool and type(m['off']) is list and all(t in slots for t in m['off']))
         d.update(open=m['open'],off=sorted(set(m['off'])))
     elif op=='profile':
-        permit(r,0);d['ins']=number(m['ins'],2)
+        permit(r,0)
+        insurance=number(m['ins'],2)
+        contact=number(m.get('contact',d.get('contact',0)),1)
+        identifier=number(m.get('identifier',d.get('identifier',0)),1)
+        if insurance!=d['ins'] or identifier!=d.get('identifier',0):
+            require(not any(x['kind']=='coverage' and not x['closed'] for x in d.get('cases',[])),409)
+            f.pop('evidence',None)
+            f['proof']=0
+        master=d.setdefault('primaryId',uid())
+        aliases=d.setdefault('aliases',{'0':master})
+        require(aliases.get(str(identifier),master)==master,409)
+        aliases[str(identifier)]=master
+        for item in visits:
+            if not item.get('child'):item['member']=master
+        d.update(ins=insurance,contact=contact,identifier=identifier)
     elif op=='setting':
         k=m['key']; p=number(m['value'],10)
         allow=['reminder asyncRx city topic','','staff incident retry catalog connection0 connection1 connection2 connection3']
@@ -359,7 +378,9 @@ def project(d,r):
             for k in ['history','reason','proof','code','claim','journal']:x.pop(k,None)
         else:
             for field in ('pay','invoice','entries'):x.pop(field,None)
-    if r!=0:out['flow'].pop('attachment',None)
+    if r!=0:
+        out['flow'].pop('attachment',None)
+        for key in ('contact','aliases','identifier','primaryId'):out.pop(key,None)
     if r==2:
         out.pop('ins',None)
         out.pop('dependent',None)
