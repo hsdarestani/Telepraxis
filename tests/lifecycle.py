@@ -87,3 +87,29 @@ with tempfile.TemporaryDirectory() as tmp:
     write(doctor,'revoke',uid=vid)
     denied(404,lambda:send(patient,'document',uid=vid,version=2,number=0))
     print('Credential withdrawal, renewal, clinical sign-off, adapter responses and version controls passed')
+    denied(403,lambda:send(owner,'staffLink',role=2))
+    def grant(n):write(admin,'setting',key='staff',value=n)
+    grant(1);grant(2)
+    invite=send(owner,'staffLink',role=2)[0]['invite']
+    _,staff=send(op='join',invite=invite)
+    listing=data(staff)
+    assert listing['visits'] and all(set(v)=={'state','day','time'} for v in listing['visits'])
+    for op in ('deliveries','document','invite','setting','claim','book','readFile'):
+        denied(403,lambda:send(staff,op,role=2))
+    unused=send(owner,'staffLink',role=2)[0]['invite']
+    grant(3)
+    denied(401,lambda:send(staff,'poll'))
+    denied(403,lambda:send(op='join',invite=unused))
+    grant(1);grant(2)
+    denied(401,lambda:send(staff,'poll'))
+    print('Reception isolation, revocation, expired invites and regrant passed')
+    # A message arriving during the clinician's verification may advance the
+    # practice revision. Non-chat changes must still block stale approvals.
+    visit=write(patient,'book',booking=dict(b,time='11:30'))['visits'][0]['uid']
+    write(doctor,'transition',target=1,uid=visit)
+    write(patient,'transition',target=2,uid=visit)
+    rev=send(doctor)[0]['rev']
+    write(patient,'message',phrase=1,uid=visit)
+    result=send(doctor,'transition',target=3,verified=True,uid=visit,rid=s.uid(),rev=rev)[0]
+    assert result['data']['visits'][0]['chat']==[[0,1]]
+    denied(409,lambda:send(doctor,'release',docs=[3],uid=visit,rid=s.uid(),rev=rev))

@@ -424,8 +424,20 @@ function filterQueue(state,button,dateKey){
  $('#queue').innerHTML=(dateKey?title(date(dateKey)):'')+(list.map(v=>'<div class="queueRow"><b>'+date(v.day)+'</b><span>'+v.time+'</span>'+tag(states[v.state])+'</div>').join('')||empty('Keine passenden Termine'))
 }
 
+async function staffAccess(){
+ try{
+  let result=await api('staffLink')
+  let el=$('#staffAccess')
+  el.hidden=false;el.value=location.origin+'/#join='+result.invite;el.select()
+ }catch{toast('Zugang nicht verfügbar')}
+}
 function render(){
 hangup()
+if(role===3){
+ $('header').innerHTML='<b>Telepraxis · Empfang</b>'+demo+btn('Abmelden','signOut()')
+ $('main').innerHTML=title('Terminübersicht')+(data.visits.slice().sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)).map(v=>'<div class="queueRow"><b>'+date(v.day)+'</b><span>'+v.time+'</span>'+tag(states[v.state])+'</div>').join('')||empty('Keine Termine'))
+ return
+}
 stream?.getTracks().forEach(t=>t.stop());stream=null
 $('header').innerHTML='<div class="brand"><span class="mark">'+icons['heart-pulse']+'</span>Telepraxis<span class="badge">Demo</span></div><nav>'+menus[role].map((t,i)=>btn(t,'go('+i+')',symbols[role][i],page===i?'active':'')).join('')+'</nav><select aria-label="Ansicht" onchange="changeRole(+this.value)">'+roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'
 $('main').innerHTML=view();afterView();exampleBar();journey()
@@ -472,7 +484,7 @@ function modules(keys){return keys.split(' ').map(k=>{
  return taskLink(kind,x)
  }
  }
-let a=actions[k],p=progress(k),last=a.length-3;return fold(k,a[0],'<p>'+a[1]+'</p>'+bar(p/last*100)+(p===last?tag(a.at(-1)):primary(a[p+2],"advanceFlow('"+k+"')"))+(k==='asyncRx'&&p?btn('Anfrage stellen','start(1);draft.async=true;render()'):'')+(k==='guardian'&&p===last?btn('Termin für Mia','start();draft.child=true;render()'):'')+(k==='access'?btn('Abmelden','go(15)'):''))}).join('')}
+let a=actions[k],p=progress(k),last=a.length-3;return fold(k,a[0],'<p>'+a[1]+'</p>'+bar(p/last*100)+(p===last?tag(a.at(-1)):primary(a[p+2],"advanceFlow('"+k+"')"))+(k==='staff'&&p===2&&owner?btn('Zugang für den Empfang','staffAccess()')+'<input id="staffAccess" aria-label="Einmallink" readonly hidden>':'')+(k==='staff'&&p===3?btn('Erneut einladen',"update('staff',1,'Einladung vorbereitet')"):'')+(k==='asyncRx'&&p?btn('Anfrage stellen','start(1);draft.async=true;render()'):'')+(k==='guardian'&&p===last?btn('Termin für Mia','start();draft.child=true;render()'):'')+(k==='access'?btn('Abmelden','go(15)'):''))}).join('')}
 function update(k,v,label){state()[k]=v;save(label);render()}
 function ticketHistory(){
  const topics=['Termin','Abrechnung','Technik'],states=['Geschlossen','Eingegangen','In Bearbeitung','Gelöst']

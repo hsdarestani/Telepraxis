@@ -235,6 +235,7 @@ def apply(d,r,m,check=True):
         else:
             require(k in allow[r].split(),403)
             if k in ['question','catalog','city','topic']:number(p,1 if k in ['catalog','city'] else 2)
+            elif k=='staff':require((f.get(k,0),p) in [(0,1),(1,2),(2,3),(3,1)],409)
             else:require(p==f.get(k,0)+1,409)
 
         f[k]=p
@@ -500,6 +501,12 @@ def transact(c,token,m):
     row=c.execute('select revision,body from practices where id=? and expires>?',(pid,now)).fetchone()
     require(row,401)
     rev,body=row;d=json.loads(body);role=number(m.get('role',0),2) if scope==-1 else scope
+    if scope==3:
+        require(d['flow'].get('staff')==2 and op in ('start','join','poll','logout'),403)
+        if op!='logout':
+            if op=='poll' and m.get('rev')==rev:return dict(same=True),None
+            agenda=[{k:v[k] for k in ('day','time','state')} for v in d['visits'] if v['state']<4]
+            return dict(data=dict(visits=agenda,flow={},events=[]),role=3,owner=False,rev=rev),new
     if op in ('start','poll'):
         changed=False
         for visit in d['visits']:
@@ -608,8 +615,11 @@ def transact(c,token,m):
         c.execute('update practices set revision=revision+1,body=? where id=?',(json.dumps(d),pid))
         c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev+1,now,role,purpose,''))
         return dict(valid=True),None
-    if op=='invite':
+    if op in ('invite','staffLink'):
         require(scope==-1,403)
+        if op=='staffLink':
+            require(role==2 and d['flow'].get('staff')==2,403)
+            role=3
         k=secrets.token_urlsafe(32)
         c.execute('delete from invites where practice=? and role=?',(pid,role))
         c.execute('insert into invites values(?,?,?,?)',(digest(k),pid,role,now+600))
@@ -618,7 +628,11 @@ def transact(c,token,m):
     if op not in ('start','join','poll'):
         rid=m['rid'];require(type(rid) is str and 16<=len(rid)<=64)
         if not c.execute('select 1 from receipts where practice=? and rid=?',(pid,rid)).fetchone():
-            require(rev==m['rev'],409)
+            if rev!=m['rev']:
+                # Concurrent chat cannot invalidate an otherwise unchanged encounter.
+                require(op in ('message','transition','release') and type(m['rev']) is int and 0<=m['rev']<rev,409)
+                chat_count=c.execute("select count(*) from events where practice=? and revision>? and op='message'",(pid,m['rev'])).fetchone()[0]
+                require(chat_count==rev-m['rev'],409)
             if op in ['reset','disconnect']:
                 require(scope==-1,403)
                 c.execute('delete from sessions where practice=? and role>=0',(pid,))
@@ -630,6 +644,9 @@ def transact(c,token,m):
                 if previous:return dict(failure=dict(pending=425,rejected=424,error=502,timeout=504)[previous[0]]),None
                 vid,failure=dispatch(c,pid,d,role,m,now)
                 if failure:return dict(failure=failure),None
+            if op=='setting' and m.get('key')=='staff' and m['value']==3:
+                c.execute('delete from sessions where practice=? and role=3',(pid,))
+                c.execute('delete from invites where practice=? and role=3',(pid,))
             rev+=1
             d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(attachment='Anhang geprüft',provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,op,vid))
