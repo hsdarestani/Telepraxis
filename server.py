@@ -14,6 +14,7 @@ def init():
     with closing(sqlite3.connect(DB)) as c:
         c.executescript("""
         pragma journal_mode=WAL;
+        create table if not exists deliveries(practice text,rid text,service integer,stamp integer,role integer,operation text,object_id text,state text,body text,primary key(practice,rid,service));
         create table if not exists accounts(practice text primary key,name text unique,password text,recovery text);
         create table if not exists media(room text primary key,call text,offer text,answer text,expires integer);
         create table if not exists codes(id text primary key,value text,expires integer,attempts integer,practice text);
@@ -69,6 +70,8 @@ def case_action(d,r,m):
     i=len(case['steps'])
     actor,count=routes[k][i];permit(r,actor)
     choice=number(m['choice'],count-1)
+    if k=='catalogue' and not cid:
+        case['baseVersion']=d['flow'].get('qversion',1)
     if k=='benefits' and not cid:
         start=m.get('validFrom',day())
         end=m.get('validUntil',day(30))
@@ -96,6 +99,7 @@ def case_action(d,r,m):
             f['enrolled']=0 if refused else choice0+1
             f['contract']={key:case.get(key,day()) for key in ('validFrom','validUntil')}
         if k=='catalogue' and not refused:
+            require(case.get('baseVersion',1)==f.get('qversion',1),409)
             publish(d,choice0)
         if k=='connector':f['connection'+str(choice0)]=1 if choice==0 else 0
         if k=='incidentCase':f['interrupted']=0 if choice==0 else choice0+1
@@ -117,7 +121,7 @@ def calendar_action(d,m):
         existing.update(values)
     d['schedule'][date]=sorted(existing)
 
-def apply(d,r,m):
+def apply(d,r,m,check=True):
     op=m['op']; f=d['flow']; visits=d['visits']
     v=next((x for x in visits if x['uid']==m.get('uid')),None)
     if op=='attachment':
@@ -131,7 +135,7 @@ def apply(d,r,m):
         jobs=d.setdefault('jobs',{})
         jobs[k]=provider.submit(m['service'],m['outcome'],jobs.get(k,{}),m)
         return ''
-    if d.get('example'):
+    if check and d.get('example'):
         for service in provider.dependencies(m):
             status=d.get('jobs',{}).get(str(service),{}).get('status','success')
             require(status=='success',{'pending':425,'rejected':424,'error':502}.get(status,422))
@@ -139,6 +143,7 @@ def apply(d,r,m):
     if op=='schedule':
         permit(r,1,2);calendar_action(d,m);return ''
     if op=='book':
+        require(f.get('licence',int(time.time())+1)>time.time(),409)
         require(f.get('interrupted')!=1,409)
         require(m['booking'].get('qversion',1)==f.get('qversion',1),409)
         permit(r,0)
@@ -175,7 +180,7 @@ def apply(d,r,m):
         permit(r,0);d['ins']=number(m['ins'],2)
     elif op=='setting':
         k=m['key']; p=number(m['value'],10)
-        allow=['reminder asyncRx city topic','','staff incident retry question catalog connection0 connection1 connection2 connection3']
+        allow=['reminder asyncRx city topic','','staff incident retry catalog connection0 connection1 connection2 connection3']
         if k=='ticket':
             require((r,f.get(k,0),p) in [(0,0,1),(2,1,2),(2,2,3),(0,3,0)],403)
             tickets=d.setdefault('tickets',[])
@@ -190,7 +195,7 @@ def apply(d,r,m):
             require(k in allow[r].split(),403)
             if k in ['question','catalog','city','topic']:number(p,1 if k in ['catalog','city'] else 2)
             else:require(p==f.get(k,0)+1,409)
-        if k=='question':publish(d,p)
+
         f[k]=p
     else:
         require(v,404);s=v['state']
@@ -245,6 +250,7 @@ def apply(d,r,m):
             v['pay']=p
         elif op=='redeem':
             permit(r,0);require(s==4 and 0 in v['docs'] and not v.get('redeemed'))
+            require(v.get('signed') and not v.get('revoked'),403)
             v.update(redeemed=True,route=number(m['route'],1))
         else:raise Reject(422)
     return v['uid'] if v else ''
@@ -382,6 +388,35 @@ def example_session(c,token,m):
     require(c.execute('select 1 from sessions where token=? and expires>?',(digest(isolated),now)).fetchone(),401)
     return transact(c,isolated,m)
 
+def dispatch(c,pid,d,role,m,now):
+    """Validate the entire local change before any simulated delivery."""
+    candidate=json.loads(json.dumps(d))
+    vid=apply(candidate,role,m,check=False)
+    service_ids=provider.dependencies(m)
+    if m['op']=='payment' and m['value']==2:service_ids=[]
+    if m['op']=='transition' and m['target']==3:service_ids=[9,10]
+    if m['op']=='case' and m['kind']=='clinicInvite':service_ids=[12]
+    if m['op']=='release' and 2 in m['docs']:service_ids.append(3)
+    if m['op'] in ('correct','revoke'):service_ids=[1]
+    if m['op']=='release':service_ids.append(1)
+    for service in dict.fromkeys(service_ids):
+        adapter=adapters[service-1]
+        status=d.get('jobs',{}).get(str(service),{}).get('status','success')
+        alternate={1:m['op'] in ('correct','revoke'),2:m['op']=='handoff',3:m['op']!='profile',
+                   4:m['op']=='revoke',5:m['op']=='revoke',6:m.get('choice')==1,
+                   7:m.get('stage')==3,8:m.get('value')==3,10:m.get('proof')==2,
+                   11:m.get('value')==3,12:m['op']=='case',13:m.get('route')==1,
+                   14:m.get('choice')==1,16:m.get('choice')==1,17:m.get('choice')==1}
+        payload={adapter.field:adapter.values[int(alternate.get(service,False))]}
+        result=adapter.execute(payload,status,{},m['rid'],now)
+        # Keep identifiers and typed synthetic responses only, never SDP or messages.
+        c.execute('insert into deliveries values(?,?,?,?,?,?,?,?,?)',
+                  (pid,m['rid'],service,now,role,m['op'],vid,status,json.dumps(result['history'][0])))
+        if status!='success':
+            return None,dict(pending=425,rejected=424,error=502,timeout=504)[status]
+    d.update(candidate)
+    return vid,None
+
 def transact(c,token,m):
     now=int(time.time());op=m['op'];new=None
     require(isinstance(op,str))
@@ -408,7 +443,7 @@ def transact(c,token,m):
     elif op=='start' and not session:
         for table in ('sessions','invites','practices'):
             c.execute('delete from '+table+' where expires<=?',(now,))
-        for table in ('events','receipts','codes','downloads','accounts'):
+        for table in ('events','receipts','codes','downloads','deliveries','accounts'):
             c.execute('delete from '+table+' where practice not in(select id from practices)')
         require(c.execute("select count(*) from practices where instr(id,':')=0").fetchone()[0]<2000,429)
         session=(uid(),-1);new=secrets.token_urlsafe(32)
@@ -448,6 +483,10 @@ def transact(c,token,m):
             require(scope==-1,403)
             require(c.execute('delete from sessions where practice=? and role=0 and substr(token,1,16)=?',(pid,m['device'])).rowcount==1,404)
         return dict(devices=[row[0] for row in c.execute('select substr(token,1,16) from sessions where practice=? and role=0 and expires>?',(pid,now))]),None
+    if op=='deliveries':
+        permit(role,2)
+        records=c.execute('select service,stamp,operation,state,body from deliveries where practice=? order by rowid desc limit 150',(pid,))
+        return dict(records=[dict(service=i,stamp=t,op=o,status=st,event=json.loads(body)) for i,t,o,st,body in records]),None
     if op=='signal':
         permit(role,0,1)
         v=next((v for v in d['visits'] if v['uid']==m['uid']),None)
@@ -481,7 +520,7 @@ def transact(c,token,m):
         return dict(closed=True),None
     if op=='endExample':
         require(scope==-1 and 'example' in d,403)
-        for table in ('sessions','invites','events','receipts','codes','downloads'):
+        for table in ('sessions','invites','events','receipts','codes','downloads','deliveries'):
             c.execute('delete from '+table+' where practice=?',(pid,))
         c.execute('delete from practices where id=?',(pid,))
         return dict(closed=True),None
@@ -531,7 +570,11 @@ def transact(c,token,m):
                 c.execute('delete from invites where practice=?',(pid,))
                 if op=='reset':d=fixture(d['example']) if 'example' in d else fresh()
                 vid=''
-            else:vid=apply(d,role,m)
+            else:
+                previous=c.execute("select state from deliveries where practice=? and rid=? and state!='success'",(pid,rid)).fetchone()
+                if previous:return dict(failure=dict(pending=425,rejected=424,error=502,timeout=504)[previous[0]]),None
+                vid,failure=dispatch(c,pid,d,role,m,now)
+                if failure:return dict(failure=failure),None
             rev+=1
             d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(attachment='Anhang geprüft',provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,op,vid))
@@ -549,7 +592,7 @@ class Handler(BaseHTTPRequestHandler):
             with closing(sqlite3.connect(DB)) as c, c:
                 c.execute('begin immediate')
                 result,new=(example_session if 'exampleToken' in m else transact)(c,cookie.value if cookie else '',m)
-            status=200
+            status=result.pop("failure",200)
         except Reject as e:result,new,status={},None,e.args[0]
         except (ValueError,TypeError,KeyError,RecursionError):result,new,status={},None,400
         except sqlite3.Error:result,new,status={},None,503

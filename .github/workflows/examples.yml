@@ -16,6 +16,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install playwright
+      - run: python tests/browser_test.py tests/views.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: role-screens
+          path: screens/
       - run: python tests/browser_test.py tests/layout.py
       - run: python tests/browser_test.py tests/accounts.py
       - run: python tests/browser_test.py tests/public_check.py

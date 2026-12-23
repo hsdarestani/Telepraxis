@@ -104,7 +104,10 @@ for adapter in s.adapters:
         assert job['attempt']==i+1 and job['status']==state
     assert job['response']==adapter.reply
 d=s.fresh()
-for q in (1,2,1):command(d,2,'setting',key='question',value=q)
+reject(lambda:command(d,2,'setting',key='question',value=1))
+chain(d,'catalogue',[2,1])
+assert 'versions' not in d
+for q in (1,2,1):chain(d,'catalogue',[q,0,0])
 assert [v['question'] for v in d['versions']]==[0,1,2,1]
 assert 'versions' not in s.project(d,0)
 reject(lambda:command(d,1,'setting',key='question',value=2))
