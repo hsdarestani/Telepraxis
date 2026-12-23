@@ -21,10 +21,10 @@ with sync_playwright() as pw:
  def click(t):
   p.get_by_text(t,exact=True).first.click();wait()
  def choose(label):
-  p.get_by_label(label,exact=True).first.select_option('1');wait()
+  p.locator("label").filter(has_text=label).locator("select").first.select_option('1');wait()
  def verify(k):
   if p.evaluate('!!casesById[data.example]'):
-   for _ in range(5):
+   for _ in range(8):
     if p.evaluate('entries()[0]?.closed'):break
     p.locator('main .panel button.primary, main .panel button[onclick*="nextActor"]').first.click();wait()
    assert p.evaluate('entries()[0].closed && !entries()[0].denied')
@@ -101,3 +101,12 @@ with sync_playwright() as pw:
  click('Beenden');p.wait_for_selector('nav')
  assert p.evaluate('data.visits[0].uid')==original
  print('Refund, reset and restoration passed')
+ launch('D14')
+ for choice,status in [('Technischer Fehler','error'),('Erfolgreich','success')]:
+  click('Schnittstellen')
+  p.locator('dialog').get_by_role('button',name=choice,exact=True).click();wait()
+  assert p.evaluate('data.jobs[1].status')==status
+  click('Schließen');click('An MEDICAL OFFICE senden')
+  assert p.evaluate('!!data.visits[0].sent')==(status=='success')
+ assert not errors,errors
+ print('Provider failure and retry passed')
