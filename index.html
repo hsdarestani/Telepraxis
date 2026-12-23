@@ -212,6 +212,7 @@ summary(draft)+row(demo+tag(draft.ins?ins[draft.ins]+' · '+money(cents(draft)):
 return '<div class="panel">'+tag('Schritt '+(page-3)+' von 3')+bar((page-3)*100/3)+title(t)+box(body+'<hr>'+row(btn('Zurück',page===4?'go()':page===5&&id!=null?'go(1)':'previousStep()')+'<button class="primary" id="next" '+(page===6||page===5&&!slots().includes(draft.time)?'disabled':'')+' onclick="advance()">'+(page===6?'Termin anfragen':'Weiter')+'</button>'))+'</div>'}
 function previousStep(){go(draft.async?4:page-1,id)} function advance(){if(page===4&&draft.question&&!draft.answer)return toast('Bitte Zusatzfrage beantworten');if(page===4&&draft.express){if(!data.open)return toast('Sprechstunde pausiert');draft.day=today();draft.time='Sofort';draft.instant=true;return go(12)}if(page===4&&draft.async){draft.time='Schriftlich';draft.day=today();return go(6)}if(page===6&&draft.async)return enqueue();if(page<6)return go(page+1,id);if(!slots().includes(draft.time))return go(5,id);if(submitBooking())return;let v={...draft,state:0};if(id==null)data.visits.unshift(v);else data.visits[id]=v;storage().removeItem('tp.draft');save('Terminanfrage');go(1)}
 function summary(v){return '<h3>'+services[v.type][0]+' · '+spec[v.spec]+'</h3><p>'+person(v)+' · '+ins[v.ins]+'<br>'+symptoms[v.sym]+' · '+duration[v.dur]+'<br>'+date(v.day)+' · '+v.time+(v.instant?'':' Uhr')+' · '+medic(v)+'</p>'}
+const declineReasons=['Keine Kapazität','Anderes Fachgebiet erforderlich','Vorstellung vor Ort erforderlich']
 function cancelVisit(){transition(id,5)} function transition(i,s){data.visits[i].state=s;if(s===3)data.visits[i].checked=true;save(states[s]);go(s===2||s===3?7:1,i)}
 function countdown(seconds){
  let mins=Math.ceil((seconds*1000-Date.now())/60000)
@@ -230,6 +231,8 @@ if(role===1&&s===0)a=btn('Prüfen','go(13,'+i+')')+primary('Annehmen','transitio
 if(role===1&&s===1)a=btn('Akte öffnen','go(9,'+i+')','files')
 if(s===2&&role===1)a=primary('Behandlung starten','begin('+i+')','video')
 if((s===3&&role<2)||(s===2&&!role))a=primary('Raum öffnen','go(7,'+i+')','video')
+if(s===5&&Number.isInteger(v.decline))a+=tag(declineReasons[v.decline])
+if(page===1&&v.timeline?.length)a+=fold('timeline'+i,'Terminverlauf',v.timeline.map(([state,time])=>'<p>'+stamp(time)+' · '+states[state]+'</p>').join(''),false)
 if(!role&&v.timedOut)a=tag('Wartezeit überschritten')+btn('Termin wählen','start('+v.type+')')
 if(v.rerouted&&s===0)a+=tag('Neu zugewiesen')
 if(s===4&&role<2)a=btn('Unterlagen','go(9,'+i+')','files')
@@ -295,7 +298,7 @@ function view(){let v=data.visits[id];if(page===21)return tasks();if(page===22)r
 if(page===18)return box(title('Identität prüfen')+summary(v)+row(demo+tag(progress('proof')===2?'Nachweis hinterlegt':'Manuelle Prüfung'))+select('Nachweis',['Versichertenkarte','Ersatzbescheinigung','Ausweis'],0,'data.visits[windowVisit()].proof=+this.value')+row(btn('Zurück','go(1)')+primary('Bestätigen und starten','transition(windowVisit(),3)')))
 if(page===17)return confirmDocs(v);if(page>=12)return extra();if(page===11)return box(title('Alle lokalen Änderungen zurücksetzen?')+row(btn('Abbrechen','go(3)')+primary('Zurücksetzen','resetAll()')))
 if(role===2)return (!page?activityChart():title(menus[role][page]))+adminMore()+admin()
-if(page===8)return box(title('Termin absagen?')+summary(v)+'<hr>'+row(btn('Zurück','go(1)')+primary('Absagen','cancelVisit()')))
+if(page===8)return box(title('Termin absagen?')+summary(v)+(role===1?select('Grund',declineReasons,0,'data.visits[windowVisit()].decline=+this.value'):'')+'<hr>'+row(btn('Zurück','go(1)')+primary('Absagen','cancelVisit()')))
 if(page===9)return '<div class="panel">'+btn('Zurück','go(2)')+box(summary(v)+(role?clinical(v)+(v.state===4?handoff(v):''):'')+(v.state===4?'<p>'+plans[v.plan]+'</p>':''))+documents(id)+'</div>'
 if(page===7)return room(v)
 if(page>=4)return booking()
@@ -310,6 +313,11 @@ function hangup(){
  rtc=null
  if(!old)return
  clearInterval(old.timer)
+ clearTimeout(old.timeout)
+ let video=$('#remote')
+ if(video){video.srcObject=null;video.hidden=true}
+ if($('.stage'))$('.stage').hidden=false
+ if($('#controls'))$('#controls').innerHTML=btn('Geräte prüfen','device()','camera')
  old.pc.close()
  old.media?.getTracks().forEach(t=>t.stop())
  if(old.call)api('signal',{action:'leave',uid:old.uid,call:old.call,role:old.role}).catch(()=>{})
@@ -352,11 +360,15 @@ async function connectRoom(audioOnly){
   room.media=await navigator.mediaDevices.getUserMedia({video:!audioOnly,audio:true})
   if(room!==rtc)return room.media.getTracks().forEach(t=>t.stop())
   stream=room.media
+  $('#controls').innerHTML=row(btn('Audio aus','toggleTrack(this,0)','mic')+(audioOnly?'':btn('Video aus','toggleTrack(this,1)','camera')))
+  room.timeout=setTimeout(()=>{if(pc.connectionState!=='connected')fail()},45000)
   $('#self').srcObject=stream
   stream.getTracks().forEach(t=>pc.addTrack(t,stream))
-  pc.ontrack=e=>{remote.srcObject=e.streams[0];remote.hidden=false;remote.play().catch(()=>remote.controls=true)}
+  pc.ontrack=e=>{remote.srcObject=e.streams[0];remote.hidden=audioOnly;if($('.stage'))$('.stage').hidden=true;remote.play().catch(()=>remote.controls=true)}
   pc.onconnectionstatechange=()=>{
+   if(room!==rtc)return
    if(pc.connectionState==='failed')return fail()
+   if(pc.connectionState==='connected')clearTimeout(room.timeout)
    status.textContent=pc.connectionState==='connected'?'Verbunden':'Verbindung wird aufgebaut'
   }
   status.textContent='Warten auf die Gegenseite'
@@ -503,7 +515,13 @@ function ticketHistory(){
 }
 function support(){let p=progress('ticket');return fold('ticket','Support',(!p&&!role?select('Anliegen',['Termin','Abrechnung','Technik'],progress('topic'),"state().topic=+this.value")+primary('Anfrage senden',"update('ticket',1,'Anfrage erfasst')"):!p?'Keine Anfragen':tag('Nr. '+(data.tickets?.[0]?.number||100)+' · '+['Termin','Abrechnung','Technik'][progress('topic')])+' '+tag(['','Offen','In Bearbeitung','Gelöst'][p])+row(role===2&&p<3?btn(p===1?'Übernehmen':'Lösen',"update('ticket',"+(p+1)+",'Support aktualisiert')"):!role&&p===3?btn('Schließen',"update('ticket',0,'Anfrage geschlossen')"):'')),false)+ticketHistory()}
 function item(i,k,val,msg){data.visits[i][k]=val;save(msg);render()}
-function redeem(i){let v=data.visits[i];return fold('rx'+i,'Rezept einlösen · '+person(v),v.redeemed?tag(v.route?'Versendet':'Abholung bestätigt'):select('Apotheke',['Apotheke am Park','Versandapotheke'],v.route||0,"data.visits["+i+"].route=+this.value")+primary('Übermittlung erlauben',"item("+i+",'redeemed',true,'Rezept übermittelt')"))}
+function pharmacyStatus(v,i){
+ const order=v.fulfillment
+ if(!order)return tag(v.route?'Versendet':'Abholung bestätigt')
+ const steps=['Übermittlung bestätigt',v.route?'Versendet':'Abholbereit',v.route?'Zugestellt':'Abgeholt','Storniert']
+ return '<p>'+demo+' '+(v.route?'Versandapotheke':'Apotheke am Park')+' · '+order.ref.slice(0,8)+'</p>'+order.events.map(([n,t])=>row(tag(steps[n])+stamp(t))).join('')+(order.state===0?btn('Auftrag stornieren',"withVisit('cancelRoute',"+i+",{ref:data.visits["+i+"].fulfillment.ref})"):'')
+}
+function redeem(i){let v=data.visits[i];return fold('rx'+i,'Rezept einlösen · '+person(v),v.redeemed?pharmacyStatus(v,i):v.rxExpires*1000<Date.now()?tag('Abgelaufen'):select('Apotheke',['Apotheke am Park','Versandapotheke'],v.route||0,"data.visits["+i+"].route=+this.value")+primary('Übermittlung erlauben',"item("+i+",'redeemed',true,'Rezept übermittelt')"))}
 const cents=v=>v.amount??(v.ins?[3500,2400,2900,3200][v.type]:0)
 const money=n=>(n/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})
 const collected=()=>data.visits.reduce((total,x)=>total+([1,2].includes(x.pay)?cents(x):0),0)
@@ -601,7 +619,7 @@ function docPreview(v,n){
 }
 function record(v){return clinical(v)+select('Dokumentation',notes,v.note||0,'data.visits[windowVisit()].note=+this.value')+select('Befund',findings,v.finding||0,'data.visits[windowVisit()].finding=+this.value')+select('Abrechnung',v.ins?['GOÄ · Beratung','GOÄ · Kontrolle']:['EBM · Beratung','EBM · Kontrolle'],v.code||0,'data.visits[windowVisit()].code=+this.value')+row(demo+'<b>MEDICAL OFFICE</b>')}
 function windowVisit(){return id}
-function handoff(v){if(v.revoked)return tag('Widerrufen');return (v.history?.length?fold('history','Änderungsverlauf',v.history.map(([version,note])=>'<p>Version '+version+' · '+notes[note]+'</p>').join(''),false):'')+(online?row(tag('Version '+(v.version||1))+(v.signed?btn('Widerrufen','revokeDoc()','','danger'):'')):'')+ '<p>'+notes[v.note||0]+' · '+findings[v.finding||0]+' · '+(v.ins?'GOÄ':'EBM')+' · '+(v.code?'Kontrolle':'Beratung')+'</p>'+row(demo+tag(v.sent?'Praxis bestätigt':'Freigegeben')+(!v.sent?primary('An MEDICAL OFFICE senden','transmit()'):''))+row(btn('Eintrag korrigieren','correct()'))}
+function handoff(v){if(v.revoked)return tag('Widerrufen');return (v.history?.length?fold('history','Änderungsverlauf',v.history.map(([version,note])=>'<p>Version '+version+' · '+notes[note]+'</p>').join(''),false):'')+(online?row(tag('Version '+(v.version||1))+(v.signed?btn('Widerrufen','revokeDoc()','','danger'):'')):'')+ '<p>'+notes[v.note||0]+' · '+findings[v.finding||0]+' · '+(v.ins?'GOÄ':'EBM')+' · '+(v.code?'Kontrolle':'Beratung')+'</p>'+row(demo+tag(v.sent?'Praxis bestätigt':'Freigegeben')+(!v.sent?primary('An MEDICAL OFFICE senden','transmit()'):''))+(v.redeemed?tag('Bereits eingelöst'):row(btn('Eintrag korrigieren','correct()')))}
 function transmit(){if(progress('interrupted')===3)return toast('Praxissoftware nicht erreichbar');item(id,'sent',true,'Übernahme bestätigt')}
 function correct(){let v=data.visits[id];v.note=((v.note||0)+1)%notes.length;v.sent=false;save('Korrektur · '+notes[v.note]);render()}
 function review(){let v=data.visits[id];v.plan=+$('#plan').value;v.docs=[...document.querySelectorAll('input:checked')].map(x=>+x.value);v.docs.push(3);go(17,id)}
@@ -609,7 +627,7 @@ function releaseDocs(){let v=data.visits[id];v.state=4;v.signed=true;save('Freig
 function confirmDocs(v){return box(demo+title('Ärztliche Freigabe')+summary(v)+v.docs.map(n=>docPreview(v,n)).join('')+'<p>'+plans[v.plan]+'</p><hr>'+row(btn('Bearbeiten','go(7,windowVisit())')+primary('Signieren und freigeben','releaseDocs()','check')))}
 function delivery(v,n){if(!v.signed)return ''
 let method=n===0?(v.ins?'Privatrezept':'eRezept'):n===1?'eAU':n===2?'Überweisung':'Arztbrief'
-return row(demo+tag(method+' · Signiert')+tag(n===1?'KIM · Übermittelt':'Freigegeben'))}
+return (v.signature?'<p>'+stamp(v.signature.at)+' · '+v.signature.reference.slice(0,8)+'</p>':'')+row(demo+tag(method+' · Signiert')+tag(n===1?'KIM · Übermittelt':'Freigegeben'))}
 function updateSearch(t){document.querySelectorAll('.tile').forEach((el,i)=>{el.style.display=(services[i].join(' ')+' '+serviceInfo(i)+' '+['Husten Kopfschmerzen Haut','Medikamente','AU eAU','Facharzt'][i]).toLowerCase().includes(t.trim().toLowerCase())?'':'none'})
  let el=$('#searchEmpty')
  if(!el){$('.grid').insertAdjacentHTML('afterend','<p id="searchEmpty" role="status">Keine passende Leistung</p>');el=$('#searchEmpty')}
@@ -762,7 +780,7 @@ async function refresh(){
  if(key){id=data.visits.findIndex(v=>v.uid===key);if(id<0)return go()}
  if(page===7&&![2,3].includes(data.visits[id]?.state))return go(1)
  if([4,5,6,12].includes(page))return
- if(page===22&&!entries().some(x=>x.id===selectedCase)&&selectedCase)return go(21);if(page===7&&stream){let el=$('#messages');if(el)el.innerHTML=messages(data.visits[id]);return}
+ if(page===22&&!entries().some(x=>x.id===selectedCase)&&selectedCase)return go(21);if(page===7&&(stream||rtc)){let el=$('#messages');if(el)el.innerHTML=messages(data.visits[id]);return}
  render();toast('Aktualisiert')
  }catch(e){if(e===401)closed()}
 }
@@ -799,7 +817,7 @@ function boot(){
 }
 if(online){
  changeRole=r=>request('start',{role:r},()=>{draft=null;go()},'')
- transition=(i,s)=>withVisit('transition',i,{target:s,verified:s===3,proof:data.visits[i].proof||0},()=>go(s===2||s===3?7:1,i),states[s])
+ transition=(i,s)=>withVisit('transition',i,{target:s,decline:data.visits[i].decline||0,verified:s===3,proof:data.visits[i].proof||0},()=>go(s===2||s===3?7:1,i),states[s])
  update=(k,v,label)=>request('setting',{key:k,value:v,topic:progress('topic')},render,label)
  advanceFlow=k=>update(k,progress(k)+1,actions[k][0])
  connect=n=>update('connection'+n,1,'Verbindung geprüft')
@@ -809,7 +827,7 @@ if(online){
  verifyPatient=()=>withVisit('verify',id)
  sendChat=()=>withVisit('message',id,{phrase:$('#chatText').value.trim()||+$('#phrase').value},()=>{$('#chatText').value='';$('#messages').innerHTML=messages(data.visits[id])},'Gesendet')
  releaseDocs=()=>{let {docs,plan,note,code,finding,rx,leave,referral}=data.visits[id];withVisit('release',id,{docs,plan,note,code,finding,rx,leave,referral},()=>go(14,id),'Freigabe bestätigt')}
- item=(i,k,value,msg)=>withVisit(({sent:'handoff',pay:'payment',redeemed:'redeem'})[k],i,{value,route:data.visits[i].route||0},render,msg)
+ item=(i,k,value,msg)=>withVisit(({sent:'handoff',pay:'payment',redeemed:'redeem'})[k],i,{value,route:data.visits[i].route||0,consent:k==='redeemed',version:data.visits[i].version},render,msg)
  correct=reviseVisit
 }
 const workflows={

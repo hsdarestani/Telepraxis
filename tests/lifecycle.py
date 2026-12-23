@@ -153,3 +153,42 @@ with tempfile.TemporaryDirectory() as tmp:
         stamp=s.project(queue,0)['visits'][0]['startsAt']
         assert s.dt.datetime.fromtimestamp(stamp,s.dt.timezone.utc).hour==utc_hour
     print('Same-second FIFO, capacity, recovery and Berlin time boundaries passed')
+    for route in [0,1]:
+        d=s.fixture('P24' if route else 'P23')
+        v=d['visits'][0]
+        msg=dict(op='redeem',route=route,uid=v['uid'],version=1,consent=True)
+        denied(403,lambda:s.apply(d,2,msg))
+        denied(409,lambda:s.apply(d,0,dict(msg,consent=False)))
+        denied(409,lambda:s.apply(d,0,dict(msg,version=2)))
+        s.apply(d,0,msg)
+        assert v['fulfillment']['state']==0 and v['route']==route
+        denied(422,lambda:s.apply(d,0,msg))
+        s.apply(d,0,dict(op='cancelRoute',uid=v['uid'],ref=v['fulfillment']['ref']))
+        assert not v['redeemed']
+        s.apply(d,0,msg)
+        assert v['fulfillment']['ref']!=v['pastOrders'][0]['ref']
+        s.apply(d,1,dict(op='revoke',uid=v['uid']))
+        assert v['fulfillment']['state']==3
+    print('Pharmacy consent, expiry version, reissue and withdrawal passed')
+    offer=write(patient,'book',booking=dict(b,time='13:00'))['visits'][0]
+    denied(422,lambda:write(doctor,'transition',target=5,uid=offer['uid']))
+    denied(403,lambda:write(admin,'transition',target=5,uid=offer['uid'],decline=1))
+    write(doctor,'transition',target=5,uid=offer['uid'],decline=2)
+    assert data(patient)['visits'][0]['decline']==2
+    assert [s for s,_ in data(patient)['visits'][0]['timeline']]==[0,5]
+    for route in [0,1]:
+        v=write(patient,'book',booking=dict(b,time=['14:30','16:00'][route],day=s.day(3)))['visits'][0]
+        visit=v['uid']
+        for who,target in [(doctor,1),(patient,2),(doctor,3)]:
+            write(who,'transition',uid=visit,target=target,verified=True)
+        write(doctor,'release',uid=visit,docs=[0,3],plan=1)
+        released=data(patient)['visits'][0]
+        assert released['plan']==1 and released['signature']['version']==1
+        assert [x[0] for x in released['timeline']]==[0,1,2,3,4]
+        order=write(patient,'redeem',uid=visit,route=route,version=1,consent=True)['visits'][0]['fulfillment']
+        for delay,state in [(14,1),(34,2),(47,2)]:
+            with patch.object(s.time,'time',return_value=order['accepted']+delay):
+                actual=data(patient)['visits'][0]['fulfillment']
+                assert actual['state']==state and len(actual['events'])==state+1
+        denied(409,lambda:write(patient,'cancelRoute',uid=visit,ref=order['ref']))
+    print('Decline reasons, disposition, authorization and pharmacy callbacks passed')

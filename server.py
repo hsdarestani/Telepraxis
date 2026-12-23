@@ -219,8 +219,9 @@ def apply(d,r,m,check=True):
             require(v and v['state'] in (0,1) and v['ins']==a['ins'] and bool(v.get('child'))==a['child'],409)
             require(not v.get('pay') or a['amount']==v.get('amount',3500),409)
             v.update(a)
+            v.setdefault('timeline',[]).append([0,int(time.time())])
         else:
-            v=dict(a,uid=uid());visits.insert(0,v)
+            v=dict(a,uid=uid(),timeline=[[0,int(time.time())]]);visits.insert(0,v)
     elif op=='availability':
         permit(r,1,2)
         require(type(m['open']) is bool and type(m['off']) is list and all(t in slots for t in m['off']))
@@ -263,6 +264,7 @@ def apply(d,r,m,check=True):
             allowed=[{(0,5),(1,5),(1,2),(2,1)},{(0,1),(0,5),(2,3)},set()][r]
             if v.get('async') and r==1:allowed.add((1,3))
             require((s,t) in allowed,403)
+            if t==5 and r==1:v['decline']=number(m.get('decline'),2)
             if t==3:
                 require(f.get('interrupted')!=2 or v.get('async'),409)
                 require(v.get('checked') or m.get('verified') is True)
@@ -270,6 +272,7 @@ def apply(d,r,m,check=True):
             if t==1 and s==0 and v.get('instant'):
                 require(not any(x.get('instant') and x['state']==0 and x['spec']==v['spec'] and (x['created'],x.get('sequence',0))<(v['created'],v.get('sequence',0)) for x in visits),409)
             v['state']=t
+            v.setdefault('timeline',[]).append([t,int(time.time())])
         elif op=='verify':
             permit(r,1);require(s in [0,1,2]);v['checked']=True
         elif op=='requeue':
@@ -286,13 +289,18 @@ def apply(d,r,m,check=True):
             doc=m['docs'];require(type(doc) is list and 3 in doc and len(doc)<=4)
             v.update({k:number(m.get(k,0),n) for k,n in dict(note=2,plan=2,finding=2,code=1,rx=2,leave=2,referral=2).items()})
             require(f.get('licence',int(time.time())+1)>time.time(),403)
+            v.setdefault('timeline',[]).append([4,int(time.time())])
             v.update(docs=sorted(set(number(i,3) for i in doc)),state=4,signed=True,version=1,sent=False)
         elif op=='revoke':
             permit(r,1);require(s==4 and not v.get('revoked') and v.get('signed'))
+            if v.get('fulfillment') and v['fulfillment']['state']<2:
+                v['fulfillment']['state']=3
+                v['fulfillment']['events'].append([3,int(time.time())])
             v.update(revoked=True,docs=[],sent=False,claim=0)
         elif op in ['correct','handoff']:
             permit(r,1);require(s==4 and not v.get('revoked'))
             if op=='correct':
+                require(not v.get('redeemed'),409)
                 v.setdefault('history',[]).append([v.get('version',1),v.get('note',0)])
                 v.update(note=number(m['note'],2),version=v.get('version',1)+1,sent=False,claim=0)
             else:require(not v.get('sent') and f.get('interrupted')!=3,409);v['sent']=True
@@ -306,7 +314,20 @@ def apply(d,r,m,check=True):
         elif op=='redeem':
             permit(r,0);require(s==4 and 0 in v['docs'] and not v.get('redeemed'))
             require(v.get('signed') and not v.get('revoked'),403)
-            v.update(redeemed=True,route=number(m['route'],1))
+            require(m.get('consent') is True and m.get('version')==v['version'],409)
+            require(v.get('rxExpires',time.time()+1)>time.time(),409)
+            now=int(time.time())
+            v.update(redeemed=True,route=number(m['route'],1),fulfillment=dict(
+                ref=uid(),version=v['version'],accepted=now,state=0,events=[[0,now]]))
+        elif op=='cancelRoute':
+            permit(r,0)
+            order=v.get('fulfillment')
+            require(order and order['ref']==m['ref'] and order['state']==0 and not v.get('revoked'),409)
+            require(time.time()<order['accepted']+12,409)
+            order['state']=3
+            order['events'].append([3,int(time.time())])
+            v.setdefault('pastOrders',[]).append(v.pop('fulfillment'))
+            v['redeemed']=False
         else:raise Reject(422)
     return v['uid'] if v else ''
 def project(d,r):
@@ -360,7 +381,7 @@ def fixture(key):
     if key in ('P18','P19','P20','P21','P22','P23','P24','D14','D15','A07'):
         doc={'P21':1,'P22':2}.get(key,0)
         v.update(state=4,day=day(-1),type=doc+1,docs=[doc,3],signed=True,checked=True,
-                 version=1,ins=int(key=='P20'),route=int(key=='P24'),sent=key in ('D15','A07'))
+                 signature=dict(reference=uid(),at=int(time.time())-86400,version=1),rxExpires=int(time.time())+27*86400,version=1,ins=int(key=='P20'),route=int(key=='P24'),sent=key in ('D15','A07'))
     if key=='P25':v.update(ins=1,pay=0)
     if key=='P26':v.update(ins=1,pay=1,state=5)
     if key=='A06':d['flow'].update(ticket=1,topic=1)
@@ -467,7 +488,10 @@ def dispatch(c,pid,d,role,m,now):
     if m['op']=='transition' and m['target']==3:service_ids=[9,10]
     if m['op']=='case' and m['kind']=='clinicInvite':service_ids=[12]
     if m['op']=='release' and 2 in m['docs']:service_ids.append(3)
-    if m['op'] in ('correct','revoke'):service_ids=[1]
+    if m['op'] in ('correct','revoke'):
+        previous=next(x for x in d['visits'] if x['uid']==vid)
+        service_ids=[1]+[4+n for n in (0,1) if n in previous['docs']]
+    if m['op']=='cancelRoute':service_ids=[13]
     if m['op']=='release':service_ids.append(1)
     for service in dict.fromkeys(service_ids):
         adapter=adapters[service-1]
@@ -484,6 +508,9 @@ def dispatch(c,pid,d,role,m,now):
                   (pid,m['rid'],service,now,role,m['op'],vid,status,json.dumps(result['history'][0])))
         if status!='success':
             return None,dict(pending=425,rejected=424,error=502,timeout=504)[status]
+    if m['op'] in ('release','correct'):
+        visit=next(x for x in candidate['visits'] if x['uid']==vid)
+        visit.update(signature=dict(reference=uid(),at=now,version=visit['version']),rxExpires=now+28*86400)
     d.update(candidate)
     return vid,None
 
@@ -532,6 +559,14 @@ def transact(c,token,m):
             return dict(data=dict(visits=agenda,flow={},events=[]),role=3,owner=False,rev=rev),new
     if op in ('start','poll'):
         changed=False
+        for visit in d['visits']:
+            order=visit.get('fulfillment')
+            if not order or order['state']>=2 or visit.get('revoked'):continue
+            for stage,delay in [(1,12),(2,30)]:
+                if order['state']==stage-1 and now>=order['accepted']+delay:
+                    order.update(state=stage)
+                    order['events'].append([stage,order['accepted']+delay])
+                    changed=True
         for visit in d['visits']:
             if visit.get('instant') and not visit.get('async') and visit['state']==0:
                 age=now-visit.get('created',now)
@@ -674,7 +709,7 @@ def transact(c,token,m):
                 c.execute('delete from sessions where practice=? and role=3',(pid,))
                 c.execute('delete from invites where practice=? and role=3',(pid,))
             rev+=1
-            d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(attachment='Anhang geprüft',provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
+            d['events']=([dt.datetime.now(zone).strftime('%H:%M')+' · '+['Patientin','Arzt','Verwaltung'][role]+' · '+dict(cancelRoute='Lieferung storniert',attachment='Anhang geprüft',provider='Schnittstelle',case='Vorgang',claim='Abrechnung',schedule='Dienstplan',book='Buchung',setting='Einstellung',message='Nachricht',transition='Terminstatus',payment='Zahlung',release='Freigabe',handoff='Übertragung',verify='Identität',requeue='Zuweisung',correct='Korrektur',revoke='Widerruf',profile='Profil',availability='Verfügbarkeit',redeem='Einlösung',reset='Neustart',disconnect='Geräte getrennt')[op]]+d['events'])[:60]
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,op,vid))
             c.execute('insert into receipts values(?,?)',(pid,rid))
             c.execute('update practices set revision=?,body=? where id=?',(rev,json.dumps(d),pid))
