@@ -52,3 +52,35 @@ with tempfile.TemporaryDirectory() as tmp:
     req(owner,'logout')
     denied(401,owner,'poll')
     print('OTP, logout and document access passed')
+
+with tempfile.TemporaryDirectory() as tmp:
+    s.DB=tmp+'/test.db';s.init()
+    root,owner=req()
+    patient,doctor,admin=map(join,range(3))
+    def change(actor,op,**params):
+        return req(actor,op,rid=s.uid(),rev=req(actor)[0]['rev'],**params)[0]
+    visit=change(patient,'book',booking=dict(day=s.day(2),time='09:00',consent=True,ins=1))['data']['visits'][0]
+    vid=visit['uid']
+    change(patient,'payment',uid=vid,value=1)
+    denied(403,patient,'payment',uid=vid,value=2,rev=2,rid=s.uid())
+    change(patient,'transition',uid=vid,target=5)
+    change(patient,'payment',uid=vid,value=2)
+    assert req(admin)[0]['data']['visits'][0]['pay']==2
+    for actor in (patient,doctor):
+        denied(403,actor,'payment',role=2,uid=vid,value=3,rev=4,rid=s.uid())
+    denied(422,admin,'payment',uid=vid,value=4,rev=4,rid=s.uid())
+    receipt=s.uid()
+    for _ in range(2):
+        assert req(admin,'payment',uid=vid,value=3,rev=4,rid=receipt)[0]['rev']==5
+    denied(403,admin,'payment',uid=vid,value=3,rev=5,rid=s.uid())
+    assert req(patient)[0]['data']['visits'][0]['pay']==3
+    denied(403,admin,'signal',role=1,uid=vid,action='poll')
+    denied(403,patient,'signal',uid=vid,action='poll')
+    print('Scoped refund, replay, stale transition and signal restrictions passed')
+    from unittest.mock import patch
+    now=int(s.time.time())
+    change(patient,'book',booking=dict(instant=True,consent=True))
+    with patch.object(s.time,'time',return_value=now+125):
+        assert req(doctor)[0]['data']['visits'][0]['rerouted']
+    with patch.object(s.time,'time',return_value=now+605):
+        assert req(patient)[0]['data']['visits'][0]['timedOut']

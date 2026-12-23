@@ -68,9 +68,21 @@ def case_action(d,r,m):
     i=len(case['steps'])
     actor,count=routes[k][i];permit(r,actor)
     choice=number(m['choice'],count-1)
+    if k=='benefits' and not cid:
+        start=m.get('validFrom',day())
+        end=m.get('validUntil',day(30))
+        require(all(type(x) is str and len(x)==10 for x in (start,end)))
+        try:
+            require(all(str(dt.date.fromisoformat(x))==x for x in (start,end)))
+        except ValueError:raise Reject(422)
+        require(start<=end and end>=day())
+        case.update(validFrom=start,validUntil=end)
     if not cid:rows.insert(0,case)
     case['steps'].append(dict(choice=choice,at=int(time.time()),actor=r))
     refused=(i,choice) in {'lab':[(1,1)],'family':[(1,1)],'benefits':[(1,1),(2,1)],'practice':[(1,1),(2,1)],'accessReview':[(1,1),(2,1)],'clinicInvite':[(1,1)],'catalogue':[(1,1),(2,1)],'region':[(1,1),(2,1)],'staffing':[(1,1),(2,1)],'coverage':[(1,1)],'pharmacy':[(2,1)],'medicine':[(1,2),(2,1)]}.get(k,[])
+    if k=='benefits' and i and day()>case.get('validUntil',day()):
+        refused=True
+        case['expired']=True
     case['closed']=refused or len(case['steps'])==len(routes[k])
     case['denied']=refused
     choice0=case['steps'][0]['choice']
@@ -79,7 +91,9 @@ def case_action(d,r,m):
         if k=='family':f['guardian']=0 if refused else 2
         if k=='coverage':f['proof']=0 if refused else 2
         if k=='accessReview':f['licence']=0 if refused else int(time.time())+86400
-        if k=='benefits':f['enrolled']=0 if refused else choice0+1
+        if k=='benefits':
+            f['enrolled']=0 if refused else choice0+1
+            f['contract']={key:case.get(key,day()) for key in ('validFrom','validUntil')}
         if k=='catalogue' and not refused:
             publish(d,choice0)
         if k=='connector':f['connection'+str(choice0)]=1 if choice==0 else 0
@@ -227,6 +241,9 @@ def apply(d,r,m):
     return v['uid'] if v else ''
 def project(d,r):
     out=json.loads(json.dumps(d))
+    contract=out['flow'].get('contract')
+    if contract and not contract['validFrom']<=day()<=contract['validUntil']:
+        out['flow']['enrolled']=0
     if r!=2:out.pop('versions',None)
     out['cases']=[x for x in out.get('cases',[]) if any(actor==r for actor,_ in routes[x['kind']])]
     for x in out['visits']:
@@ -375,6 +392,21 @@ def transact(c,token,m):
     row=c.execute('select revision,body from practices where id=? and expires>?',(pid,now)).fetchone()
     require(row,401)
     rev,body=row;d=json.loads(body);role=number(m.get('role',0),2) if scope==-1 else scope
+    if op in ('start','poll'):
+        changed=False
+        for visit in d['visits']:
+            if visit.get('instant') and not visit.get('async') and visit['state']==0:
+                age=now-visit.get('created',now)
+                if age>=600:
+                    visit.update(state=5,timedOut=True)
+                    changed=True
+                elif age>=120 and not visit.get('rerouted'):
+                    visit.update(alt=not visit.get('alt'),rerouted=True)
+                    changed=True
+        if changed:
+            rev+=1
+            c.execute('update practices set revision=?,body=? where id=?',(rev,json.dumps(d),pid))
+            c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,'queue',''))
     if op=='provider':require(scope==-1,403)
     if op=='signal':
         permit(role,0,1)

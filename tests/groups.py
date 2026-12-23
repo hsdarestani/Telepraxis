@@ -109,3 +109,11 @@ assert [v['question'] for v in d['versions']]==[0,1,2,1]
 assert 'versions' not in s.project(d,0)
 reject(lambda:command(d,1,'setting',key='question',value=2))
 print('18 adapter contracts, replay and questionnaire versions passed')
+d=s.fresh()
+reject(lambda:command(d,2,'case',kind='benefits',choice=0,validFrom=s.day(5),validUntil=s.day(1)))
+cid=command(d,2,'case',kind='benefits',choice=0,validFrom=s.day(1),validUntil=s.day(4))
+for actor in (0,2):command(d,actor,'case',kind='benefits',choice=0,case=cid)
+assert not s.project(d,0)['flow']['enrolled']
+from unittest.mock import patch
+with patch.object(s,'day',return_value=s.day(2)):assert s.project(d,0)['flow']['enrolled']==1
+with patch.object(s,'day',return_value=s.day(5)):assert s.project(d,0)['flow']['enrolled']==0

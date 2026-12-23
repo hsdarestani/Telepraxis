@@ -190,6 +190,8 @@ if(role===1&&s===0)a=btn('Prüfen','go(13,'+i+')')+primary('Annehmen','transitio
 if(role===1&&s===1)a=btn('Akte öffnen','go(9,'+i+')','files')
 if(s===2&&role===1)a=primary('Behandlung starten','begin('+i+')','video')
 if((s===3&&role<2)||(s===2&&!role))a=primary('Raum öffnen','go(7,'+i+')','video')
+if(!role&&v.timedOut)a=tag('Wartezeit überschritten')+btn('Termin wählen','start('+v.type+')')
+if(v.rerouted&&s===0)a+=tag('Neu zugewiesen')
 if(s===4&&role<2)a=btn('Unterlagen','go(9,'+i+')','files')
 if(s===2&&!role)a+=btn('Wartezimmer verlassen','transition('+i+',1)');if(v.async&&s===1&&role===1)a=primary('Anfrage bearbeiten','begin('+i+')');if(v.async&&s===1&&!role)a=tag('In Prüfung');if(online&&role===2)return box(row(tag(states[s])+date(v.day)+' · '+v.time));return box('<div class="row spread"><b>'+date(v.day)+' · '+v.time+(v.instant?'':' Uhr')+'</b>'+tag(states[s])+'</div><hr><h3>'+services[v.type][0]+'</h3><small>'+(role?person(v):medic(v))+' · '+spec[v.spec]+'</small>'+(a?'<hr>'+row(a):''))}
 function list(active,limit=99){return data.visits.map((v,i)=>i).filter(i=>(data.visits[i].state<4)===active).sort((a,b)=>{let x=data.visits[a],y=data.visits[b];return (active?1:-1)*(x.day+x.time).localeCompare(y.day+y.time)}).slice(0,limit).map(card).join('')||empty('Keine Termine')}
@@ -691,11 +693,15 @@ const entries=()=>data.cases||[],mine=x=>!x.closed&&+workflows[x.kind][1][x.step
 const stamp=n=>new Date(n*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})
 function submitCase(kind,cid=''){
  let choice=+$('#choice').value
- request('case',{kind,case:cid,choice},()=>exampleToken?openTask(kind,cid||entries()[0].id):go(21),'Vorgang gespeichert')
+ request('case',{kind,case:cid,choice,...(kind==='benefits'&&!cid?{validFrom:$('#validFrom').value,validUntil:$('#validUntil').value}:{})},()=>exampleToken?openTask(kind,cid||entries()[0].id):go(21),'Vorgang gespeichert')
 }
 function openCase(kind,cid=''){
  let def=workflows[kind],x=entries().find(e=>e.id===cid),steps=x?.steps||[],j=steps.length
  let content=title(def[0])+(['staffing','catalogue','incidentCase','consent','family','clinicInvite'].includes(kind)?'':demo)+bar(100*j/def[1].length)
+ if(kind==='benefits'){
+  if(!x)content+=box('<label>Gültig ab<input type="date" id="validFrom" value="'+today()+'"></label><label>Gültig bis<input type="date" id="validUntil" value="'+day(30)+'"></label>')
+  else if(x.validFrom)content+=box(date(x.validFrom)+' bis '+date(x.validUntil)+' · '+(today()>x.validUntil?'Abgelaufen':today()<x.validFrom?'Geplant':x.denied?'Abgelehnt':x.closed?'Aktiv':'In Prüfung'))
+ }
  content+=steps.map((s,i)=>box('<small>'+stamp(s.at)+' · '+roles[s.actor]+'</small><h3>'+def[i+2][s.choice]+'</h3>')).join('')
  if(!x||mine(x))content+=box(select('Entscheidung',def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check'))
  else if(!x.closed)content+=tag('Zuständig · '+roles[+def[1][j]])+(exampleToken?btn('Als '+roles[+def[1][j]]+' fortfahren','nextActor('+def[1][j]+')'):'')
