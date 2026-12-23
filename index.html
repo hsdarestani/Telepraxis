@@ -120,7 +120,15 @@ details{border-bottom:1px solid #e6eeed;padding:16px 0}summary{cursor:pointer;li
 .bubble{padding:12px 16px;border-radius:17px;background:#e6f4f1;margin:8px 0;width:fit-content}.mine{margin-left:auto;background:#175b54;color:white}
 .large{font-size:19px}.large small,.large button{font-size:16px}.box{overflow-wrap:anywhere}button{flex-wrap:wrap}
 @media print{.toast,nav,header,footer{display:none!important}.badge{color:#333}}
-.tools{margin:0 0 16px}.task{width:100%;margin:9px 0;justify-content:space-between;text-align:left}.task h3{margin-top:3px}summary{min-height:44px}.grid button{min-height:50px}.box label select{min-width:90px}button:focus-visible,summary:focus-visible{outline:3px solid #006c5b;outline-offset:3px} @media(max-width:500px){.tools button{padding:10px;font-size:13px}} </style><body><header></header><main></main>
+.tools{margin:0 0 16px}.task{width:100%;margin:9px 0;justify-content:space-between;text-align:left}.task h3{margin-top:3px}summary{min-height:44px}.grid button{min-height:50px}.box label select{min-width:90px}button:focus-visible,summary:focus-visible{outline:3px solid #006c5b;outline-offset:3px} @media(max-width:500px){.tools button{padding:10px;font-size:13px}} .directory{width:min(920px,94vw);max-height:88dvh;overflow:auto;padding:clamp(16px,3vw,32px)}
+.directory input{width:100%}.directory .row{justify-content:space-between}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+.examples button{justify-content:flex-start;text-align:left;height:auto;white-space:normal}
+.directory [hidden]{display:none!important}.examples small{font-variant-numeric:tabular-nums;color:#136861}
+.exampleBar{margin-bottom:16px;flex-wrap:wrap;padding:10px;background:#edf6f5;border-radius:16px}
+:focus-visible{outline:3px solid #12776f;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){dialog[open],#job p{animation:appearDemo .2s ease-out}@keyframes appearDemo{from{opacity:0;transform:translateY(6px)}}}
+</style><body><header></header><main></main>
 <template id="art"><svg class="art" viewBox="0 0 440 320" aria-hidden="true">
 <defs><linearGradient id="iv" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0f3f1"/></linearGradient><linearGradient id="teal" x2=".9" y2=".6"><stop stop-color="#21c9ab"/><stop offset="1" stop-color="#067769"/></linearGradient><filter id="sh" x="-60%" y="-60%" width="240%" height="240%"><feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#185d59" flood-opacity=".28"/></filter></defs>
 <circle cx="233" cy="158" r="152" fill="#ffffff38"/><circle cx="233" cy="158" r="184" stroke="#ffffff70" fill="none"/>
@@ -138,7 +146,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}
 const sample={type:0,ins:0,sym:0,dur:0,spec:0,day:day(1),time:'10:15',state:1,docs:[],plan:0}
 function fresh(){return {visits:[{...sample},{...sample,day:day(-8),state:4,docs:[3]}],ins:0,open:true,off:[],events:[]}}
 let data=location.protocol==='file:'?(JSON.parse(localStorage.getItem(key)||'null')||fresh()):fresh(),role=0,page=0,draft,id,stream,notice=''
-function save(msg){toast(msg);data.events.unshift(new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+msg);localStorage.setItem(key,JSON.stringify(data))}
+function save(msg){toast(msg);data.events.unshift(new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+msg);storage().setItem(key,JSON.stringify(data))}
 const btn=(label,action,icon='',cls='')=>'<button type="button" class="'+cls+'" onclick="'+action+'">'+(icons[icon]||'')+label+'</button>',primary=(t,a,i)=>btn(t,a,i,'primary'),tag=t=>'<span class="tag">'+t+'</span>',row=t=>'<div class="row">'+t+'</div>',box=t=>'<section class="box">'+t+'</section>',title=t=>'<h2>'+t+'</h2>',select=(name,arr,val,action)=>'<label>'+name+'<select onchange="'+action+'">'+arr.map((x,i)=>'<option value="'+i+'" '+(val===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>',empty=t=>box('<p>'+t+'</p>'),doctor='Dr. Jonas Weber',patient='Lea Sommer'
 function go(p=0,i){expanded='';currentCall=p===7;page=p;id=i;notice='';render();scrollTo(0,0)}
 function changeRole(r){role=r;draft=null;go()}
@@ -150,7 +158,7 @@ let body=page===4?intake()+select('Leistung',services.slice(0,progress('catalog'
 page===5?(!draft.async&&data.open?btn('Sofortsprechstunde','go(12)','clock'):'')+'<h3>'+medic(draft)+'</h3><p>'+spec[draft.spec]+'</p>'+select('Datum',Array.from({length:7},(_,i)=>date(day(i+1))),Array.from({length:7},(_,i)=>day(i+1)).indexOf(draft.day),'draft.day=day(+this.value+1);draft.time=null;render()')+(slots().length?row(slots().map(t=>btn(t,"draft.time='"+t+"';render()",'',draft.time===t?'selected':'')).join('')):'Keine freien Zeiten'):
 summary(draft)+row(demo+tag(draft.ins?'35,00 €':'Kassenleistung'))+'<p>Dokumente nach ärztlicher Prüfung.</p><label><input id="agree" type="checkbox" onchange="document.querySelector(\'#next\').disabled=!this.checked"> Ich bestätige die Angaben.</label>'
 return '<div class="panel">'+tag('Schritt '+(page-3)+' von 3')+bar((page-3)*100/3)+title(t)+box(body+'<hr>'+row(btn('Zurück',page===4?'go()':page===5&&id!=null?'go(1)':'previousStep()')+'<button class="primary" id="next" '+(page===6||page===5&&!slots().includes(draft.time)?'disabled':'')+' onclick="advance()">'+(page===6?'Termin anfragen':'Weiter')+'</button>'))+'</div>'}
-function previousStep(){go(draft.async?4:page-1,id)} function advance(){if(page===4&&draft.question&&!draft.answer)return toast('Bitte Zusatzfrage beantworten');if(page===4&&draft.express){if(!data.open)return toast('Sprechstunde pausiert');draft.day=today();draft.time='Sofort';draft.instant=true;return go(12)}if(page===4&&draft.async){draft.time='Schriftlich';draft.day=today();return go(6)}if(page===6&&draft.async)return enqueue();if(page<6)return go(page+1,id);if(!slots().includes(draft.time))return go(5,id);if(submitBooking())return;let v={...draft,state:0};if(id==null)data.visits.unshift(v);else data.visits[id]=v;localStorage.removeItem('tp.draft');save('Terminanfrage');go(1)}
+function previousStep(){go(draft.async?4:page-1,id)} function advance(){if(page===4&&draft.question&&!draft.answer)return toast('Bitte Zusatzfrage beantworten');if(page===4&&draft.express){if(!data.open)return toast('Sprechstunde pausiert');draft.day=today();draft.time='Sofort';draft.instant=true;return go(12)}if(page===4&&draft.async){draft.time='Schriftlich';draft.day=today();return go(6)}if(page===6&&draft.async)return enqueue();if(page<6)return go(page+1,id);if(!slots().includes(draft.time))return go(5,id);if(submitBooking())return;let v={...draft,state:0};if(id==null)data.visits.unshift(v);else data.visits[id]=v;storage().removeItem('tp.draft');save('Terminanfrage');go(1)}
 function summary(v){return '<h3>'+services[v.type][0]+' · '+spec[v.spec]+'</h3><p>'+person(v)+' · '+ins[v.ins]+'<br>'+symptoms[v.sym]+' · '+duration[v.dur]+'<br>'+date(v.day)+' · '+v.time+(v.instant?'':' Uhr')+' · '+medic(v)+'</p>'}
 function cancelVisit(){transition(id,5)} function transition(i,s){data.visits[i].state=s;if(s===3)data.visits[i].checked=true;save(states[s]);go(s===2||s===3?7:1,i)}
 function card(i){let v=data.visits[i],s=v.state,a=''
@@ -162,7 +170,7 @@ if((s===3&&role<2)||(s===2&&!role))a=primary('Raum öffnen','go(7,'+i+')','video
 if(s===4&&role<2)a=btn('Unterlagen','go(9,'+i+')','files')
 if(s===2&&!role)a+=btn('Wartezimmer verlassen','transition('+i+',1)');if(v.async&&s===1&&role===1)a=primary('Anfrage bearbeiten','begin('+i+')');if(v.async&&s===1&&!role)a=tag('In Prüfung');if(online&&role===2)return box(row(tag(states[s])+date(v.day)+' · '+v.time));return box('<div class="row spread"><b>'+date(v.day)+' · '+v.time+(v.instant?'':' Uhr')+'</b>'+tag(states[s])+'</div><hr><h3>'+services[v.type][0]+'</h3><small>'+(role?person(v):medic(v))+' · '+spec[v.spec]+'</small>'+(a?'<hr>'+row(a):''))}
 function list(active,limit=99){return data.visits.map((v,i)=>i).filter(i=>(data.visits[i].state<4)===active).sort((a,b)=>{let x=data.visits[a],y=data.visits[b];return (active?1:-1)*(x.day+x.time).localeCompare(y.day+y.time)}).slice(0,limit).map(card).join('')||empty('Keine Termine')}
-function home(){return '<section class="hero"><article><b>Guten Tag, Lea</b><h1>Ihre Praxis.<br>Für Sie da.</h1>'+primary('Termin buchen','start()','calendar')+'</article>'+$('#art').innerHTML+'</section>'+(localStorage.getItem('tp.draft')?btn('Anfrage fortsetzen','resume()'):'')+title('Wie können wir helfen?')+'<div class="grid">'+services.slice(0,progress('catalog')?1:4).map(([t,h,i],n)=>btn('<span class="symbol">'+icons[i]+'</span><h3>'+t+'</h3><small>'+h+'</small>','start('+n+')','','tile')).join('')+'</div>'+title('Nächster Termin')+list(true,1)}
+function home(){return '<section class="hero"><article><b>Guten Tag, Lea</b><h1>Ihre Praxis.<br>Für Sie da.</h1>'+primary('Termin buchen','start()','calendar')+'</article>'+$('#art').innerHTML+'</section>'+(storage().getItem('tp.draft')?btn('Anfrage fortsetzen','resume()'):'')+title('Wie können wir helfen?')+'<div class="grid">'+services.slice(0,progress('catalog')?1:4).map(([t,h,i],n)=>btn('<span class="symbol">'+icons[i]+'</span><h3>'+t+'</h3><small>'+h+'</small>','start('+n+')','','tile')).join('')+'</div>'+title('Nächster Termin')+list(true,1)}
 function documents(i){let v=data.visits[i];if(v.state!==4)return '';return v.docs.map(n=>box('<div class="row spread"><div><h3>'+docs[n]+'</h3><small>'+date(v.day)+' · '+person(v)+' · '+medic(v)+'</small></div>'+btn('Öffnen','showDoc('+n+','+i+')','files')+'</div>')).join('')}
 function backToRecord(){go(9,id)} function showDoc(n,index){id=index;page=9;scrollTo(0,0);let v=data.visits[id];$('main').innerHTML='<div class="panel">'+box(demo+tag('Medizinisch ungültig')+delivery(v,n)+title(docs[n])+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+[ 'Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+index+')','download'):''))+'</div>'}
 async function device(){let room=$('video');if(stream)return;$('#controls button').disabled=true;try{let media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!room.isConnected){media.getTracks().forEach(t=>t.stop());return}stream=media;room.srcObject=media;$('#controls').innerHTML=row(['Audio','Video'].map((t,i)=>btn(t+' aus','toggleTrack(this,'+i+')',i?'camera':'mic')).join(''))}catch{if(room.isConnected)$('#controls').textContent='Kein Kamerazugriff. Bitte Berechtigungen prüfen.'}}
@@ -193,7 +201,7 @@ return home()}
 function render(){
 stream?.getTracks().forEach(t=>t.stop());stream=null
 $('header').innerHTML='<div class="brand"><span class="mark">'+icons['heart-pulse']+'</span>Telepraxis</div><nav>'+menus[role].map((t,i)=>btn(t,'go('+i+')',symbols[role][i],page===i?'active':'')).join('')+'</nav><select aria-label="Ansicht" onchange="changeRole(+this.value)">'+roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')+'</select>'
-$('main').innerHTML=view();afterView()
+$('main').innerHTML=view();afterView();exampleBar()
 }
 const demo='<span class="badge">Demo</span>',bar=n=>'<div class="progress"><i style="width:'+n+'%"></i></div>'
 let timer,expanded='',query='',currentCall=false
@@ -256,7 +264,7 @@ if(page===12){draft.instant=true;draft.day=today();draft.time='Sofort';return bo
 if(page===13)return box(title('Anfrage prüfen')+summary(data.visits[id])+clinical(data.visits[id])+select('Grund für Rückgabe',['Kapazität','Fachgebiet'],0,"data.visits[id].reason=+this.value")+row(btn('Zurück','go()')+btn('Neu zuweisen','requeue()')+primary('Annehmen','acceptVisit()')))
 if(page===14)return box(title('Abschluss')+summary(data.visits[id])+handoff(data.visits[id])+btn('Zurück','go(1)'))
 }
-function enqueue(){if(!data.open&&!draft.async)return toast('Buchung pausiert');draft.day=today();localStorage.removeItem('tp.draft');draft.time=draft.async?'Schriftlich':'Sofort';draft.instant=true;if(submitBooking())return;data.visits.unshift({...draft});save('In Warteschlange');go(1)}
+function enqueue(){if(!data.open&&!draft.async)return toast('Buchung pausiert');draft.day=today();storage().removeItem('tp.draft');draft.time=draft.async?'Schriftlich':'Sofort';draft.instant=true;if(submitBooking())return;data.visits.unshift({...draft});save('In Warteschlange');go(1)}
 const person=v=>v.child?'Mia Sommer':patient,medic=v=>v.alt?'Dr. Paul Hahn':[doctor,'Dr. Emma Wolf','Dr. Leon Berger'][v.spec]
 function requeue(){let v=data.visits[id];v.alt=!v.alt;save('Neu zugewiesen');go(1)}
 function acceptVisit(){transition(id,1)}
@@ -300,19 +308,81 @@ function afterView(){additions();
 
  document.body.classList.toggle('large',!!data.large)
  if(!role&&page===0){$('.grid').insertAdjacentHTML('beforebegin','<input type="search" aria-label="Leistungen suchen" placeholder="Leistungen suchen" style="margin-bottom:16px;width:100%" oninput="updateSearch(this.value)">')}
- if(page===4){document.querySelectorAll('main select').forEach(el=>el.addEventListener('change',()=>localStorage.setItem('tp.draft',JSON.stringify(draft))))}
+ if(page===4){document.querySelectorAll('main select').forEach(el=>el.addEventListener('change',()=>storage().setItem('tp.draft',JSON.stringify(draft))))}
  if(page===7&&role===1){let v=data.visits[id];document.querySelectorAll('main input').forEach(el=>el.checked=v.docs.includes(+el.value));$('#plan').value=v.plan}
 }
-function resume(){draft=JSON.parse(localStorage.getItem('tp.draft'));go(4)}
+function resume(){draft=JSON.parse(storage().getItem('tp.draft'));go(4)}
+const catalogue={
+ P:'Konto erstellen|Zugang wiederherstellen|Persönliche Angaben|Versicherungsnachweis|Versicherungsart|Kind hinzufügen|Leistung suchen|Behandlung anfragen|Anamnese|Befund beifügen|Termin wählen|Sofortsprechstunde|Ärztliche Zuordnung|Terminerinnerung|Videosprechstunde|Nachrichten|Termin ändern|Dokumente abrufen|Kassenrezept|Privatrezept|Arbeitsunfähigkeit|Überweisung|Apotheke vor Ort|Versandapotheke|Rechnung bezahlen|Erstattung anfordern|Kassenleistungen|Support kontaktieren|Datenschutzanfrage|Schriftgröße|Fachgebiet wählen',
+ D:'Berufszulassung|Praxiszuordnung|Sicherer Zugang|Sprechzeiten|Anfrage prüfen|Identität bestätigen|Behandlung|Patientenakte|Dokumentation|Rezept freigeben|Bescheinigung und Überweisung|Weiteres Vorgehen|Abrechnung erfassen|Praxisübergabe|Honorare|Praxiseinladung|Sprechstunde pausieren',
+ A:'Praxis einrichten|Mitarbeiterzugang|Warteschlange|Fragebogen veröffentlichen|Zulassung prüfen|Support bearbeiten|Abrechnung prüfen|Schnittstellen prüfen|Kassenvertrag|Aktivitäten|Störung bearbeiten|Auswertung|Leistungsangebot',
+ X:'Apothekensprechstunde|Laborauftrag|Vertragsteilnahme|Regionale Versorgung|Bereitschaft|Schriftliche Rezeptanfrage|Ersteinschätzung|Praxissoftware'}
+const examples=Object.fromEntries(Object.entries(catalogue).flatMap(([k,v])=>v.split('|').map((t,i)=>[k+String(i+1).padStart(2,'0'),t])))
+const casesById={P04:'coverage',P06:'family',P27:'benefits',P29:'consent',D01:'accessReview',D02:'practice',D16:'clinicInvite',A01:'practice',A04:'catalogue',A05:'accessReview',A08:'connector',A09:'benefits',A11:'incidentCase',X01:'pharmacy',X02:'lab',X03:'benefits',X04:'region',X05:'staffing',X07:'triageCase',X08:'connector'}
+const destinations={P01:'account',P02:'access',P03:3,P05:4,P08:4,P09:4,P10:4,P11:5,P12:12,P13:13,P14:1,P15:7,P16:7,P17:1,P18:2,P19:2,P20:2,P21:2,P22:2,P23:'rx0',P24:'rx0',P25:'bill0',P26:'bill0',P28:'ticket',P30:3,P31:4,D03:'mfa',D04:1,D05:13,D06:18,D07:7,D08:9,D09:7,D10:17,D11:17,D12:7,D13:7,D14:14,D15:3,D17:3,A02:'staff',A06:'ticket',A07:2,A10:3,A13:'editor',X06:'asyncRx'}
+const servicesDemo=['MEDICAL OFFICE · INDAMED','HL7 v2','FHIR','Elektronisches Rezept','eAU · KIM · TI','Gesundheitskarte','Kassenabrechnung','Privatrechnung','MeetOne','Identitätsprüfung','Zahlungsdienst','SMS und E Mail','Apotheke','Kassenvertrag','Assistierte Versorgung','Labor','Regionaler Partner','Datensicherung']
+const selectedDemo=new URLSearchParams(location.search).get('demo')
+let exampleToken='',service=1
+const sandboxStore=new Map(),storage=()=>exampleToken?{getItem:k=>sandboxStore.get(k),setItem:(k,v)=>sandboxStore.set(k,v),removeItem:k=>sandboxStore.delete(k)}:localStorage
+function showExamples(){
+ let d=document.createElement('dialog')
+ d.className='directory'
+ d.setAttribute('aria-label','Alle Funktionen')
+ d.innerHTML=row(title('Alle Funktionen')+btn('Schließen','this.closest(\'dialog\').close()'))+'<input type="search" aria-label="Funktion suchen" placeholder="Name oder Nummer" oninput="filterExamples(this.value)">'+['Patientin','Arzt','Verwaltung','Weitere Leistungen'].map((name,i)=>'<section><h3>'+name+'</h3><div class="examples">'+Object.entries(examples).filter(([k])=>k[0]==='PDAX'[i]).map(([k,t])=>btn('<small>'+k+'</small> '+t,"location.search='?demo="+k+"'")).join('')+'</div></section>').join('')+'<p hidden role="status">Keine passende Funktion</p>'
+ document.body.append(d);d.onclose=()=>d.remove();d.showModal();d.querySelector('input').focus()
+}
+function filterExamples(q){
+ let d=$('.directory')
+ for(let b of d.querySelectorAll('.examples button'))b.hidden=!b.textContent.toLowerCase().includes(q.trim().toLowerCase())
+ for(let g of d.querySelectorAll('section'))g.hidden=!g.querySelector('button:not([hidden])')
+ d.querySelector('p').hidden=!!d.querySelector('section:not([hidden])')
+}
+function exampleBar(){
+ if(!online||!owner)return
+ let k=data.example
+ if(!k&&page!==0)return
+ let controls=btn('Alle Funktionen','showExamples()','clipboard-list')
+ if(k)controls+=demo+'<b>'+k+' · '+examples[k]+'</b>'+btn('Neu starten','location.reload()')+btn('Beenden',"location.assign('/')")+btn('Schnittstellen','providerDialog()')
+ $('main').insertAdjacentHTML('afterbegin','<div class="row exampleBar">'+controls+'</div>')
+}
+function providerDialog(){
+ let d=document.createElement('dialog')
+ d.setAttribute('aria-label','Schnittstellen')
+ d.innerHTML=title('Schnittstellen')+demo+select('Dienst',servicesDemo,service-1,'service=+this.value+1;providerStatus()')+'<div id="job" role="status"></div>'+row(['In Bearbeitung','Abgelehnt','Technischer Fehler','Erfolgreich'].map((t,i)=>btn(t,"simulate("+i+")")).join(''))+btn('Schließen',"this.closest('dialog').close()")
+ document.body.append(d);d.onclose=()=>d.remove();d.showModal();providerStatus()
+}
+function providerStatus(){
+ let j=data.jobs?.[service]
+ $('#job').innerHTML=j?'<p>'+({pending:'Ausstehend',rejected:'Abgelehnt',error:'Verbindung unterbrochen',success:'Bestätigt'})[j.status]+' · Versuch '+j.attempt+' · '+j.reference.slice(0,8)+'</p>':'<p>Keine Übertragung</p>'
+}
+function simulate(i){
+ request('provider',{service,outcome:['pending','rejected','error','success'][i]},()=>{if($('#job'))providerStatus()},'')
+}
+async function launchExample(k){
+ let kind=casesById[k],target=destinations[k]||0
+ let r=kind?+workflows[kind][1][0]:k[0]==='A'?2:k[0]==='D'||k==='P13'?1:0
+ exampleToken=crypto.randomUUID()
+ ingest(await api('example',{feature:k,role:r}))
+ service=({P19:4,P21:5,P04:6,A07:7,P20:8,P15:9,D07:9,D06:10,P25:11,P26:11,P14:12,P23:13,P24:13,X03:14,X01:15,X02:16,X04:17})[k]||1
+ if(kind)return openTask(kind)
+ if([4,5,12].includes(target)){start();if(target!==4)go(target);return}
+ if(typeof target==='string'){
+  go(target==='staff'||target==='editor'?1:target==='ticket'&&role===2?0:/^(rx|bill)/.test(target)?2:3)
+  expanded=target
+  let panel=$('details[data-key="'+target+'"]')
+  if(panel){panel.open=true;panel.scrollIntoView({block:'center'})}
+ }else go(target,0)
+}
+
 const online=location.protocol!=='file:'
 let owner=false,revision=-1,busy=false,epoch=0,peek=false
 async function api(op,args={}){
- const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,role,rev:revision,rid:crypto.randomUUID(),...args}),signal:AbortSignal.timeout(9000)})
+ const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,role,rev:revision,rid:crypto.randomUUID(),...(exampleToken?{exampleToken}:{}),...args}),signal:AbortSignal.timeout(9000)})
  if(!response.ok)throw response.status
  return response.json()
 }
 function ingest(result){
- data=result.data;data.large=localStorage.getItem('tp.font')==='1'
+ data=result.data;data.large=storage().getItem('tp.font')==='1'
  role=result.role;owner=result.owner;revision=result.rev
 }
 function lock(value){busy=value;$('header').inert=value;$('main').inert=value}
@@ -359,23 +429,23 @@ function disconnectAll(){request('disconnect',{},render,'Geräte getrennt')}
 function withVisit(op,i,extra={},done=render,msg){return request(op,{uid:data.visits[i].uid,...extra},done,msg)}
 function submitBooking(){
  if(!online)return false
- request('book',{booking:{...draft,consent:true},uid:data.visits[id]?.uid},()=>{localStorage.removeItem('tp.draft');go(1)},'Termin angefragt')
+ request('book',{booking:{...draft,consent:true},uid:data.visits[id]?.uid},()=>{storage().removeItem('tp.draft');go(1)},'Termin angefragt')
  return true
 }
 function reviseVisit(){let v=data.visits[id];let d=document.createElement('dialog');d.style='border:0;border-radius:20px;max-width:95%';d.innerHTML=title('Dokumentation ändern')+select('Eintrag',notes,v.note||0,'')+row(btn('Zurück','this.closest(\'dialog\').close()')+primary('Neue Version speichern','commitRevision()'));document.body.append(d);d.onclose=()=>d.remove();d.showModal()}
 function commitRevision(){let d=$('dialog[open]'),note=+d.querySelector('select').value;d.close();withVisit('correct',id,{note})}
 function revokeDoc(){if(confirm('Alle freigegebenen Dokumente widerrufen?'))withVisit('revoke',id,{},render,'Widerrufen')}
-function resetAll(){localStorage.removeItem('tp.draft');if(online)return request('reset',{},()=>changeHome(),'Sitzung neu gestartet');data=fresh();save('Sitzung neu gestartet');changeRole(0)}
+function resetAll(){storage().removeItem('tp.draft');if(online)return request('reset',{},()=>changeHome(),'Sitzung neu gestartet');data=fresh();save('Sitzung neu gestartet');changeRole(0)}
 function changeHome(){if(role!==0)queueMicrotask(()=>changeRole(0));else go()}
 function profile(n){if(online)return request('profile',{ins:n});data.ins=n;save('Profil gespeichert')}
-function fontSize(){data.large=!data.large;localStorage.setItem('tp.font',data.large?'1':'0');render()}
+function fontSize(){data.large=!data.large;storage().setItem('tp.font',data.large?'1':'0');render()}
 function boot(){
  if(!online)return render()
  let token=new URLSearchParams(location.hash.slice(1)).get('join')
  if(token)history.replaceState(null,'','/')
  $('main').innerHTML=bar(60)
  api(token?'join':'start',token?{invite:token}:{}).then(result=>{
- ingest(result);render();setInterval(refresh,2600);document.addEventListener('visibilitychange',refresh)
+ ingest(result);if(owner&&!token&&Object.hasOwn(examples,selectedDemo))return launchExample(selectedDemo).then(()=>setInterval(refresh,2600));render();setInterval(refresh,2600);document.addEventListener('visibilitychange',refresh)
  }).catch(()=>{$('main').innerHTML=box(title(token?'Zugang abgelaufen':'Verbindung unterbrochen')+btn('Erneut öffnen','location.reload()'))})
 }
 if(online){
@@ -475,7 +545,7 @@ function analytics(){
  return box(row(tag('Warteliste · '+active)+tag('Stornoquote · '+Math.round(100*cancelled/Math.max(1,total))+' %')+tag('Fragebogen · Version '+(progress('qversion')||1)))+services.map(([name],i)=>{let n=data.visits.filter(x=>x.type===i).length;return '<b>'+name+' · '+n+'</b>'+bar(100*n/Math.max(1,total))}).join(''))
 }
 function additions(){
- if(page===3&&online)$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
+ if(page===3&&online&&!exampleToken)$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
  if(!online)return
  if(page===0){
  let count=entries().filter(mine).length

@@ -1,0 +1,24 @@
+name: Synthetic acceptance
+on:
+  push:
+    branches: [presentation-checks, main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: .
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright
+      - run: python tests/server_acceptance.py && python tests/decisions.py
+      - run: python tests/browser_test.py tests/examples.py
+      - run: python tests/browser_test.py
+      - run: python tests/browser_test.py tests/presentation.py
+      - run: python tests/browser_test.py tests/workflows.py
+      - run: python tests/browser_test.py tests/cases_browser.py
