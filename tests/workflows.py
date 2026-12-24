@@ -14,7 +14,9 @@ with sync_playwright() as pw:
    p.evaluate("""()=>{for(const element of document.querySelectorAll('[onclick],[onchange]'))for(const k of ['onclick','onchange']) if(element.hasAttribute(k)) new Function(element.getAttribute(k))}""")
    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   def click(t):
-   p.get_by_text(t,exact=True).first.click();check()
+   locs=p.get_by_text(t,exact=True)
+   target=next((locs.nth(i) for i in range(locs.count()) if locs.nth(i).is_visible()),locs.first)
+   target.click();check()
   def role(i):p.locator('header select').select_option(str(i));check()
   def section(k):
    p.locator('details[data-key="'+k+'"] summary').click();check()

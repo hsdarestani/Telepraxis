@@ -1,6 +1,6 @@
 # Telepraxis für die Präsentation
 
-[Telepraxis öffnen](https://telepraxis.smarbiz.sbs/) und **Alle Funktionen** wählen. Im ersten Browser ist kein Passwort nötig. Unter **Ansicht** stehen Patientin, Arzt und Verwaltung zur Verfügung. Ein eingeladener Gast sieht nur seine Rolle. Für die Präsentation ein eigenes Browserprofil ohne Einladung verwenden.
+[Präsentationsumgebung öffnen](https://telepraxis.smarbiz.sbs/?presenter=1) und **Alle Funktionen** wählen. Die normale Startseite benötigt keine Szenarioauswahl. Im ersten Browser ist kein Passwort nötig. Unter **Ansicht** stehen Patientin, Arzt und Verwaltung zur Verfügung. Ein eingeladener Gast sieht nur seine Rolle. Für die Präsentation ein eigenes Browserprofil ohne Einladung verwenden.
 
 Nur die vorgegebenen Testdaten verwenden. Zahlungen, medizinische Dokumente, Zustellung und externe Verbindungen sind simuliert. Die Kamera zeigt bei erteilter Berechtigung eine lokale Vorschau.
 
