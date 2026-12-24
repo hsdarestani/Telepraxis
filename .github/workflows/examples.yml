@@ -42,10 +42,25 @@ jobs:
         run: python tests/finance.py && python tests/clinical.py && python tests/practice_org.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/normal_workflows.py
-      - if: success() || failure()
-        run: python tests/browser_test.py tests/normal_clinical.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: role-screens
+          path: screens/
+  normal-clinical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: .
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright
+      - run: python tests/browser_test.py tests/normal_clinical.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinical-screens
           path: screens/

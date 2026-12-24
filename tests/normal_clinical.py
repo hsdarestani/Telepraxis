@@ -41,7 +41,8 @@ with sync_playwright() as pw:
  assert 'visits' in json.loads(save.value.path().read_text())
  role(1);nav('Praxis');section('mfa');click('Code anfordern')
  p.locator('#code_mfa input').fill(p.locator('#code_mfa p').inner_text()[-6:]);click('Code prüfen')
- assert p.evaluate('data.flow.mfa===2')
+ p.wait_for_function('data.flow.mfa===2')
+ check()
 
  def consultation(private,slot):
   role(0);nav('Start');click('Rezept')
