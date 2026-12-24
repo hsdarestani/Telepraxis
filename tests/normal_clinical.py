@@ -88,7 +88,7 @@ with sync_playwright() as pw:
    p.locator('.top-back').click();p.wait_for_function('page===2');check()
   el=section('rx0');el.get_by_label('Apotheke').select_option(str(private))
   el.get_by_role('button',name='Übermittlung erlauben',exact=True).click();check()
-  assert p.evaluate('data.visits[0].redeemed&&data.visits[0].fulfillment.route==='+str(private))
+  assert p.evaluate('data.visits[0].redeemed&&data.visits[0].route==='+str(private)+'&&data.visits[0].fulfillment.version===data.visits[0].version')
   snap('pharmacy-'+str(private))
   if private:
    el=section('bill0');el.get_by_role('button',name='Mit Karte bezahlen',exact=True).click();check()
