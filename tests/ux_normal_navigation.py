@@ -34,7 +34,7 @@ def run(browser, width):
     page.wait_for_function("revision>=0&&!busy")
     x_roles={"X01":0,"X02":1,"X03":2,"X04":2,"X05":2,"X06":0,"X07":0,"X08":2}
     for key, (section, hint) in entries.items():
-        role = {"P":0,"D":1,"A":2}.get(key[0],x_roles[key])
+        role = {"P":0,"D":1,"A":2}.get(key[0],x_roles.get(key))
         page.locator("header select").select_option(str(role))
         page.wait_for_function(f"!busy && role==={role}")
         nav = page.locator("#nav .nav-item").get_by_text(section, exact=True)
