@@ -282,7 +282,7 @@ body>header select.role-switch{padding:10px 14px;border-radius:12px;font-size:14
 .workspace-kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#5e7776;text-transform:uppercase;letter-spacing:.08em}.live-dot{width:8px;height:8px;background:#2bb98e;border-radius:50%;box-shadow:0 0 0 5px #dff7ed}.workspace-sub{color:#64807f;margin:6px 0 20px;max-width:650px}.doctor-command{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;max-width:1240px;margin:22px auto 0}.command-stat,.command-action{background:#fff;border:1px solid #dce9e5;border-radius:16px;padding:16px 18px;box-shadow:0 8px 25px rgba(18,55,55,.05)}.command-stat{display:flex;flex-direction:column;gap:3px}.command-stat small{color:#758b89}.command-stat strong{font-size:28px;letter-spacing:-.05em;color:#0a5d53}.command-stat span{font-size:12px;color:#6b8080}.command-action{display:flex;align-items:center;justify-content:center}.calendar-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:16px 0}.calendar-day{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#f5faf8;border:1px solid #dce9e5;min-height:72px;padding:11px}.calendar-day span{font-size:12px;color:#718887}.calendar-day em{font-size:11px;color:#0a806b;font-style:normal;font-weight:700}.calendar-day.is-today{background:#e4f8ef;border-color:#95d8c6}.side-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#6b8180}.icon-button{min-width:38px;width:38px;padding:0;border-radius:10px;background:#fff}.doctor-profile{display:flex;align-items:center;gap:12px}.doctor-profile p{font-size:12px}.profile-avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#d9f6ec;color:#087561;font-weight:800}.clinical-preview{margin-top:18px;padding:18px;border-radius:16px;background:#e6f7f0;border:1px solid #cdeee1;display:grid;gap:6px}.clinical-preview small{color:#327465}.clinical-preview strong{font-size:15px}.clinical-preview p{font-size:13px}.empty-state{padding:28px 0;color:#7a8e8d}
 @media(max-width:940px){.doctor-command{grid-template-columns:repeat(3,1fr);gap:8px}.command-action{grid-column:1/-1}.calendar-strip{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.doctor-command{grid-template-columns:1fr 1fr}.command-stat:first-child{grid-column:1/-1}.calendar-strip{grid-template-columns:repeat(2,1fr)}}
-@media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;transform:none!important}main{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}main{animation:none!important}}
 .workhead .box strong{color:#0a5d53}
 
 /* Responsive clinical workspace and workflow detail surfaces. */
@@ -313,6 +313,16 @@ main .panel{max-width:900px}main .panel>h2{margin-top:8px}
 .workflow-list .task .secondary-action{color:#086351}
 .case-timeline{display:grid;gap:8px;margin:12px 0}.case-timeline .box{margin:0;padding:16px 20px;box-shadow:none}
 .case-timeline .box h3{font-size:16px}
+.case-timeline{max-width:740px;margin-inline:auto;gap:14px}
+.case-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.case-summary h2{margin:0}.case-summary .badge{margin:0}
+.case-steps{display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:4px 0}
+.case-steps li{border-top:4px solid #d6e5e1;padding-top:8px;font-size:12px;color:#526c6b;overflow-wrap:anywhere}
+.case-steps li.done{border-color:#087565;color:#086351}.case-steps li.current{border-color:#4cbda5;color:#14373b;font-weight:700}
+.case-timeline .case-action{padding:20px}.case-action button.primary{margin-top:15px;width:100%;justify-content:center}
+.case-timeline .case-action label{margin:0}
+@media(min-width:768px){.case-timeline .case-action button.primary{width:auto;min-width:170px}}
+
 .record-filter{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 20px}.record-filter input{flex:1;min-width:140px}.record-filter select{flex:0 1 auto}
 .record-filter label{margin:0;flex:1}
 #record-list>section[hidden],#record-list>div[hidden]{display:none}
@@ -1138,13 +1148,15 @@ function submitCase(kind,cid=''){
 }
 function openCase(kind,cid=''){
  let def=workflows[kind],x=entries().find(e=>e.id===cid),steps=x?.steps||[],j=steps.length
- let content=title(def[0])+(['staffing','catalogue','incidentCase','consent','family','clinicInvite'].includes(kind)?'':demo)+bar(100*j/def[1].length)
+ const phaseLabels={lab:['Untersuchung','Einwilligung','Befund','Weiteres Vorgehen'],accessReview:['Fachgebiet','Approbation','Zulassung'],coverage:['Nachweis','Versicherungsprüfung'],family:['Berechtigung','Prüfung'],benefits:['Vertrag','Teilnahme','Freigabe'],consent:['Anfrage','Bearbeitung','Rückmeldung'],pharmacy:['Apotheke','Ärztliche Prüfung','Einwilligung'],triageCase:['Anliegen','Ärztliche Einschätzung'],region:['Region','Dienst','Teilnahme'],staffing:['Dienst','Übernahme','Bestätigung'],incidentCase:['Störung','Maßnahme','Abschluss'],practice:['Praxis','Beitritt','Bestätigung'],connector:['Schnittstelle','Übertragung','Abgleich'],clinicInvite:['Einladung','Rückmeldung'],medicine:['Rezeptanfrage','Ärztliche Prüfung','Rückmeldung'],catalogue:['Fragebogen','Medizinische Prüfung','Freigabe']}
+ const phases=phaseLabels[kind], stageStatus=x?.closed?(x.denied?'Abgelehnt':'Abgeschlossen'):x?'In Prüfung':'Neue Anfrage'
+ let content='<div class="case-summary">'+title(def[0])+tag(stageStatus)+'</div>'+(['staffing','catalogue','incidentCase','consent','family','clinicInvite'].includes(kind)?'':'<div>'+demo+'</div>')+'<ol class="case-steps" aria-label="Bearbeitungsstand" style="--steps:'+phases.length+'">'+phases.map((label,i)=>'<li class="'+(i<j?'done':i===j&&!x?.closed?'current':'')+'"'+(i===j&&!x?.closed?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'
  if(kind==='benefits'){
   if(!x)content+=box('<label>Gültig ab<input type="date" id="validFrom" value="'+today()+'"></label><label>Gültig bis<input type="date" id="validUntil" value="'+day(30)+'"></label>')
   else if(x.validFrom)content+=box(date(x.validFrom)+' bis '+date(x.validUntil)+' · '+(today()>x.validUntil?'Abgelaufen':today()<x.validFrom?'Geplant':x.denied?'Abgelehnt':x.closed?'Aktiv':'In Prüfung'))
  }
  content+=steps.map((s,i)=>box('<small>'+stamp(s.at)+' · '+roles[s.actor]+'</small><h3>'+def[i+2][s.choice]+'</h3>')).join('')
- if((!x&&+def[1][0]===role)||mine(x||{closed:true}))content+=box(select('Entscheidung',def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check'))
+ if((!x&&+def[1][0]===role)||mine(x||{closed:true}))content+='<div class="box case-action">'+select(phases[j],def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check')+'</div>'
  else if(!x)content+=tag('Noch nicht eingereicht')
  else if(!x.closed)content+=tag('Zuständig · '+roles[+def[1][j]])+(exampleToken?btn('Als '+roles[+def[1][j]]+' fortfahren','nextActor('+def[1][j]+')'):'')
  else if(x.denied)content+=tag('Nicht freigegeben')
@@ -1153,7 +1165,7 @@ function openCase(kind,cid=''){
  if(role===0&&['clinicInvite','pharmacy','triageCase','medicine','region','family'].includes(kind))content+=row(primary('Termin wählen',"start("+(kind==='medicine'?1:0)+");draft.child="+(kind==='family')+";render()"))
  if(role===0&&kind==='consent')content+=btn('Daten herunterladen','extractData()','download')
  }
- return '<div class="panel">'+btn('Zurück','goBack()')+'<section class="case-timeline">'+content+'</section></div>'
+ return '<div class="panel">'+(exampleToken||presenter?btn('Zurück','goBack()'):'')+'<section class="case-timeline">'+content+'</section></div>'
 }
 let selectedCase='',selectedKey='',chosenDate=1
 function nextActor(r){request('start',{role:r},render,'')}
