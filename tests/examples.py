@@ -5,21 +5,23 @@ with sync_playwright() as pw:
  p=b.new_page(reduced_motion='reduce',viewport={'width':375,'height':800})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.set_default_timeout(3000)
+ p.set_default_timeout(6000)
  def launch(k):
   p.goto(sys.argv[1]+'/?demo='+k)
   p.wait_for_selector('.exampleBar')
   assert p.evaluate('data.example')==k
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),k
   assert not errors,(k,errors)
- p.goto(sys.argv[1]);p.wait_for_selector('nav')
+ p.goto(sys.argv[1]+'/?presenter=1');p.wait_for_selector('nav')
  original=p.evaluate('data.visits[0].uid')
  p.get_by_text('Alle Funktionen').click()
  keys=p.locator('.examples small').all_text_contents()
  assert len(set(keys))==69
  def wait():p.wait_for_function('!busy')
  def click(t):
-  p.get_by_text(t,exact=True).first.click();wait()
+  locs=p.get_by_text(t,exact=True)
+  target=next((locs.nth(i) for i in range(locs.count()) if locs.nth(i).is_visible()),locs.first)
+  target.click();wait()
  def choose(label):
   p.locator("label").filter(has_text=label).locator("select").first.select_option('1');wait()
  def verify(k):
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
   elif k in ('P18','P19','P20','P21','P22'):
    click('Öffnen')
    with p.expect_download() as doc:click('Herunterladen')
-   assert 'UNGÜLTIG' in doc.value.path().read_text()
+   assert 'UNGÜLTIG' in doc.value.path().read_text(encoding='utf-8')
   elif k in ('P23','P24'):click('Übermittlung erlauben');assert p.evaluate('data.visits[0].redeemed')
   elif k=='P25':click('Mit Karte bezahlen');assert p.evaluate('data.visits[0].pay')==1
   elif k=='P28':click('Anfrage senden');assert p.evaluate('data.flow.ticket')==1

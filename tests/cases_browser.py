@@ -18,12 +18,14 @@ with sync_playwright() as pw:
   def role(i):p.locator('header select').select_option(str(i));check()
   p.set_default_timeout(4000)
   p.wait_for_selector('nav')
-  role(1);click('Dienstplan');click('Zeiten öffnen')
+  role(1);click('Kalender');click('Zeiten öffnen')
   assert '09:15' in p.locator('main').inner_text()
   for k,actors in p.evaluate("Object.entries(workflows).map(([k,a])=>[k,a[1]])"):
    for index,actor in enumerate(actors):
     role(int(actor))
-    p.locator('.tools button').first.click()
+    more=p.locator('.nav-more')
+    if more.is_visible():more.click()
+    p.locator('nav').get_by_text('Vorgänge',exact=True).click();check()
     target=p.locator('main button[onclick*="openTask(\''+k+'\'"]').first
     target.click();check()
     p.locator('main button.primary').click();check()
