@@ -288,6 +288,17 @@ body>header select.role-switch{padding:10px 14px;border-radius:12px;font-size:14
 /* Responsive clinical workspace and workflow detail surfaces. */
 :root{--ink:#14373b;--muted:#526c6b}
 #nav .nav-list{min-width:0}#nav .nav-item:not(.active){color:#405c5b}
+@media(min-width:1024px){body>nav#nav .nav-item{justify-content:flex-start}}
+@media(min-width:768px) and (max-width:1023px){
+ :root{--rail:98px}
+ body>nav#nav .nav-item span{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+}
+body[data-role="2"] .operations button[aria-pressed="true"]{background:#075e5a;color:#fff;border-color:#075e5a}
+body[data-role="1"] .clinical-preview strong{font-size:17px}
+body[data-role="1"] #agenda .box{padding:16px}
+body[data-role="1"] #agenda .box hr{margin:12px 0}
+body[data-role="1"] #agenda section{padding:14px 0}
+
 #nav .nav-item:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #087d6c;outline-offset:3px}
 #nav .nav-label{color:#607b78}
 main{min-width:0}main>h2:first-child{margin-top:0}
@@ -320,7 +331,18 @@ body>header .top-left{flex:1}
  body>header .top-title{white-space:normal;line-height:1.15}
  body>header .top-left{gap:7px}.top-right{max-width:46%}body>header .top-right>.badge{display:none}
  #nav .nav-list .nav-item{min-width:0;padding-inline:1px}
- #nav .nav-more{flex:0 0 56px;position:relative;z-index:56}
+ body>nav#nav>.nav-list:not(.nav-secondary){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 0;width:0;gap:2px}
+ body>nav#nav>.nav-list:not(.nav-secondary)>.nav-item{width:100%;padding:5px 1px;flex-direction:column;justify-content:center;min-width:0}
+ body>nav#nav>button.nav-more{flex:0 0 54px;width:54px;padding:4px 0;gap:3px;position:relative;z-index:56;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:10px}
+ body>nav#nav .nav-scrim{width:100%;height:100%}
+ .care .tile{min-height:110px;padding:13px}.care .symbol{width:37px;height:37px;margin-bottom:4px}
+ body[data-role="1"] .workhead,body[data-role="2"] .workhead{padding:20px}
+ body[data-role="1"] .workhead h1,body[data-role="2"] .workhead h1{font-size:27px;margin:6px 0 14px}
+ body[data-role="1"] .doctor-command{gap:8px;margin-top:12px}
+ body[data-role="1"] .command-stat{padding:12px}
+ body[data-role="1"] .command-stat strong{font-size:23px}
+ body[data-role="1"] .command-action{padding:8px}
+
  #nav.open .nav-secondary{max-height:calc(100dvh - var(--tabbar) - 78px);overflow-y:auto}
  #nav.open .nav-secondary .nav-item{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:12px;min-height:48px}
  #nav.open .nav-secondary .nav-item span{white-space:normal}
@@ -368,7 +390,6 @@ function historyEntry(){return {role,page,uid:data.visits[id]?.uid,id,fold:expan
 function establishHistory(){navDepth=0;navTab=page<4?page:0;history.replaceState(historyEntry(),'')}
 addEventListener('scroll',()=>{scrolls[role+':'+navDepth]=scrollY},{passive:true})
 function go(p=0,i,fold){
- if(p===page&&i===id&&(!fold||expanded===fold)&&p!==22&&p!==19){closeNav();return}
  if(history.state?.role===role&&history.state.depth===navDepth){
   const current={...history.state};if(draft&&[4,5,6,12].includes(current.page))current.draft={...draft};history.replaceState(current,'')
  }
@@ -445,9 +466,9 @@ function agenda(){
  let visits=data.visits.filter(v=>v.state<4)
  let dates=[...new Set([today(),...visits.map(v=>v.day)])].sort()
  let next=visits.slice().sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time))[0]
- return '<section class="workhead"><div class="workspace-kicker"><span class="live-dot"></span>Praxisbetrieb · '+date(today())+'</div><h1>Ihre Sprechstunde</h1><p class="workspace-sub">Alle Termine, Anfragen und Wartezimmeraktivitäten auf einen Blick.</p>'+row(tag(visits.filter(v=>v.state===0).length+' Anfragen')+tag(visits.filter(v=>v.state===2).length+' im Wartezimmer')+tag(visits.filter(v=>v.state===3).length+' in Behandlung'))+'</section>'+
+ return '<section class="workhead"><div class="workspace-kicker"><span class="live-dot"></span>Praxisbetrieb · '+date(today())+'</div><h1>Ihre Sprechstunde</h1>'+row(tag(visits.filter(v=>v.state===0).length+' Anfragen')+tag(visits.filter(v=>v.state===2).length+' im Wartezimmer')+tag(visits.filter(v=>v.state===3).length+' in Behandlung'))+'</section>'+
  '<div class="doctor-command"><div class="command-stat"><small>Nächste Konsultation</small><strong>'+(next?next.time:'—')+'</strong><span>'+(next?services[next.type][0]:'Keine weitere Konsultation')+'</span></div><div class="command-stat"><small>Heute</small><strong>'+visits.filter(v=>v.day===today()).length+'</strong><span>Termine geplant</span></div><div class="command-stat"><small>Auslastung</small><strong>'+Math.round(Math.min(100,visits.length/8*100))+'%</strong><span>der Tageskapazität</span></div><div class="command-action">'+(next?primary('Konsultation öffnen','upcomingAction('+data.visits.indexOf(next)+')','video'):btn('Dienstplan öffnen','go(1)','calendar'))+'</div></div>'+
- '<div class="desk"><section>'+title('Patientenliste')+row(dates.map((d,i)=>btn(d===today()?'Heute':date(d),'focusDay('+i+',this)')).join('')+btn('Alle','focusDay(-1,this)'))+'<div class="calendar-strip">'+dates.map((d,i)=>'<button type="button" class="calendar-day '+(d===today()?'is-today':'')+'" onclick="focusDay('+i+',this)"><b>'+date(d).split(',')[0]+'</b><span>'+date(d).split(' ').slice(-2).join(' ')+'</span><em>'+visits.filter(v=>v.day===d).length+'</em></button>').join('')+'</div><div id="agenda">'+dates.map(d=>'<section data-day="'+d+'"><h3>'+date(d)+'</h3>'+ (visits.filter(v=>v.day===d).sort((a,b)=>a.time.localeCompare(b.time)).map(v=>card(data.visits.indexOf(v))).join('')||'<p class="empty-state">Keine Termine für diesen Tag</p>')+'</section>').join('')+'</div></section><aside><div class="side-heading"><span>Heute in der Praxis</span><button class="icon-button" type="button" aria-label="Aktualisieren" onclick="refresh()">↻</button></div>'+box('<div class="doctor-profile"><div class="profile-avatar">JW</div><div><h3>Dr. Jonas Weber</h3><p>Allgemeinmedizin · Praxis am Park</p></div></div><hr>'+tag(data.open?'Buchung geöffnet':'Buchung pausiert')+row(btn('Sprechzeiten bearbeiten','go(1)','calendar')))+stats()+'<section class="clinical-preview"><small>Nächste Aktion</small><strong>'+(next?'Patientenakte vorbereiten':'Wartezimmer beobachten')+'</strong><p>'+(next?'Alle Informationen vor der Konsultation kompakt verfügbar.':'Neue Anfragen erscheinen automatisch in der Liste.')+'</p></section></aside></div>'
+ '<div class="desk"><section>'+title('Patientenliste')+row(btn('Alle','focusDay(-1,this)'))+'<div class="calendar-strip">'+dates.map((d,i)=>'<button type="button" class="calendar-day '+(d===today()?'is-today':'')+'" onclick="focusDay('+i+',this)"><b>'+date(d).split(',')[0]+'</b><span>'+date(d).split(' ').slice(-2).join(' ')+'</span><em>'+visits.filter(v=>v.day===d).length+'</em></button>').join('')+'</div><div id="agenda">'+dates.map(d=>'<section data-day="'+d+'"><h3>'+date(d)+'</h3>'+ (visits.filter(v=>v.day===d).sort((a,b)=>a.time.localeCompare(b.time)).map(v=>card(data.visits.indexOf(v))).join('')||'<p class="empty-state">Keine Termine für diesen Tag</p>')+'</section>').join('')+'</div></section><aside><div class="side-heading"><span>Heute in der Praxis</span><button class="icon-button" type="button" aria-label="Aktualisieren" onclick="refresh()">↻</button></div>'+box('<div class="doctor-profile"><div class="profile-avatar">JW</div><div><h3>Dr. Jonas Weber</h3><p>Allgemeinmedizin · Praxis am Park</p></div></div><hr>'+tag(data.open?'Buchung geöffnet':'Buchung pausiert')+row(btn('Sprechzeiten bearbeiten','go(1)','calendar')))+stats()+'<section class="clinical-preview"><small>Nächste Aktion</small><strong>'+(next?'Patientenakte vorbereiten':'Wartezimmer beobachten')+'</strong><p>'+(next?'Alle Informationen vor der Konsultation kompakt verfügbar.':'Neue Anfragen erscheinen automatisch in der Liste.')+'</p></section></aside></div>'
 }
 function focusDay(n,b){
  document.querySelectorAll('#agenda section').forEach((el,i)=>el.hidden=n!==-1&&n!==i)
