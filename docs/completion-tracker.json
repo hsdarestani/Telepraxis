@@ -968,5 +968,13 @@
         "tests/examples.py"
       ]
     }
-  ]
+  ],
+  "ux_parity_phase": {
+    "matrix": "docs/ux-parity-matrix.md",
+    "flow_comparison": "docs/ux-flow-comparison.md",
+    "research": "docs/ux-research-evidence.md",
+    "acceptance": "docs/ux-acceptance-results.md",
+    "individual_normal_navigation_test": "tests/ux_normal_navigation.py",
+    "scope_note": "Evidence-supported public UX comparison. Private competitor administration and authenticated clinician workflows remain unverified."
+  }
 }
