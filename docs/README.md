@@ -12,6 +12,10 @@ Version 0.1 | 2026-12-16 | Proposed, not a medical or legal approval
 | [05 Compliance](05-compliance.md) | Legal, safety, privacy and security release gates |
 | [08 Verification](08-verification.md) | Test strategy and definition of done |
 | [09 Evidence register](09-evidence.md) | Primary sources and limitations |
+| [UX parity matrix](ux-parity-matrix.md) | 69-capability evidence-based UX parity audit |
+| [UX flow comparison](ux-flow-comparison.md) | Competitor versus Telepraxis flow and branch comparison |
+| [UX research evidence](ux-research-evidence.md) | Dated public sources, observations and limitations |
+| [UX acceptance results](ux-acceptance-results.md) | Individual normal-navigation acceptance record |
 
 Status vocabulary: planned, implemented-synthetic, integration-verified, operationally-approved, blocked. Nothing is implemented or approved merely because documented here. All feature IDs must retain an owner, evidence, test, dependency and status. Unknown competitor features are discovery items, not evidence of parity. Review scope against authorized public/app and physician demonstrations before final parity sign-off.
 
