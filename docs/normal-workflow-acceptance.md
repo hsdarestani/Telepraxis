@@ -75,3 +75,7 @@ The table maps all 69 original inventory IDs to an ordinary user entry and regre
 | X06 | Asynchronous questionnaire prescription offerings | Profil › Rezeptanfrage ohne Termin / Termine › Schriftliche Rezeptprüfung | workflows.py; normal_workflows.py |
 | X07 | Pharmacy-assisted clinical initial assessment | Start › Partnerangebote › Ersteinschätzung; Arzt › Übersicht | normal_workflows.py |
 | X08 | Additional PVS vendors and portability | Verwaltung › System › Weitere Praxissoftware / Schnittstellenprüfung | normal_workflows.py; clinical.py |
+
+## UX benchmark extension
+
+`tests/ux_normal_navigation.py` adds an individual reachability assertion for every P01–P31, D01–D17, A01–A13 and X01–X08 capability through ordinary role navigation at 390px, 768px and 1440px. It deliberately avoids direct demo URLs and the `Alle Funktionen` presentation launcher. Detailed transitions remain covered by the existing normal workflow, lifecycle, clinical, finance and practice-organization suites.
