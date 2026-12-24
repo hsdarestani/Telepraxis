@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#006c5b"><meta name="apple-mobile-web-app-capable" content="yes"><title>Telepraxis</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#006c5b"><meta name="apple-mobile-web-app-capable" content="yes"><title>Telepraxis</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#152f34;font:16px/1.5 system-ui,sans-serif}header,nav,.row,.brand,button,.mark{display:flex;align-items:center;gap:12px}header{background:white;padding:19px max(5%,(100% - 1120px)/2);justify-content:space-between;border-bottom:1px solid #e6ebe9}.brand{font-weight:760;font-size:23px;letter-spacing:-1px}.mark{background:#007c68;color:white;border-radius:13px;width:39px;height:39px;justify-content:center}.mark svg{width:28px;height:28px}button,select,input{font:inherit;border:1px solid #dde6e3;background:white;color:inherit;padding:12px 16px;border-radius:14px;max-width:100%}button,select{cursor:pointer;font-size:14px;font-weight:600}button{justify-content:center;transition:.2s}button:hover{box-shadow:0 4px 14px #14322c12;transform:translateY(-2px);border-color:#008871}button:disabled{opacity:.5;pointer-events:none}svg{width:20px;height:20px;flex:none}nav button{border:none;color:#57706e;gap:8px}nav .active,.tag{background:#def5eb;color:#086351}main{max-width:1180px;padding:36px 30px 110px;margin:auto;animation:fadeInUp .32s ease-out}.hero{background:linear-gradient(110deg,#d9f6ec,#aae2d8);border-radius:30px;position:relative;overflow:hidden;padding:44px 5%}.hero article{position:relative;z-index:1;width:60%}.art{position:absolute;right:2%;top:0;width:42%;height:100%}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4vw,56px);line-height:1.07;letter-spacing:-.05em;font-weight:650;margin:12px 0 25px}h2{font-size:23px;letter-spacing:-.8px;margin:30px 0 16px}h3{font-size:17px;letter-spacing:-.35px}small,p{color:#546d70}small{font-size:13px}b{font-size:14px}.primary{background:#006c5b;color:white;border-color:transparent}.hero button{background:#133637;color:white;border:none;padding:16px 22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px}.box,.tile{padding:23px;border:1px solid #e2e9e7;background:white;border-radius:21px}.tile{align-items:flex-start;text-align:left;flex-direction:column;gap:6px}.tile:hover,.selected{border-color:#008774;background:#f0fffa}.symbol{display:grid;place-items:center;width:47px;height:47px;border-radius:16px;background:#d9f6ee;color:#026c5a;margin-bottom:10px}.symbol svg{width:25px;height:25px}.tile:nth-child(2) .symbol{background:#ebe7fc;color:#6751a3}.tile:nth-child(3) .symbol{background:#ffeadc;color:#99491d}.tile:nth-child(4) .symbol{background:#e2eeff;color:#3266a0}.row{flex-wrap:wrap}.spread{justify-content:space-between}.box{margin:12px 0}.box h3+p,p+button,.box .row+.row,.box p+.row{margin-top:12px}.tag{border-radius:40px;padding:6px 12px;font-size:13px;font-weight:600}.panel{max-width:790px;margin:auto}.panel .box{padding:30px}label{display:block;margin:16px 0}label select{display:block;width:100%;margin-top:6px}input{accent-color:#006c5b}video{width:100%;max-height:42vh;background:#153737;border-radius:20px;margin:14px 0;aspect-ratio:16/8}footer{text-align:center;margin:36px 0;color:#586b6e;font-size:13px}.danger{color:#a03939}strong{font-size:30px}hr{border:none;border-top:1px solid #e2e9e7;margin:20px 0}
 @media(max-width:940px){nav{position:fixed;bottom:0;left:0;right:0;background:white;justify-content:space-around;z-index:5;padding:8px 0 calc(8px + env(safe-area-inset-bottom));gap:0;box-shadow:0 -4px 28px #142c3210}nav button{flex-direction:column;font-size:11px;padding:8px 5px;gap:3px}main{padding:20px 16px 115px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.box,.tile,.panel .box{padding:16px}.tile{overflow-wrap:anywhere}.hero{padding:26px 20px}.hero article{width:100%}.art{width:45%;right:-2%;top:-12%}.hero h1{width:68%;font-size:clamp(23px,7vw,32px)}.brand{font-size:19px;gap:6px}header select{padding:10px}h3{font-size:15px}h2{font-size:20px}}
@@ -284,6 +284,54 @@ body>header select.role-switch{padding:10px 14px;border-radius:12px;font-size:14
 @media(max-width:560px){.doctor-command{grid-template-columns:1fr 1fr}.command-stat:first-child{grid-column:1/-1}.calendar-strip{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;transform:none!important}main{animation:none!important}}
 .workhead .box strong{color:#0a5d53}
+
+/* Responsive clinical workspace and workflow detail surfaces. */
+:root{--ink:#14373b;--muted:#526c6b}
+#nav .nav-list{min-width:0}#nav .nav-item:not(.active){color:#405c5b}
+#nav .nav-item:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #087d6c;outline-offset:3px}
+#nav .nav-label{color:#607b78}
+main{min-width:0}main>h2:first-child{margin-top:0}
+main .panel{max-width:900px}main .panel>h2{margin-top:8px}
+.box{min-width:0}.box,.row,.task,.queueRow{overflow-wrap:anywhere}
+.context-workflows{margin:24px 0}.context-workflows h2{margin:0 0 12px;font-size:21px}
+.workflow-list{border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}
+.workflow-list .task{width:100%;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff;min-height:64px;text-align:left;justify-content:space-between;padding:15px 20px}
+.workflow-list .task+.task{border-top:1px solid var(--line)}.workflow-list .task:hover{background:#edf8f4;transform:none}
+.workflow-list .task>div{min-width:0}.workflow-list .task h3{font-size:15px}.workflow-list .task small{display:block;color:#526c6b}
+.workflow-list .task .tag{font-size:12px;flex-shrink:0;white-space:normal;text-align:center;max-width:45%}
+.workflow-list .task .secondary-action{color:#086351}
+.case-timeline{display:grid;gap:8px;margin:12px 0}.case-timeline .box{margin:0;padding:16px 20px;box-shadow:none}
+.case-timeline .box h3{font-size:16px}
+.record-filter{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 20px}.record-filter input{flex:1;min-width:140px}.record-filter select{flex:0 1 auto}
+.record-filter label{margin:0;flex:1}
+#record-list>section[hidden],#record-list>div[hidden]{display:none}
+body>header .top-brand{display:none}
+body>header .role-switch{color:#234948}
+body>header .top-title{max-width:100%}
+body>header .top-left{flex:1}
+.toast{max-width:calc(100vw - 32px);overflow-wrap:anywhere}
+@media(min-width:768px) and (max-width:1100px){
+ body[data-role="1"] .desk,body[data-role="2"] .desk,.care{grid-template-columns:1fr}
+ body[data-role="1"] .desk>aside,body[data-role="2"] .desk>aside{position:static}
+ .consult{display:block!important}
+}
+@media(max-width:767px){
+ body>header{height:calc(var(--topbar) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+ body>header .top-title{white-space:normal;line-height:1.15}
+ body>header .top-left{gap:7px}.top-right{max-width:46%}body>header .top-right>.badge{display:none}
+ #nav .nav-list .nav-item{min-width:0;padding-inline:1px}
+ #nav .nav-more{flex:0 0 56px;position:relative;z-index:56}
+ #nav.open .nav-secondary{max-height:calc(100dvh - var(--tabbar) - 78px);overflow-y:auto}
+ #nav.open .nav-secondary .nav-item{flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:12px;min-height:48px}
+ #nav.open .nav-secondary .nav-item span{white-space:normal}
+ #nav.open .nav-secondary .nav-count{position:static;margin-left:auto}
+ #nav .nav-scrim{border-radius:0;cursor:default}
+ body>main{padding-bottom:calc(var(--tabbar) + 32px + env(safe-area-inset-bottom))}
+ .workflow-list .task{padding:14px}.workflow-list .task h3{font-size:14px}
+ .record-filter{gap:8px}.record-filter select{max-width:48%}
+ .toast{bottom:calc(var(--tabbar) + 18px + env(safe-area-inset-bottom))}
+}
+@media print{body>nav#nav{display:none!important}body>main{margin:0;padding:0;overflow:visible}.paper{box-shadow:none}}
 </style><body><a class="skip" href="#main">Zum Inhalt springen</a><nav id="nav" aria-label="Hauptnavigation"></nav><header id="top"></header><main id="main" tabindex="-1"></main>
 <template id="art"><svg class="art" viewBox="0 0 440 320" aria-hidden="true">
 <defs><linearGradient id="iv" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e0f3f1"/></linearGradient><linearGradient id="teal" x2=".9" y2=".6"><stop stop-color="#21c9ab"/><stop offset="1" stop-color="#067769"/></linearGradient><filter id="sh" x="-60%" y="-60%" width="240%" height="240%"><feDropShadow dx="3" dy="13" stdDeviation="10" flood-color="#185d59" flood-opacity=".28"/></filter></defs>
@@ -303,9 +351,9 @@ navs=[
  {primary:[{t:'Übersicht',p:0,i:'chart-column'},{t:'Team',p:1,i:'users'},{t:'Finanzen',p:2,i:'receipt-text'},{t:'System',p:3,i:'activity'}],
   secondary:[{t:'Versicherungen',p:23,i:'shield-check'},{t:'Support',p:0,f:'ticket',i:'life-buoy'},{t:'Vorgänge',p:21,i:'clipboard-list'}]},
  {primary:[{t:'Terminübersicht',p:0,i:'calendar'}],secondary:[]}],
-subPages=[4,5,6,7,8,9,11,12,13,14,15,16,17,18,22],
+subPages=[4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,22],
 integrationKeys=new Set(['lab','adapter','assist','asyncRx','proof','benefit','policy','rx','retry']),
-subTitles={4:'Termin anfragen',5:'Termin wählen',6:'Termin bestätigen',7:'Behandlungsraum',8:'Termin absagen',9:'Patientenakte',11:'Sitzung',12:'Sofortsprechstunde',13:'Anfrage prüfen',14:'Abschluss',15:'Anmelden',16:'Rechnung',17:'Ärztliche Freigabe',18:'Identität prüfen',21:'Vorgänge',22:'Vorgang',23:'Versicherungen'},
+subTitles={4:'Termin anfragen',5:'Termin wählen',6:'Termin bestätigen',7:'Behandlungsraum',8:'Termin absagen',9:'Patientenakte',11:'Sitzung',12:'Sofortsprechstunde',13:'Anfrage prüfen',14:'Abschluss',15:'Anmelden',16:'Rechnung',17:'Ärztliche Freigabe',18:'Identität prüfen',19:'Dokument',21:'Vorgänge',22:'Vorgang',23:'Versicherungen'},
 services=[['Sprechstunde','Beschwerden klären','stethoscope'],['Rezept','Medikation besprechen','pill'],['Krankschreibung','Arbeitsfähigkeit klären','clipboard-list'],['Überweisung','Fachgebiet wählen','heart-pulse']],
 docs=['Rezept','AU','Überweisung','Arztbrief'],states=['Angefragt','Bestätigt','Im Wartezimmer','In Behandlung','Abgeschlossen','Storniert'],ins=['Gesetzlich','Privat','Selbstzahler'],symptoms=['Husten','Kopfschmerzen','Hautbeschwerden','Sonstiges'],duration=['Seit heute','Seit wenigen Tagen','Länger als eine Woche'],plans=['Kontrolle vereinbart','Vorstellung vor Ort','Keine weitere Planung'],spec=['Allgemeinmedizin','Dermatologie','Innere Medizin'],times=['09:00','10:15','11:30','13:00','14:30','16:00'],key='tp.v1'
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}),day=n=>{let d=new Date(today()+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},date=d=>new Date(d+'T12:00Z').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Berlin'})
@@ -314,21 +362,38 @@ function fresh(){return {visits:[{...sample},{...sample,day:day(-8),state:4,docs
 let data=location.protocol==='file:'?(JSON.parse(localStorage.getItem(key)||'null')||fresh()):fresh(),role=0,page=0,draft,id,stream,notice=''
 function save(msg){toast(msg);data.events.unshift(new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · '+msg);storage().setItem(key,JSON.stringify(data))}
 const btn=(label,action,icon='',cls='')=>'<button type="button" class="'+cls+'" onclick="'+action+'">'+(icons[icon]||'')+label+'</button>',primary=(t,a,i)=>btn(t,a,i,'primary'),tag=t=>'<span class="tag">'+t+'</span>',row=t=>'<div class="row">'+t+'</div>',box=t=>'<section class="box">'+t+'</section>',title=t=>'<h2>'+t+'</h2>',select=(name,arr,val,action)=>'<label>'+name+'<select aria-label="'+name+'" onchange="'+action+'">'+arr.map((x,i)=>'<option value="'+i+'" '+(val===i?'selected':'')+'>'+x+'</option>').join('')+'</select></label>',empty=t=>box('<p>'+t+'</p>'),doctor='Dr. Jonas Weber',patient='Lea Sommer'
-let scrolls={}
-addEventListener('scroll',()=>{scrolls[(history.state||{}).depth||0]=scrollY},{passive:true})
+let scrolls={},navDepth=0,navTab=0,docNumber=null
+const pageTabs={4:0,5:0,6:0,7:1,8:1,9:2,12:0,13:1,14:2,15:3,16:2,17:2,18:1,19:2}
+function historyEntry(){return {role,page,uid:data.visits[id]?.uid,id,fold:expanded,kind:selectedKey,cid:selectedCase,doc:docNumber,tab:navTab,draft:draft?{...draft}:null,depth:navDepth}}
+function establishHistory(){navDepth=0;navTab=page<4?page:0;history.replaceState(historyEntry(),'')}
+addEventListener('scroll',()=>{scrolls[role+':'+navDepth]=scrollY},{passive:true})
 function go(p=0,i,fold){
+ if(p===page&&i===id&&(!fold||expanded===fold)&&p!==22&&p!==19){closeNav();return}
+ if(history.state?.role===role&&history.state.depth===navDepth){
+  const current={...history.state};if(draft&&[4,5,6,12].includes(current.page))current.draft={...draft};history.replaceState(current,'')
+ }
  expanded=fold||'';currentCall=p===7;page=p;id=i;notice=''
- try{history.pushState({depth:((history.state||{}).depth||0)+1,page:p,id:i,fold:fold||''},'')}catch{} 
- render();scrollTo(0,0)
- const nav=$('#nav');if(nav)nav.classList.remove('open')
- if(fold)requestAnimationFrame(()=>{const el=document.querySelector('details[data-key="'+fold+'"]');if(el){el.open=true;el.scrollIntoView({block:'center',behavior:'smooth'})}})
+ if(p<4||p===21||p===23)navTab=p
+ else if(p!==22)navTab=pageTabs[p]??navTab
+ navDepth++
+ history.pushState(historyEntry(),'')
+ render();scrollTo(0,0);closeNav()
+ if(fold)requestAnimationFrame(()=>{const el=document.querySelector('details[data-key="'+fold+'"]');if(el){el.open=true;el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}})
 }
-function goBack(){if(((history.state||{}).depth||0)>0)history.back();else go(0)}
-addEventListener('popstate',e=>{const s=e.state;if(!s||s.page==null)return
- hangup();expanded=s.fold||'';currentCall=s.page===7;page=s.page;id=s.id;notice=''
- render();scrollTo(0,scrolls[s.depth]||0)
- const nav=$('#nav');if(nav)nav.classList.remove('open')})
-function changeRole(r){role=r;draft=null;go()}
+function goBack(){if(navDepth>0&&history.state?.role===role)history.back();else go(navTab<4?navTab:0)}
+function restoreHistory(e){
+ const h=e.state
+ if(!h||h.role!==role||h.page==null){page=0;id=undefined;draft=null;expanded='';establishHistory();render();return}
+ hangup();closeNav();navDepth=h.depth;navTab=h.tab??0;expanded=h.fold||'';currentCall=h.page===7;page=h.page
+ id=h.uid?data.visits.findIndex(v=>v.uid===h.uid):h.id;notice=''
+ selectedKey=h.kind||'';selectedCase=h.cid||'';docNumber=h.doc
+ if([4,5,6,12].includes(page))draft=h.draft
+ if((h.uid&&id<0)||([4,5,6,12].includes(page)&&!draft)||(page===22&&!workflows[selectedKey])){page=navTab<4?navTab:0;id=undefined;establishHistory()}
+ render();scrollTo(0,scrolls[role+':'+navDepth]||0)
+}
+addEventListener('popstate',restoreHistory)
+function resetRoleNavigation(){page=0;id=undefined;draft=null;docNumber=null;selectedKey='';selectedCase='';expanded='';notice='';establishHistory();render();scrollTo(0,0)}
+function changeRole(r){role=r;resetRoleNavigation()}
 function start(type=0,i){draft=i==null?{...sample,type,qversion:progress("qversion")||1,question:progress('question'),ins:data.ins,time:'',docs:[],state:0}:{...data.visits[i],time:'',instant:false,async:false};if(i!=null)delete draft.receipt;go(i==null?4:5,i)}
 function express(){start();draft.express=true;render()}
 function slots(){return (data.schedule?.[draft.day]||times).filter(t=>progress('interrupted')!==1&&data.open&&!data.off.includes(t)&&!data.visits.some((v,i)=>i!==id&&v.state<4&&v.day===draft.day&&v.time===t))}
@@ -375,12 +440,13 @@ function home(){
  (visit?'<div class="upcoming">'+list(true,1)+'<ol class="track">'+['Anfrage','Bestätigung','Wartezimmer','Gespräch'].map((t,i)=>'<li class="'+(visit.state>=i?'done':'')+'">'+t+'</li>').join('')+'</ol></div>':empty('Noch kein Termin geplant'))+
  '</aside></section>'
 }
+function upcomingAction(i){const v=data.visits[i];if(!v)return go(1);if(v.state===0)return go(13,i);if(v.state===2)return begin(i);if(v.state===3)return go(7,i);return go(9,i)}
 function agenda(){
  let visits=data.visits.filter(v=>v.state<4)
  let dates=[...new Set([today(),...visits.map(v=>v.day)])].sort()
  let next=visits.slice().sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time))[0]
  return '<section class="workhead"><div class="workspace-kicker"><span class="live-dot"></span>Praxisbetrieb · '+date(today())+'</div><h1>Ihre Sprechstunde</h1><p class="workspace-sub">Alle Termine, Anfragen und Wartezimmeraktivitäten auf einen Blick.</p>'+row(tag(visits.filter(v=>v.state===0).length+' Anfragen')+tag(visits.filter(v=>v.state===2).length+' im Wartezimmer')+tag(visits.filter(v=>v.state===3).length+' in Behandlung'))+'</section>'+
- '<div class="doctor-command"><div class="command-stat"><small>Nächste Konsultation</small><strong>'+(next?next.time:'—')+'</strong><span>'+(next?services[next.type][0]:'Keine weitere Konsultation')+'</span></div><div class="command-stat"><small>Heute</small><strong>'+visits.filter(v=>v.day===today()).length+'</strong><span>Termine geplant</span></div><div class="command-stat"><small>Auslastung</small><strong>'+Math.round(Math.min(100,visits.length/8*100))+'%</strong><span>der Tageskapazität</span></div><div class="command-action">'+(next?primary('Konsultation öffnen','go('+data.visits.indexOf(next)+',0)','video'):btn('Dienstplan öffnen','go(1)','calendar'))+'</div></div>'+
+ '<div class="doctor-command"><div class="command-stat"><small>Nächste Konsultation</small><strong>'+(next?next.time:'—')+'</strong><span>'+(next?services[next.type][0]:'Keine weitere Konsultation')+'</span></div><div class="command-stat"><small>Heute</small><strong>'+visits.filter(v=>v.day===today()).length+'</strong><span>Termine geplant</span></div><div class="command-stat"><small>Auslastung</small><strong>'+Math.round(Math.min(100,visits.length/8*100))+'%</strong><span>der Tageskapazität</span></div><div class="command-action">'+(next?primary('Konsultation öffnen','upcomingAction('+data.visits.indexOf(next)+')','video'):btn('Dienstplan öffnen','go(1)','calendar'))+'</div></div>'+
  '<div class="desk"><section>'+title('Patientenliste')+row(dates.map((d,i)=>btn(d===today()?'Heute':date(d),'focusDay('+i+',this)')).join('')+btn('Alle','focusDay(-1,this)'))+'<div class="calendar-strip">'+dates.map((d,i)=>'<button type="button" class="calendar-day '+(d===today()?'is-today':'')+'" onclick="focusDay('+i+',this)"><b>'+date(d).split(',')[0]+'</b><span>'+date(d).split(' ').slice(-2).join(' ')+'</span><em>'+visits.filter(v=>v.day===d).length+'</em></button>').join('')+'</div><div id="agenda">'+dates.map(d=>'<section data-day="'+d+'"><h3>'+date(d)+'</h3>'+ (visits.filter(v=>v.day===d).sort((a,b)=>a.time.localeCompare(b.time)).map(v=>card(data.visits.indexOf(v))).join('')||'<p class="empty-state">Keine Termine für diesen Tag</p>')+'</section>').join('')+'</div></section><aside><div class="side-heading"><span>Heute in der Praxis</span><button class="icon-button" type="button" aria-label="Aktualisieren" onclick="refresh()">↻</button></div>'+box('<div class="doctor-profile"><div class="profile-avatar">JW</div><div><h3>Dr. Jonas Weber</h3><p>Allgemeinmedizin · Praxis am Park</p></div></div><hr>'+tag(data.open?'Buchung geöffnet':'Buchung pausiert')+row(btn('Sprechzeiten bearbeiten','go(1)','calendar')))+stats()+'<section class="clinical-preview"><small>Nächste Aktion</small><strong>'+(next?'Patientenakte vorbereiten':'Wartezimmer beobachten')+'</strong><p>'+(next?'Alle Informationen vor der Konsultation kompakt verfügbar.':'Neue Anfragen erscheinen automatisch in der Liste.')+'</p></section></aside></div>'
 }
 function focusDay(n,b){
@@ -408,8 +474,10 @@ function propose(q){
  if(existing)return openTask('catalogue',existing.id)
  request('case',{kind:'catalogue',choice:q},()=>openTask('catalogue',entries()[0].id),'Zur ärztlichen Prüfung eingereicht')
 }
-function documents(i){let v=data.visits[i];if(v.state!==4)return '';return v.docs.map(n=>box('<div class="row spread"><div><h3>'+docs[n]+'</h3><small>'+date(v.day)+' · '+person(v)+' · '+medic(v)+'</small></div>'+btn('Öffnen','showDoc('+n+','+i+')','files')+'</div>')).join('')}
-function backToRecord(){go(9,id)} function showDoc(n,index){id=index;page=9;scrollTo(0,0);let v=data.visits[id];$('main').innerHTML='<div class="panel">'+box(demo+tag('Medizinisch ungültig')+delivery(v,n)+docPreview(v,n)+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+[ 'Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+index+')','download'):''))+'</div>';exampleBar()}
+function documents(i){let v=data.visits[i];if(v.state!==4||v.revoked)return '';return v.docs.map(n=>box('<div class="row spread"><div><h3>'+docs[n]+'</h3><small>'+date(v.day)+' · '+person(v)+' · '+medic(v)+'</small></div>'+btn('Öffnen','showDoc('+n+','+i+')','files')+'</div>')).join('')}
+function backToRecord(){goBack()}
+function showDoc(n,index){docNumber=n;go(19,index)}
+function documentDetail(v,n){if(!v||v.revoked||!v.docs.includes(n))return box(title('Dokument nicht verfügbar')+btn('Zurück','goBack()'));return '<div class="panel">'+box(delivery(v,n)+docPreview(v,n)+tag('Version '+(v.version||1))+summary(v)+'<hr><p>'+['Keine gültige Verordnung','Keine gültige Bescheinigung','Keine gültige Überweisung',plans[v.plan]][n]+'</p>')+row(btn('Zurück','backToRecord()')+primary('Drucken','print()','download')+(online?btn('Herunterladen','downloadDoc('+n+','+id+')','download'):''))+'</div>'}
 async function device(){let room=$('#self');if(stream)return;$('#controls button').disabled=true;try{let media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});if(!room.isConnected){media.getTracks().forEach(t=>t.stop());return}stream=media;room.srcObject=media;$('#controls').innerHTML=row(['Audio','Video'].map((t,i)=>btn(t+' aus','toggleTrack(this,'+i+')',i?'camera':'mic')).join(''))}catch{if(room.isConnected)$('#controls').textContent='Kein Kamerazugriff. Bitte Berechtigungen prüfen.'}}
 function toggleTrack(b,i){let track=(i?stream.getVideoTracks():stream.getAudioTracks())[0];track.enabled=!track.enabled;b.lastChild.textContent=(i?'Video':'Audio')+(track.enabled?' aus':' an')}
 
@@ -422,7 +490,7 @@ function admin(){if(!page)return ''
 if(page===1)return practice()
 if(page===2&&online)return '';if(page===2)return title('Abrechnung vorbereiten')+(data.visits.filter(v=>v.state===4).map(v=>box('<h3>'+date(v.day)+' · '+services[v.type][0]+'</h3>'+row(tag(ins[v.ins])+tag('Nicht übermittelt')))).join('')||empty('Keine abgeschlossenen Termine'))
 return ['MEDICAL OFFICE','MeetOne','KIM','Zahlungsdienst'].map((t,n)=>box(row('<b>'+t+'</b>'+demo+(progress('connection'+n)?tag('Test erfolgreich'):btn('Verbindung testen','connect('+n+')'))))).join('')+title('Aktivitäten')+box(data.events.map(t=>'<p>'+t+'</p>').join('')||'Keine Aktivitäten')+(presenter?btn('Sitzung zurücksetzen','go(11)'):'')}
-function view(){let v=data.visits[id];if(page===21)return tasks();if(page===22)return openCase(selectedKey,selectedCase)
+function view(){let v=data.visits[id];if(page===19)return documentDetail(v,docNumber);if(page===21)return tasks();if(page===22)return openCase(selectedKey,selectedCase)
 if(page===23)return title('Versicherungen')+insurancePanel()
 if(page===18)return box(title('Identität prüfen')+summary(v)+row(demo+tag(progress('proof')===2?'Nachweis hinterlegt':'Manuelle Prüfung'))+select('Nachweis',['Versichertenkarte','Ersatzbescheinigung','Ausweis'],0,'data.visits[windowVisit()].proof=+this.value')+row(btn('Zurück','go(1)')+primary('Bestätigen und starten','transition(windowVisit(),3)')))
 if(page===17)return confirmDocs(v);if(page>=12)return extra();if(page===11)return box(title('Alle lokalen Änderungen zurücksetzen?')+row(btn('Abbrechen','go(3)')+primary('Zurücksetzen','resetAll()')))
@@ -511,8 +579,14 @@ function mediaPanel(v){
  return '<video id="remote" autoplay playsinline hidden></video><p role="status" id="connection"></p>'+row(primary('Video verbinden','connectRoom(false)','video')+btn('Nur Audio','connectRoom(true)','mic')+btn('Trennen','hangup();render()'))
 }
 
+function filterRecords(q){const search=q.trim().toLocaleLowerCase('de');const rows=document.querySelectorAll('#record-list > section');let count=0;for(const row of rows){row.hidden=!!search&&!row.textContent.toLocaleLowerCase('de').includes(search);if(!row.hidden)count++}const status=$('#record-empty');if(status)status.hidden=count!==0}
 function journey(){
  const main=$('main')
+ if(page===2&&role<2){
+  const children=[...main.children].filter(el=>el.classList.contains('box')&&!el.querySelector('details[data-key="financeDemo"]'))
+  if(children.length){const filter=document.createElement('div');filter.className='record-filter';filter.innerHTML='<input type="search" aria-label="'+(role?'Patientenakte suchen':'Dokumente suchen')+'" placeholder="Suchen" oninput="filterRecords(this.value)">'
+   const records=document.createElement('div');records.id='record-list';children[0].before(filter,records);children.forEach(el=>records.append(el));records.insertAdjacentHTML('afterend','<p id="record-empty" role="status" hidden>Keine passenden Einträge</p>')}
+ }
  main.dataset.role=role
  main.dataset.page=page
  if(!page){
@@ -582,7 +656,7 @@ async function staffAccess(){
  }catch{toast('Zugang nicht verfügbar')}
 }
 function navItem(n){
- const active=n.p===page&&(!n.f||expanded===n.f)
+ const active=n.p===(page>=4&&page!==21&&page!==23?navTab:page)&&(!n.f||expanded===n.f)
  const act=n.a?n.a:'go('+n.p+(n.f?",undefined,'"+n.f+"'":'')+')'
  const count=n.p===21?entries().filter(mine).length:0
  return '<button type="button" class="nav-item'+(active?' active':'')+'"'+(active?' aria-current="page"':'')+' title="'+n.t+'" onclick="'+act+'">'+(icons[n.i]||'')+'<span>'+n.t+'</span>'+(count?'<em class="nav-count">'+count+'</em>':'')+'</button>'
@@ -590,11 +664,13 @@ function navItem(n){
 function navHTML(){
  const spec=navs[role]||navs[0]
  return '<div class="nav-brand"><span class="mark">'+icons['heart-pulse']+'</span><b>Telepraxis</b></div>'+
- '<ul class="nav-list">'+spec.primary.map(navItem).join('')+'</ul>'+
- (spec.secondary.length?'<div class="nav-divider"></div><div class="nav-label">Mehr</div><ul class="nav-list nav-secondary">'+spec.secondary.map(navItem).join('')+'</ul><button type="button" class="nav-more" aria-expanded="false" onclick="toggleNav(this)">'+icons['menu']+'<span>Mehr</span></button>':'')+
+ '<div class="nav-list" role="group" aria-label="Hauptbereiche">'+spec.primary.map(navItem).join('')+'</div>'+
+ (spec.secondary.length?'<div class="nav-divider"></div><div class="nav-label">Mehr</div><div id="more-navigation" class="nav-list nav-secondary" role="group" aria-label="Weitere Bereiche">'+spec.secondary.map(navItem).join('')+'</div><button type="button" class="nav-more" aria-controls="more-navigation" aria-expanded="false" onclick="toggleNav(this)">'+icons['menu']+'<span>Mehr</span></button>':'')+
  '<button type="button" class="nav-scrim" aria-label="Bereiche schließen" onclick="toggleNav()"></button>'
 }
-function toggleNav(){const nav=$('#nav');if(!nav)return;const open=!nav.classList.contains('open');nav.classList.toggle('open',open);const m=nav.querySelector('.nav-more');if(m)m.setAttribute('aria-expanded',String(open))}
+function closeNav(restoreFocus=false){const nav=$('#nav');if(!nav)return;nav.classList.remove('open');const m=nav.querySelector('.nav-more');if(m){m.setAttribute('aria-expanded','false');if(restoreFocus)m.focus()}}
+function toggleNav(){const nav=$('#nav');if(!nav)return;if(nav.classList.contains('open'))return closeNav(true);nav.classList.add('open');nav.querySelector('.nav-more')?.setAttribute('aria-expanded','true');nav.querySelector('.nav-secondary button')?.focus()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav')?.classList.contains('open')){e.preventDefault();closeNav(true)}})
 function topbarHTML(){
  const sub=subPages.includes(page)
  const t=page===22?((workflows[selectedKey]||{})[0]||'Vorgang'):subTitles[page]||menus[role][page]||'Telepraxis'
@@ -653,6 +729,7 @@ function modules(keys){return keys.split(' ').map(k=>{
  if(['account','access','mfa'].includes(k))return accountBox(k)
  const kind=({lab:'lab',credentials:'accessReview',proof:'coverage',guardian:'family',benefit:'benefits',privacy:'consent',assist:'pharmacy',triage:'triageCase',kv:'region',rota:'staffing',incident:'incidentCase',group:'practice',adapter:'connector',invite:'clinicInvite',policy:'benefits'})[k]
  if(kind){
+ if(!presenter&&!exampleToken)return '';
  const x=entries().find(e=>e.kind===kind&&!e.closed)
  if(!x&&+workflows[kind][1][0]!==role)return ''
  return taskLink(kind,x)
@@ -969,16 +1046,16 @@ function changeHome(){if(role!==0)queueMicrotask(()=>changeRole(0));else go()}
 function profile(n){if(online)return request('profile',{ins:n});data.ins=n;save('Profil gespeichert')}
 function fontSize(){data.large=!data.large;storage().setItem('tp.font',data.large?'1':'0');render()}
 function boot(){
- if(!online)return render()
+ if(!online){establishHistory();return render()}
  let token=new URLSearchParams(location.hash.slice(1)).get('join')
  if(token)history.replaceState(null,'','/')
  $('main').innerHTML='<div class="skeleton" aria-busy="true"></div>'+bar(60)
  api(token?'join':'start',token?{invite:token}:{}).then(result=>{
- ingest(result);if(owner&&!token&&Object.hasOwn(examples,selectedDemo))return launchExample(selectedDemo).then(()=>setInterval(refresh,2600));render();setInterval(refresh,2600);document.addEventListener('visibilitychange',refresh)
+ ingest(result);establishHistory();if(owner&&!token&&Object.hasOwn(examples,selectedDemo))return launchExample(selectedDemo).then(()=>setInterval(refresh,2600));render();setInterval(refresh,2600);document.addEventListener('visibilitychange',refresh)
  }).catch(()=>{$('main').innerHTML=box(title(token?'Zugang abgelaufen':'Verbindung unterbrochen')+btn('Erneut öffnen','location.reload()'))})
 }
 if(online){
- changeRole=r=>request('start',{role:r},()=>{draft=null;go()},'')
+ changeRole=r=>request('start',{role:r},resetRoleNavigation,'')
  transition=(i,s)=>withVisit('transition',i,{target:s,decline:data.visits[i].decline||0,verified:s===3,proof:data.visits[i].proof||0},()=>go(s===2||s===3?7:1,i),states[s])
  update=(k,v,label)=>request('setting',{key:k,value:v,topic:progress('topic')},render,label)
  advanceFlow=k=>update(k,progress(k)+1,actions[k][0])
@@ -1012,9 +1089,31 @@ const workflows={
 }
 const entries=()=>data.cases||[],mine=x=>!x.closed&&+workflows[x.kind][1][x.steps.length]===role
 const stamp=n=>new Date(n*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})
+// Cases are attached to the relevant product workspace; the general inbox is optional.
+const contextGroups={
+ 0:{0:[['Partnerangebote',['pharmacy','triageCase','region']]],1:[['Einladungen und Behandlung',['clinicInvite','medicine','lab']]],3:[['Versicherung und Familie',['coverage','family','benefits']],['Datenschutz',['consent']]]},
+ 1:{0:[['Anfragen zur Behandlung',['coverage','pharmacy','triageCase','medicine']]],1:[['Dienstplanung',['staffing','region']]],2:[['Patientenversorgung',['clinicInvite','lab']]],3:[['Praxis und Zulassung',['accessReview','practice','catalogue']]]},
+ 2:{0:[['Betrieb und Bereitschaft',['incidentCase','staffing']]],1:[['Praxisorganisation',['practice','accessReview','catalogue','family']]],3:[['Schnittstellen und Datenschutz',['connector','consent']]],23:[['Verträge und Versorgungsregionen',['benefits','region']]]}
+}
+function contextCaseEntry(kind){
+ const def=workflows[kind],recent=entries().find(x=>x.kind===kind),active=recent&&!recent.closed
+ if(!recent&&+def[1][0]!==role)return ''
+ const status=active?(mine(recent)?'Entscheiden':'In Prüfung'):recent?(recent.denied?'Abgelehnt':'Abgeschlossen'):''
+ const action=recent?"openTask('"+kind+"','"+recent.id+"')":"openTask('"+kind+"')"
+ const label='<div><h3>'+def[0]+'</h3>'+(recent?'<small>'+stamp(recent.steps.at(-1).at)+'</small>':'')+'</div>'
+ return btn(label+(status?tag(status):'<span class="secondary-action">Öffnen</span>'),action,'','task')+
+ (recent?.closed&&+def[1][0]===role?btn('<div><h3>'+def[0]+' erneut beantragen</h3></div>'+icons.plus,"openTask('"+kind+"')",'','task'):'')
+}
+function contextualWorkflows(){
+ if(!online||exampleToken||presenter)return ''
+ return (contextGroups[role]?.[page]||[]).map(([name,kinds])=>{
+  const rows=kinds.map(contextCaseEntry).join('')
+  return rows?'<section class="context-workflows" aria-label="'+name+'"><h2>'+name+'</h2><div class="workflow-list">'+rows+'</div></section>':''
+ }).join('')
+}
 function submitCase(kind,cid=''){
  let choice=+$('#choice').value
- request('case',{kind,case:cid,choice,...(kind==='benefits'&&!cid?{validFrom:$('#validFrom').value,validUntil:$('#validUntil').value}:{})},()=>exampleToken?openTask(kind,cid||entries()[0].id):go(21),'Vorgang gespeichert')
+ request('case',{kind,case:cid,choice,...(kind==='benefits'&&!cid?{validFrom:$('#validFrom').value,validUntil:$('#validUntil').value}:{})},()=>{selectedCase=cid||entries().find(x=>x.kind===kind)?.id;history.replaceState(historyEntry(),'');render()},'Vorgang gespeichert')
 }
 function openCase(kind,cid=''){
  let def=workflows[kind],x=entries().find(e=>e.id===cid),steps=x?.steps||[],j=steps.length
@@ -1024,7 +1123,8 @@ function openCase(kind,cid=''){
   else if(x.validFrom)content+=box(date(x.validFrom)+' bis '+date(x.validUntil)+' · '+(today()>x.validUntil?'Abgelaufen':today()<x.validFrom?'Geplant':x.denied?'Abgelehnt':x.closed?'Aktiv':'In Prüfung'))
  }
  content+=steps.map((s,i)=>box('<small>'+stamp(s.at)+' · '+roles[s.actor]+'</small><h3>'+def[i+2][s.choice]+'</h3>')).join('')
- if(!x||mine(x))content+=box(select('Entscheidung',def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check'))
+ if((!x&&+def[1][0]===role)||mine(x||{closed:true}))content+=box(select('Entscheidung',def[j+2],0,'').replace('<select','<select id="choice"')+primary(j?'Bestätigen':'Einreichen',"submitCase('"+kind+"','"+cid+"')",'check'))
+ else if(!x)content+=tag('Noch nicht eingereicht')
  else if(!x.closed)content+=tag('Zuständig · '+roles[+def[1][j]])+(exampleToken?btn('Als '+roles[+def[1][j]]+' fortfahren','nextActor('+def[1][j]+')'):'')
  else if(x.denied)content+=tag('Nicht freigegeben')
  else{
@@ -1032,7 +1132,7 @@ function openCase(kind,cid=''){
  if(role===0&&['clinicInvite','pharmacy','triageCase','medicine','region','family'].includes(kind))content+=row(primary('Termin wählen',"start("+(kind==='medicine'?1:0)+");draft.child="+(kind==='family')+";render()"))
  if(role===0&&kind==='consent')content+=btn('Daten herunterladen','extractData()','download')
  }
- return '<div class="panel">'+btn('Alle Vorgänge','go(21)')+content+'</div>'
+ return '<div class="panel">'+btn('Zurück','goBack()')+'<section class="case-timeline">'+content+'</section></div>'
 }
 let selectedCase='',selectedKey='',chosenDate=1
 function nextActor(r){request('start',{role:r},render,'')}
@@ -1079,6 +1179,7 @@ function analytics(){
  return box(row(tag('Warteliste · '+active)+tag('Stornoquote · '+Math.round(100*cancelled/Math.max(1,total))+' %')+tag('Fragebogen · Version '+(progress('qversion')||1)))+services.map(([name],i)=>{let n=data.visits.filter(x=>x.type===i).length;return '<b>'+name+' · '+n+'</b>'+bar(100*n/Math.max(1,total))}).join(''))
 }
 function additions(){
+ const contextual=contextualWorkflows();if(contextual)$('main').insertAdjacentHTML('beforeend',contextual)
  if(page===3&&online&&(!exampleToken||data.example==='D17'))$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
  if(!online)return
  if(page===0){
@@ -1091,10 +1192,11 @@ function additions(){
  if(page===3&&!role)$('main').insertAdjacentHTML('beforeend',box(row(btn('Datenauskunft','extractData()','download')+btn('Termine exportieren','calendarFile()','calendar'))))
  if(page===1&&!role)$('main').insertAdjacentHTML('beforeend',btn('Kalender herunterladen','calendarFile()','download'))
  if(page===2&&role===2)$('main').insertAdjacentHTML('beforeend',ledger())
- if(page===3&&role===2)$('main').insertAdjacentHTML('beforeend',btn('Aktivitäten exportieren','exportLog()','download'))
+ if(page===3&&role===2)$('main').insertAdjacentHTML('beforeend',box(title('Übertragungsprotokoll')+btn('Übertragungen','deliveryLog()','clipboard-list')+btn('Aktivitäten exportieren','exportLog()','download')+fold('portability','Weitere Praxissoftware',demo+row(btn('HL7 prüfen',"adapterCheck(2)")+btn('FHIR prüfen',"adapterCheck(3)")+btn('Datenintegrität prüfen',"adapterCheck(18)"))+(Object.entries(data.jobs||{}).filter(([k])=>['2','3','18'].includes(k)).map(([k,j])=>row(servicesDemo[k-1]+tag(({success:'Bestätigt',timeout:'Zeitüberschreitung',rejected:'Abgelehnt',pending:'Ausstehend',error:'Fehler'})[j.status]))).join('')),false)))
  if(page===7&&progress('interrupted')===2)$('#controls')?.closest('.box')?.insertAdjacentHTML('beforebegin',tag('Video gestört · Nachrichten verfügbar'))
  if(progress('interrupted')===1&&page===0)$('main').insertAdjacentHTML('afterbegin',tag('Buchungen vorübergehend pausiert'))
 }
+function adapterCheck(service){request('clinical',{action:'adapter',service,outcome:'success'},render,'Verbindung geprüft')}
 async function exportLog(){
  try{
   const {records}=await api('audit')
