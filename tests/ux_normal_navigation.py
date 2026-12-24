@@ -7,7 +7,7 @@ patient = {f"P{i:02d}": s for i,s in enumerate((
 doctor = {f"D{i:02d}": s for i,s in enumerate((
     ["Praxis"]*3 + ["Kalender"] + ["Übersicht"]*10 + ["Praxis"]*3), 1)}
 admin = {f"A{i:02d}": s for i,s in enumerate((
-    ["Team"]*2 + ["Übersicht"]*2 + ["Team"]*3 + ["System"]*2 + ["Übersicht"]*2 + ["Team"]), 1)}
+    ["Team"]*2 + ["Übersicht"]*2 + ["Team"]*3 + ["System"]*2 + ["Übersicht"]*2 + ["Team"]*2), 1)}
 supp = {"X01":"Start","X02":"Patienten","X03":"Versicherungen","X04":"Versicherungen","X05":"Übersicht","X06":"Profil","X07":"Start","X08":"System"}
 entries = {**patient, **doctor, **admin, **supp}
 assert len(entries) == 69
