@@ -3,6 +3,7 @@
 import os
 import sys
 from playwright.sync_api import sync_playwright
+from wait_state import wait_until
 
 
 WIDTHS = (320, 390, 768, 1024, 1440)
@@ -21,20 +22,20 @@ def run(url):
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url)
-            page.wait_for_function("revision>=0&&!busy")
+            wait_until(page,"revision>=0&&!busy")
             assert page.locator('link[rel="manifest"]').count() == 1
             assert page.locator(".skip").get_attribute("href") == "#main"
             for role, sections in enumerate(SECTIONS):
                 page.locator("header select").select_option(str(role))
-                page.wait_for_function(f"!busy && role==={role}")
+                wait_until(page,f"!busy && role==={role}")
                 for section in sections:
                     page.locator("#nav .nav-item").get_by_text(section, exact=True).click()
-                    page.wait_for_function("!busy")
+                    wait_until(page,"!busy")
                     if section == sections[0]:
                         keyboard_item = page.locator("#nav .nav-item").filter(has_text=section).first
                         keyboard_item.focus()
                         keyboard_item.press("Enter")
-                        page.wait_for_function("!busy")
+                        wait_until(page,"!busy")
                     assert page.locator("main").inner_text().strip()
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                     assert page.locator('#nav .nav-item[aria-current="page"]').count() == 1
