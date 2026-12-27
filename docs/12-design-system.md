@@ -41,3 +41,7 @@ Updated 2026-12-27. The product uses one calm, high-contrast healthcare system a
 ## Responsive review sizes
 
 The acceptance suite covers 320px, 390px, 768px, 1024px and 1440px CSS widths through `tests/accessibility.py`, in addition to the existing protected layout and journey suites. The administration Integration Center adds a one-column mobile layout, two-column tablet layout and four-metric summary that collapses to two columns below 900px. The local executor currently lacks a usable Chromium binary, so the protected browser runner remains the authoritative screenshot and interaction environment for the continuation branch.
+
+## Browser review
+
+See [the three-role comparison](14-visual-review.md) for before and after screens. The UI bundles the Manrope variable typeface with its [OFL license](Manrope-LICENSE.txt). The live workflow checks the font response, CSS policy and browser load.

@@ -2,6 +2,7 @@
 import os,sys,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from wait_state import wait_until
 
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox'])
@@ -9,15 +10,15 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.set_default_timeout(10000);p.goto(sys.argv[1])
- p.wait_for_function('revision>=0&&!busy')
+ wait_until(p,'revision>=0&&!busy')
  def check():
-  p.wait_for_function('!busy')
+  wait_until(p,'!busy')
   assert not errors,errors
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert not p.locator('.exampleBar').count()
   assert not p.evaluate('!!exampleToken')
  def role(r):
-  p.locator('header select').select_option(str(r));p.wait_for_function('!busy&&role==='+str(r));check()
+  p.locator('header select').select_option(str(r));wait_until(p,'!busy&&role==='+str(r));check()
  def nav(name):
   p.locator('#nav .nav-item').get_by_text(name,exact=True).click();check()
  def click(t):
@@ -41,7 +42,7 @@ with sync_playwright() as pw:
  assert 'visits' in json.loads(save.value.path().read_text())
  role(1);nav('Praxis');section('mfa');click('Code anfordern')
  p.locator('#code_mfa input').fill(p.locator('#code_mfa p').inner_text()[-6:]);click('Code prüfen')
- p.wait_for_function('data.flow.mfa===2')
+ wait_until(p,'data.flow.mfa===2')
  check()
 
  def consultation(private,slot):
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
    if document=='Rezept':assert ('Privatrezept' if private else 'Kassenrezept') in p.locator('main').inner_text()
    with p.expect_download() as download:click('Herunterladen')
    assert 'UNGÜLTIG' in download.value.path().read_text(encoding='utf-8')
-   p.locator('.top-back').click();p.wait_for_function('page===2');check()
+   p.locator('.top-back').click();wait_until(p,'page===2');check()
   el=section('rx0');el.get_by_label('Apotheke').select_option(str(private))
   el.get_by_role('button',name='Übermittlung erlauben',exact=True).click();check()
   assert p.evaluate('data.visits[0].redeemed&&data.visits[0].route==='+str(private)+'&&data.visits[0].fulfillment.version===data.visits[0].version')
@@ -93,9 +94,15 @@ with sync_playwright() as pw:
   if private:
    el=section('bill0');el.get_by_role('button',name='Mit Karte bezahlen',exact=True).click();check()
    assert p.evaluate('data.visits[0].pay===1')
+   section('bill0')
+   click('Rechnung prüfen lassen')
+   assert p.evaluate("data.finance.disputes[0].status==='open'")
 
  consultation(0,'09:00');consultation(1,'11:30')
  role(2);nav('Finanzen')
+ click('Rechnung ansehen')
+ click('Rechnung bestätigen')
+ assert p.evaluate("data.finance.disputes[0].status==='confirmed'")
  click('Einreichen');click('Ablehnen');click('Einreichen');click('Anerkennen');click('Ausgleichen')
  assert p.evaluate('data.visits[0].claim===4')
  click('Abrechnung abgleichen');assert p.evaluate("data.finance.settlements.at(-1).status==='reconciled'")
@@ -119,5 +126,12 @@ with sync_playwright() as pw:
  assert p.locator('#queue .queueRow').count()==1
  section('org');click('Inhalte veröffentlichen')
  assert p.evaluate('data.org.content.published')
+ role(0)
+ assert p.get_by_text('Testregion · Berlin und Brandenburg',exact=True).is_visible()
+ assert not p.evaluate('!!data.org')
+ p.reload()
+ wait_until(p,'revision>=0&&!busy')
+ assert p.evaluate("data.finance.disputes[0].status==='confirmed' && data.notice.version===1")
+ print('Published regional notice and role-scoped invoice review persisted through reload')
  print('Normal product: profile, accessibility, MFA, PDF upload validation, two payer routes, four document types, pharmacy local/mail, payment, claim retry/reconciliation, CSV, staff, catalogue and audit passed')
  b.close()

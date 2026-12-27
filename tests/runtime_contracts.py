@@ -11,6 +11,7 @@ import server as app
 
 from integration_runtime import (
     ConfigurationError,
+    IntegrationRuntimeError,
     ProviderClient,
     ProviderConfig,
     ProviderResponseError,
@@ -88,7 +89,7 @@ def main():
     try:
         validate_json_payload({}, required=("public_id",))
         raise AssertionError("missing provider field was accepted")
-    except Exception:
+    except IntegrationRuntimeError:
         pass
     assert meetone_room_contract({"public_id": "room-1", "status": "active", "access_token": "secret"}) == {"public_id": "room-1", "status": "active"}
 
@@ -97,7 +98,7 @@ def main():
     assert not classify_http_failure(400).retryable
     assert RetryPolicy().delay(3) == 8
 
-    calls = []
+    calls, delays = [], []
 
     def transport(method, url, payload, key, timeout):
         calls.append((method, url, payload, key, timeout))
@@ -105,14 +106,14 @@ def main():
             return 503, {}, b'{"error":"busy"}'
         return 200, {}, b'{"public_id":"room-1","status":"active"}'
 
-    client = ProviderClient(config, policy=RetryPolicy(max_attempts=2), transport=transport)
+    client = ProviderClient(config, policy=RetryPolicy(max_attempts=2), transport=transport, sleep=delays.append)
     result = client.request("POST", "/api/rooms", {"name": "Room 1"}, idempotency=idempotency_key("meetone", "room.create", "request-1"))
     assert result["public_id"] == "room-1" and len(calls) == 2
-    assert calls[0][3] == calls[1][3]
+    assert calls[0][3] == calls[1][3] and delays == [2]
     try:
         client.request("POST", "/api/rooms", {"name": "Room 1"})
         raise AssertionError("unkeyed write was accepted")
-    except Exception:
+    except IntegrationRuntimeError:
         pass
     try:
         ProviderClient(ProviderConfig.from_env("meetone", {}), transport=transport).request("GET", "/api/rooms")

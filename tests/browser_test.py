@@ -3,14 +3,21 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 class Local(server.Handler):
  def do_GET(self):
-  self.send_response(200);self.send_header('Content-type','text/html');self.end_headers();self.wfile.write(Path('index.html').read_bytes())
+  resource=self.path.split('?')[0].lstrip('/')
+  static={'sw.js':'application/javascript','manifest.webmanifest':'application/manifest+json',
+          'icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png','manrope.woff2':'font/woff2'}
+  name=resource if resource in static else 'index.html'
+  self.send_response(200)
+  if os.getenv('TP_CHECK_CSP'):
+   self.send_header('Content-Security-Policy', "default-src 'none'; connect-src 'self'; manifest-src 'self'; img-src 'self'; font-src 'self'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; frame-ancestors 'none'; base-uri 'none'")
+  self.send_header('Content-type',static.get(name,'text/html'));self.end_headers();self.wfile.write(Path(name).read_bytes())
 with tempfile.TemporaryDirectory() as tmp:
  server.DB=tmp+'/test.db';server.init()
  http=server.ThreadingHTTPServer(('127.0.0.1',0),Local)
  url=os.environ['TP_ORIGIN']='http://localhost:'+str(http.server_port)
  threading.Thread(target=http.serve_forever,daemon=True).start()
  if len(sys.argv)>1:
-  script=sys.argv[1];sys.argv=[script,url];runpy.run_path(script);sys.exit()
+  script=sys.argv[1];sys.argv=[script,url];runpy.run_path(script,run_name="__main__");sys.exit()
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'])
   errors=[]

@@ -18,16 +18,28 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install playwright
+      - name: Validate isolated service imports and durable business rules
+        run: |
+          python -I -B -c "import runpy;runpy.run_path('server.py')"
+          python tests/persistence.py
+          python tests/provider_sync.py
+          python tools/generate_maturity.py
+          git diff --exit-code -- docs/product-maturity.json docs/10-product-maturity.md
+      - name: Check drafts and offline recovery under the public CSP
+        if: success() || failure()
+        run: |
+          TP_CHECK_CSP=1 python tests/browser_test.py tests/drafts_browser.py
+          TP_CHECK_CSP=1 python tests/browser_test.py tests/pwa.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/views.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/layout.py
       - if: success() || failure()
-        run: python tests/browser_test.py tests/accessibility.py
+        run: TP_CHECK_CSP=1 python tests/browser_test.py tests/accessibility.py
       - if: success() || failure()
-        run: python tests/browser_test.py tests/product_maturity.py
+        run: TP_CHECK_CSP=1 python tests/browser_test.py tests/product_maturity.py
       - if: success() || failure()
-        run: python tests/browser_test.py tests/accounts.py
+        run: TP_CHECK_CSP=1 python tests/browser_test.py tests/accounts.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/public_check.py
       - if: success() || failure()
@@ -67,6 +79,9 @@ jobs:
           persist-credentials: false
       - run: python -m pip install playwright
       - run: python tests/browser_test.py tests/normal_clinical.py
+      - name: Capture the 69 capabilities and normal sections at three sizes
+        if: github.event_name == 'pull_request' && !cancelled()
+        run: python tests/browser_test.py tests/visual_audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

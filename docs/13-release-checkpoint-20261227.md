@@ -73,3 +73,27 @@ The local Python suites for server acceptance, accounts, lifecycle, decisions, g
 Run 52159281012, job 161288150108 failed in tests/accounts.py line 23. Registration committed the account but omitted the projected state from its response. The dialog suppressed polling. The registration response now includes the patient projection and committed revision, which accountAction ingests without placing credentials in practice state. Doctor and administration projections exclude the account. Reset preserves its link to the persisted credentials. Server acceptance and the two-context account test passed locally in Chromium 149, including a full reload, credential rotation and remote revocation.
 
 Service startup under isolated Python now resolves sibling modules from the installed application directory. Release must include integration_runtime.py and both PNG icons, including install and hash checks. Next verify protected PR and main runs, publish via beonmeet telepraxis-static and record public verification. Continue with all-role visual and domain review after this baseline. Synthetic mode remains mandatory.
+
+## Baseline published, next branch underway
+
+PR #6 passed [PR CI](https://github.com/hsdarestani/Telepraxis/actions/runs/52162107327) and merged at `980c734` including PR #5. [Main CI](https://github.com/hsdarestani/Telepraxis/actions/runs/52162516131) passed. [Publish](https://github.com/hsdarestani/beonmeet/actions/runs/52162921239) verified the deployed hashes and public manifest but Playwright's eval-based polling conflicted with the live CSP. The source and release suites now share deadline-bounded page.evaluate polling. Keep the site CSP enforced. The browser test runner now uses __main__ so accessibility and product_maturity actually execute. Both and accounts passed locally with the public CSP plus the local font allowance.
+
+The next branch is `maturity/workflows-and-reconciliation`. Captured 264 baseline renders in Chromium 149 (69 isolated routes and 19 normal screens at three sizes). Shared styling, calendar and appointment controls, dashboard data, forms and account grouping revised. Ship manrope.woff2 and OFL with a same-origin font directive in the next package. Remaining work includes scoped persistence, ledger, outbox reconciliation, verified provider mappings, new tests, visual comparison and final deployment.
+
+## Second implementation checkpoint
+
+[Baseline public acceptance](https://github.com/hsdarestani/beonmeet/actions/runs/52163382317) succeeded at source 980c734, deployment 77eea7e. The release includes the full account reload and navigation test with CSP intact. No other release has been requested yet.
+
+The next branch now has scoped questionnaire and encounter drafts, version checks, settlement snapshots, membership revocation, queued delivery diagnostics, sandbox guards, provider-specific contracts, a public-only shell cache and regression tests. Local Chromium checked persisted drafts, offline reconnection and the same 264 renders after the changes. One long German label in the 390 px case picker needed a single-column layout. Provider tests use injected fixtures. No callback route, provider account, network access or clinical permission has been enabled.
+
+Next finish the visual evidence, capability matrix and dependency register. Use ordinary PR and main acceptance, then publish the accepted main through beonmeet. Package provider_contracts.py alongside integration_runtime.py, manrope.woff2 and Manrope-LICENSE.txt, allow same-origin fonts in the CSP and include tests/wait_state.py in the live test bundle. Check revision.json, public resource hashes, actual font load, reconnect, role isolation, drafts and ordinary journeys.
+
+## Domain and visual review
+
+Source checkpoint ace6ff5 is on the continuation branch. This pass also binds replay keys to request contents, enforces configured specialty and payer decisions, separates invoice review from actual refunds, removes misleading doctor payment data, and publishes versioned synthetic regional and incident notices. Server and normal clinical tests cover replays, administrative decisions, dispute review and notice persistence. [Visual evidence](14-visual-review.md) includes all roles at three sizes. The matrix and provider register are the final documentation steps before PR acceptance.
+
+## Release candidate
+
+Source checkpoint 59c984f contains the role comparisons and workflow changes. This candidate completes the [69-row evidence matrix](10-product-maturity.md), [18-route implementation register](11-external-dependency-register.md) and signed scheduling refresh. The generator verifies every ID and test path and the protected workflow checks for drift. All 264 final route captures passed local Chromium page and control overflow checks. Contract tests use injected responses. This release intentionally keeps synthetic-only server startup and offline access limited to public assets.
+
+The follow-up pull request on `maturity/workflows-and-reconciliation` is the release record. Its description will record the accepted main SHA, deployment workflow, public verification and evidence. Check that record before dispatching any future deployment.
