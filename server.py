@@ -5,6 +5,11 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from zoneinfo import ZoneInfo
 from contextlib import closing
+# The service runs with python -I. Only trust the installed application
+# directory for sibling modules, never the writable practice database cwd.
+import sys
+if sys.flags.isolated:
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from integration_runtime import (
     RetryPolicy,
     WebhookVerificationError,
@@ -650,7 +655,7 @@ def project(d,r):
         elif r==1: out['finance']={k:v for k,v in out['finance'].items() if k in ('prices','eligibility','settlements')}
     if r!=0:
         out['flow'].pop('attachment',None)
-        for key in ('contact','aliases','identifier','primaryId'):out.pop(key,None)
+        for key in ('account','contact','aliases','identifier','primaryId'):out.pop(key,None)
     if r==2:
         out['org']=json.loads(json.dumps(d.get('org',{})))
         out.pop('ins',None)
@@ -911,7 +916,8 @@ def transact(c,token,m):
             rev+=1
             c.execute('update practices set revision=?,body=? where id=?',(rev,json.dumps(d),pid))
             c.execute('insert into events values(?,?,?,?,?,?)',(pid,rev,now,role,'register',''))
-            return dict(name=name,password=password,recovery=recovery),None
+            return dict(name=name,password=password,recovery=recovery,
+                        data=project(d,role),role=role,owner=scope==-1,rev=rev),None
         if op=='removeDevice':
             require(scope==-1,403)
             require(c.execute('delete from sessions where practice=? and role=0 and substr(token,1,16)=?',(pid,m['device'])).rowcount==1,404)
@@ -1028,7 +1034,12 @@ def transact(c,token,m):
                 require(scope==-1,403)
                 c.execute('delete from sessions where practice=? and role>=0',(pid,))
                 c.execute('delete from invites where practice=?',(pid,))
-                if op=='reset':d=fixture(d['example']) if 'example' in d else fresh()
+                if op=='reset':
+                    account=d.get('account')
+                    d=fixture(d['example']) if 'example' in d else fresh()
+                    if account:
+                        d['account']=account
+                        d['flow']['account']=2
                 vid=''
             else:
                 previous=c.execute("select state from deliveries where practice=? and rid=? and state!='success'",(pid,rid)).fetchone()

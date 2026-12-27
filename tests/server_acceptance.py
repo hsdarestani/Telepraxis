@@ -89,6 +89,12 @@ with tempfile.TemporaryDirectory() as tmp:
     req(owner,'verifyCode',purpose='account',code=code)
     account=req(owner,'register')[0]
     name=account['name']
+    persisted=req(owner)[0]
+    assert account['data']==persisted['data'] and account['rev']==persisted['rev']
+    assert persisted['data']['account']['identifier']==name
+    assert all(value not in str(persisted) for value in (account['password'],account['recovery']))
+    for actor in (doctor,admin,alien):
+        assert 'account' not in req(actor)[0]['data']
     denied(409,owner,'register')
     denied(403,op='login',name=name,secret='incorrect')
     guest=req(op='login',name=name,secret=account['password'])[1]

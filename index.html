@@ -1322,9 +1322,16 @@ function accountDialog(){
 }
 async function accountAction(op,device){
  let el=$('#accountResult')
+ if(el.getAttribute('aria-busy')==='true')return
+ el.setAttribute('aria-busy','true')
  try{
   let a=await api(op,{name:$('#alias').value.trim(),secret:$('#secret').value.trim(),device})
   if(a.ok){storage().removeItem('tp.draft');location.assign('/');return}
+  if(op==='register'){
+   ++epoch
+   ingest(a)
+   render()
+  }
   if(a.devices){
    el.innerHTML=a.devices.map(x=>row('Gerät '+x.slice(0,6)+btn('Abmelden',"accountAction('removeDevice','"+x+"')"))).join('')||'Keine weiteren Geräte'
   }else{
@@ -1332,6 +1339,7 @@ async function accountAction(op,device){
    $('#alias').value=a.name;$('#secret').value=''
   }
  }catch(e){el.textContent=e===409?'Konto bereits vorhanden':op==='register'?'Zuerst den Code unter Konto erstellen bestätigen':'Zugangsdaten prüfen'}
+ finally{el.removeAttribute('aria-busy')}
 }
 function accountBox(k){
  let confirmed=progress(k)===2

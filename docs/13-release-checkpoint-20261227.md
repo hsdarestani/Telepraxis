@@ -67,3 +67,9 @@ The continuation worker verified the repository and deployment state before maki
 ## Continuation verification
 
 The local Python suites for server acceptance, accounts, lifecycle, decisions, groups, finance, clinical, practice organization, integrations and provider runtime contracts pass after these changes. `py_compile` and the service JavaScript syntax check pass. The protected browser workflow still needs to run on the continuation revision because the local executor cannot launch Chromium. The next executable release action is to push this branch through the repository's existing protected pull request and deployment process, then re-check `/revision.json` and all live journeys. No final production deployment is claimed in this checkpoint.
+
+## PR 6 recovery
+
+Run 52159281012, job 161288150108 failed in tests/accounts.py line 23. Registration committed the account but omitted the projected state from its response. The dialog suppressed polling. The registration response now includes the patient projection and committed revision, which accountAction ingests without placing credentials in practice state. Doctor and administration projections exclude the account. Reset preserves its link to the persisted credentials. Server acceptance and the two-context account test passed locally in Chromium 149, including a full reload, credential rotation and remote revocation.
+
+Service startup under isolated Python now resolves sibling modules from the installed application directory. Release must include integration_runtime.py and both PNG icons, including install and hash checks. Next verify protected PR and main runs, publish via beonmeet telepraxis-static and record public verification. Continue with all-role visual and domain review after this baseline. Synthetic mode remains mandatory.
