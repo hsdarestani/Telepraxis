@@ -16,6 +16,9 @@ def run(url):
             wait_until(page,'!busy && role===2')
             page.get_by_text('System',exact=True).click();wait_until(page,'!busy')
             page.locator('.integration-grid').wait_for()
+            # The default muted label is unreadable on the dark banner.
+            label = page.locator('.integration-hero .workspace-kicker')
+            assert label.is_visible() and label.evaluate("el => getComputedStyle(el).color") == "rgb(255, 255, 255)"
             assert page.locator('.integration-card').count()==18
             assert page.get_by_text('Keine Live-Verbindung aktiviert',exact=True).count()==1
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

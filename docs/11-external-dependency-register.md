@@ -11,6 +11,8 @@ Updated 2026-12-27. Telepraxis is synthetic-only. No provider is connected and n
 
 ## Consolidated register
 
+For each of I01–I18, combine the row below with its matching executable evidence, the shared activation procedure and the rollback procedure. The verification column specifies the minimum provider or isolated test-environment exercise for that route. Record a named owner and evidence for each step before promotion.
+
 | ID | Intended provider or route | Purpose | Owner must supply | Engineering work already present | Provider-specific work remaining | Required external verification | Rollback | Estimate after prerequisites |
 |---|---|---|---|---|---|---|---|---|
 | I01 PVS | INDAMED MEDICAL OFFICE or an approved gateway | Patient, encounter, document and billing handoff | Contract, supported edition/version, gateway/API documentation, test tenant, DPA, field/status mapping owner | Local member, encounter, document and billing records with a synthetic PVS handoff | Implement verified transport and exact mapping after vendor review. Keep signed clinical record authoritative in PVS. | Synthetic contract tests, vendor test exchange, ACK/error reconciliation, practice acceptance | Disable adapter flag, stop outbound queue, retain outbox for reconciliation | 6–12 engineering days plus provider acceptance |
@@ -30,7 +32,7 @@ Updated 2026-12-27. Telepraxis is synthetic-only. No provider is connected and n
 | I15 Assisted telemedicine | Approved pharmacy/clinical partner | Assisted assessment and clinical handoff | Partner contract, clinical workflow, intended-purpose/legal assessment, staffing and settlement | Consent, assessment and handoff contract with safe failure states | Partner-specific workflow, clinical approval and monitoring | Assisted success, escalation, unavailable staff and follow-up | Disable assisted offer and show in-person/standard route | 7–14 engineering days plus clinical/partner acceptance |
 | I16 Laboratory | Contracted laboratory | Orders, results and clinician follow-up | Lab contract, order/result schema, transport, turnaround and escalation contacts | Consent-gated lab order/result state and audit trail | Exact result mapping and callback security | Ordered, received, rejected, duplicate and follow-up test | Stop orders, preserve received results and manual follow-up | 6–12 engineering days plus laboratory acceptance |
 | I17 Regional partners | KV or regional partner | Region-specific service offerings | Written regional scope, availability, rota, SLA and acceptance owner | Region and staffing workflow, no unsupported public claim | Partner-specific eligibility and regional configuration | Region restriction, rota gap, escalation and rollback test | Disable region flag and remove public availability claim | 3–7 engineering days plus regional acceptance |
-| I18 Hosting and security | Germany/EU infrastructure provider | Residency, encryption, backup, recovery and security evidence | DPA, subprocessor list, region, C5/attestation scope, RPO/RTO and incident contacts | Environment separation, synthetic/live boundary, secure service unit, audit and recovery hooks | Complete infrastructure evidence, independent security review and recovery drill | Revert deployment, restore last verified revision, preserve audit trail | 3–8 engineering days plus independent review |
+| I18 Hosting and security | Germany/EU infrastructure provider | Residency, encryption, backup, recovery and security evidence | Contract, DPA, subprocessor list, region, attestation scope, restricted recovery access, restore runbook, RPO/RTO and incident contacts | Environment separation, synthetic/live boundary, secure service unit, audit and recovery hooks | Complete infrastructure evidence and independent security review. Implement and rehearse the recovery plan. | Restore synthetic data in isolation, check integrity and access boundaries, measure data loss and recovery time against approved targets, record reviewer sign-off | Revert deployment, restore last verified revision, preserve audit trail | 3–8 engineering days plus independent review |
 
 
 ## What runs today
@@ -80,6 +82,12 @@ Reviewed on 27 December 2026. These sources identify the mapped public interface
 * Firebase [HTTP v1 authorization](https://firebase.google.com/docs/cloud-messaging/send/v1-api) and [message validation](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages/send)
 
 ## Activation procedure for every provider
+
+Apply this checklist to each route separately. Collect the approved contract and current technical specifications, authentication method, credential issuer, scopes, certificate and key rotation process, callback specification and test identities where applicable. For manual routes record the approved procedure, staff permissions and escalation path. Keep actual secret values out of the evidence record.
+
+The existing JSON transport is sandbox-only. An isolated launcher must set `TP_MODE=sandbox` and `TP_ENV=sandbox` and supply the reviewed `TP_SANDBOX_PROVIDER_<KEY>_` settings (`BASE_URL`, `TENANT`, `TOKEN` or a token source, and `WEBHOOK_SECRET` where applicable). Bind a time-limited `SandboxApproval` to the same provider, tenant, origin, allowed operations and evidence reference. Use the provider's approved transport for other routes. Leave the public service in synthetic mode.
+
+Production needs a separately reviewed implementation and release, isolated production identities and storage, monitoring, a reconciliation owner, a tested fallback and the sign-offs below. The public simulator controls cannot authorize this transition.
 
 1. **Owner supplies** the contract, named provider, current official documentation, sandbox access, DPA and the business or clinical owner for the capability.
 2. **Engineering reviews** the documentation against the internal contract. Any unsupported operation remains explicitly unsupported. No endpoint, scope, status or certificate is inferred.
