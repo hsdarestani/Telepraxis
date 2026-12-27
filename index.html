@@ -716,7 +716,7 @@ function restoreHistory(e){
 addEventListener('popstate',restoreHistory)
 function resetRoleNavigation(){page=0;id=undefined;draft=null;docNumber=null;selectedKey='';selectedCase='';expanded='';notice='';establishHistory();render();scrollTo(0,0)}
 function changeRole(r){role=r;resetRoleNavigation()}
-function start(type=0,i){draft=i==null?{...sample,type,qversion:progress("qversion")||1,question:progress('question'),ins:data.ins,time:'',docs:[],state:0}:{...data.visits[i],time:'',instant:false,async:false};if(i!=null)delete draft.receipt;go(i==null?4:5,i)}
+function start(type=0,i){draft=i==null?{...sample,type,spec:data.flow?.licensedSpec??0,qversion:progress("qversion")||1,question:progress('question'),ins:data.ins,time:'',docs:[],state:0}:{...data.visits[i],time:'',instant:false,async:false};if(i!=null)delete draft.receipt;go(i==null?4:5,i)}
 function express(){start();draft.express=true;render()}
 function slots(){return (data.schedule?.[draft.day]||times).filter(t=>progress('interrupted')!==1&&data.open&&!data.off.includes(t)&&!data.visits.some((v,i)=>i!==id&&v.state<4&&v.day===draft.day&&v.time===t))}
 function booking(){
@@ -725,7 +725,15 @@ let body=page===4?intake()+select('Leistung',services.slice(0,progress('catalog'
 page===5?(!draft.async&&data.open?btn('Sofortsprechstunde','go(12)','clock'):'')+'<h3>'+medic(draft)+'</h3><p>'+spec[draft.spec]+'</p>'+select('Datum',Array.from({length:7},(_,i)=>date(day(i+1))),Array.from({length:7},(_,i)=>day(i+1)).indexOf(draft.day),'draft.day=day(+this.value+1);draft.time=null;render()')+(slots().length?row(slots().map(t=>btn(t,"draft.time='"+t+"';render()",'',draft.time===t?'selected':'')).join('')):'Keine freien Zeiten'):
 summary(draft)+row(demo+tag(draft.ins?ins[draft.ins]+' · '+money(cents(draft)):'Gesetzlich · 0 € Eigenanteil'))+'<p>Dokumente nach ärztlicher Prüfung.</p><label><input id="agree" type="checkbox" onchange="document.querySelector(\'#next\').disabled=!this.checked"> Ich bestätige die Angaben.</label>'
 return '<div class="panel">'+tag('Schritt '+(page-3)+' von 3')+bar((page-3)*100/3)+title(t)+box(body+'<hr>'+row(btn('Zurück',page===4?'go()':page===5&&id!=null?'go(1)':'previousStep()')+'<button class="primary" id="next" '+(page===6||page===5&&!slots().includes(draft.time)?'disabled':'')+' onclick="advance()">'+(page===6?'Termin anfragen':'Weiter')+'</button>'))+'</div>'}
-function previousStep(){go(draft.async?4:page-1,id)} function advance(){if(page===4&&draft.question&&!draft.answer)return toast('Bitte Zusatzfrage beantworten');if(page===4&&draft.express){if(!data.open)return toast('Sprechstunde pausiert');draft.day=today();draft.time='Sofort';draft.instant=true;return go(12)}if(page===4&&draft.async){draft.time='Schriftlich';draft.day=today();return go(6)}if(page===6&&draft.async)return enqueue();if(page<6)return go(page+1,id);if(!slots().includes(draft.time))return go(5,id);if(submitBooking())return;let v={...draft,state:0};if(id==null)data.visits.unshift(v);else data.visits[id]=v;storage().removeItem(draftKey());save('Terminanfrage');go(1)}
+function previousStep(){go(draft.async?4:page-1,id)} function bookingBlock(){
+ if(data.canRequest===false||progress('interrupted')===1||!data.open)return 'Derzeit keine neuen Anfragen möglich.'
+ if(data.flow?.licensedSpec!=null&&data.flow.licensedSpec!==draft.spec)return 'Derzeit nur '+spec[data.flow.licensedSpec]+' verfügbar.'
+ const entry=data.finance?.eligibility?.[draft.ins]
+ if(draft.ins!==2&&entry?.actor===2&&!entry.eligible&&entry.effective<=today())return 'Versicherung nicht bestätigt. Bitte prüfen Sie Ihre Angaben.'
+ if(draft.async&&draft.type!==1)return 'Bitte wählen Sie Rezept für die schriftliche Anfrage.'
+ return ''
+}
+function advance(){if(bookingBlock())return toast(bookingBlock());if(page===4&&draft.question&&!draft.answer)return toast('Bitte Zusatzfrage beantworten');if(page===4&&draft.express){if(!data.open)return toast('Sprechstunde pausiert');draft.day=today();draft.time='Sofort';draft.instant=true;return go(12)}if(page===4&&draft.async){draft.time='Schriftlich';draft.day=today();return go(6)}if(page===6&&draft.async)return enqueue();if(page<6)return go(page+1,id);if(!slots().includes(draft.time))return go(5,id);if(submitBooking())return;let v={...draft,state:0};if(id==null)data.visits.unshift(v);else data.visits[id]=v;storage().removeItem(draftKey());save('Terminanfrage');go(1)}
 function summary(v){return '<h3>'+services[v.type][0]+' · '+spec[v.spec]+'</h3><p>'+person(v)+' · '+ins[v.ins]+'<br>'+symptoms[v.sym]+' · '+duration[v.dur]+'<br>'+date(v.day)+' · '+v.time+(v.instant?'':' Uhr')+' · '+medic(v)+'</p>'}
 const declineReasons=['Keine Kapazität','Anderes Fachgebiet erforderlich','Vorstellung vor Ort erforderlich']
 function cancelVisit(){transition(id,5)} function transition(i,s){data.visits[i].state=s;if(s===3)data.visits[i].checked=true;save(states[s]);go(s===2||s===3?7:1,i)}
@@ -1132,14 +1140,31 @@ const money=n=>(n/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'})
 const collected=()=>data.visits.reduce((total,x)=>total+([1,2].includes(x.pay)?cents(x):0),0)
 function financePanel(){
  const f=data.finance||{},e=f.eligibility||{},c=f.contracts||[],sett=f.settlements||[]
- return fold('financeDemo','Finanzstatus',demo+'<p>Preise je Route · Gesetzlich '+money((f.prices?.['0']||0))+' · Privat '+money((f.prices?.['1']||2400))+' · Selbstzahler '+money((f.prices?.['3']||3500))+'</p>'+Object.entries(e).map(([k,v])=>'<p>'+ins[+k]+' · '+(v.eligible?'berechtigt':'nicht berechtigt')+' · ab '+v.effective+'</p>').join('')+(c.length?'<p>'+c.length+' Vertrag'+(c.length>1?'e':'')+' · '+c[c.length-1].validFrom+' bis '+c[c.length-1].validUntil+'</p>':'')+(sett.length?'<p>Abgleich · '+(sett.at(-1).status==='reconciled'?'Abgestimmt':'Abweichung')+' · '+money(sett.at(-1).total)+' · '+sett.at(-1).entries+' Buchungen</p>':'')+row(role===0?btn('Versicherung prüfen',"request('finance',{action:'eligibility',route:data.ins,eligible:true},render,'Versicherung geprüft')"):'') ,false)
+ return fold('financeDemo','Finanzstatus',demo+'<p>Gesetzlich · 0 € Eigenanteil</p><p>Privat und Selbstzahler</p>'+services.map(([name],type)=>row('<span>'+name+'</span><b>'+money(cents({ins:1,type}))+'</b>')).join('')+Object.entries(e).map(([k,v])=>'<p>'+ins[+k]+' · '+(v.eligible?'berechtigt':'nicht berechtigt')+' · ab '+v.effective+'</p>').join('')+(c.length?'<p>'+c.length+' Vertrag'+(c.length>1?'e':'')+' · '+c[c.length-1].validFrom+' bis '+c[c.length-1].validUntil+'</p>':'')+(sett.length?'<p>Abgleich · '+(sett.at(-1).status==='reconciled'?'Abgestimmt':'Abweichung')+' · '+money(sett.at(-1).total)+' · '+sett.at(-1).entries+' Buchungen</p>':'')+row(role===0?btn('Versicherung prüfen',"request('finance',{action:'eligibility',route:data.ins,eligible:true},render,'Versicherung geprüft')"):'') ,false)
 }
 function insurancePanel(){
  const f=data.finance||{},e=f.eligibility||{},c=f.contracts||[]
  return box(row('<b>Versichertengruppen</b>'+demo)+ins.map((n,i)=>row('<b>'+n+'</b>'+(e[i]?tag((e[i].eligible?'berechtigt':'nicht berechtigt')+' · ab '+e[i].effective):tag('Noch nicht geprüft')))).join(''))+box(row('<b>Kassenverträge</b>'+demo+tag(c.length?c.length+' aktiv':'Keine hinterlegt'))+c.map(x=>'<p>'+x.name+' · '+x.validFrom+' bis '+x.validUntil+' · '+x.status+'</p>').join('')+row(btn('Vertrag prüfen',"request('finance',{action:'contract'},render,'Vertrag geprüft')")+btn('Versicherung prüfen',"request('finance',{action:'eligibility',route:data.ins,eligible:true},render,'Versicherung geprüft')")))
 }
+function disputeTools(v,i){
+ if(!online||!v.pay||role===1)return ''
+ const dispute=data.finance?.disputes?.find(x=>x.uid===v.uid)
+ if(!dispute)return role===0&&v.pay===1?row(btn('Rechnung prüfen lassen','disputeInvoice('+i+')','clipboard-list')):''
+ const labels={open:'In Prüfung',confirmed:'Rechnung bestätigt',refund_requested:'Erstattung vorgemerkt'}
+ let controls=''
+ if(dispute.status==='open'&&role===2){
+  controls=row(btn('Rechnung bestätigen',"resolveInvoice("+i+",'confirmed')")+
+   (v.state===5&&v.pay===1?btn('Erstattung vormerken',"resolveInvoice("+i+",'refund_requested')"):''))
+ }
+ return '<hr>'+tag(labels[dispute.status])+'<p>Rechnungsprüfung · '+stamp(dispute.at)+'</p>'+controls
+}
+function disputeInvoice(i){withVisit('finance',i,{action:'dispute',category:'amount'},render,'Prüfung angefordert')}
+function resolveInvoice(i,decision){
+ const dispute=data.finance.disputes.find(x=>x.uid===data.visits[i].uid)
+ withVisit('finance',i,{action:'resolve',decision,dispute:dispute.id},render,'Prüfung abgeschlossen')
+}
 function billing(i){let v=data.visits[i],p=v.pay||0;if(!v.ins||(!p&&v.state===5))return ''
-return fold('bill'+i,'Rechnung · '+date(v.day),'<p>'+ins[v.ins]+' · '+money(cents(v))+' · '+services[v.type][0]+'</p>'+tag(['Offen','Bezahlt','Erstattung beantragt','Erstattet'][p])+row(!p&&role===0?primary('Mit Karte bezahlen',"item("+i+",'pay',1,'Zahlung bestätigt')"):p===1&&v.state===5?btn('Erstattung anfordern',"item("+i+",'pay',2,'Erstattung beantragt')"):p===2&&role===2?btn('Erstatten',"item("+i+",'pay',3,'Erstattung abgeschlossen')"):'')+(p?btn('Beleg öffnen','go(16,'+i+')','receipt-text'):''))}
+return fold('bill'+i,'Rechnung · '+date(v.day),'<p>'+ins[v.ins]+' · '+money(cents(v))+' · '+services[v.type][0]+'</p>'+tag(['Offen','Bezahlt','Erstattung beantragt','Erstattet'][p])+disputeTools(v,i)+row(!p&&role===0?primary('Mit Karte bezahlen',"item("+i+",'pay',1,'Zahlung bestätigt')"):p===1&&v.state===5?btn('Erstattung anfordern',"item("+i+",'pay',2,'Erstattung beantragt')"):p===2&&role===2?btn('Erstatten',"item("+i+",'pay',3,'Erstattung abgeschlossen')"):'')+(p?btn('Beleg öffnen','go(16,'+i+')','receipt-text'):''))}
 function patientMore(){
  const account=data.account?.status==='active'?tag('Konto aktiv'):(progress('account')===2?tag('Kontakt bestätigt'):tag('Kontakt noch nicht bestätigt'))
  const installLabel=deferredInstallPrompt?'App installieren':'Zum Home-Bildschirm hinzufügen'
@@ -1147,12 +1172,38 @@ function patientMore(){
  return (progress('guardian')===2?box(title('Familie')+row('<b>Mia Sommer</b>'+btn('Termin für Mia','start();draft.child=true;render()'))):'')+(state().evidence?box(demo+tag(state().evidence.state==='confirmed'?'Nachweis bestätigt':'Nachweis erforderlich')+' '+['Gesundheitskarte','Ersatzbescheinigung','Privatnachweis'][state().evidence.route]):'')+box('<div class="profile-label">'+icons['shield-check']+'Zugang und Sicherheit</div>'+row(account+(online&&!exampleToken?btn('Testkonto verwalten','accountDialog()'):''))+modules('account access'))+'</div><div>'+box('<div class="profile-label">'+icons.settings+'Einstellungen</div>'+select('Wohnort',['Berlin','Potsdam'],progress('city'),"update('city',+this.value,'Profil gespeichert')")+btn(data.large?'Normale Schrift':'Größere Schrift','fontSize()')+modules('proof guardian benefit reminder assist triage asyncRx privacy')+support())+mobile
 }
 function orgAction(action,args={}){request('org',{action,...args},render,'Organisation aktualisiert')}
-function orgControls(){if(role!==2)return '';let o=data.org||{},i=o.incident?.status||'Kein Vorfall',r=o.rota?.status||'Keine Schicht';return fold('org','Organisation, Datenschutz und Bereitschaft',demo+'<p>'+tag(o.verified?'Organisation geprüft':'Prüfung ausstehend')+' · '+tag(i)+' · '+tag(r)+'</p>'+row(btn('Organisation prüfen',"orgAction('tenant_verify',{verified:true})")+(o.memberships?.doctor?.status==='revoked'?btn('Arztzugang freigeben',"orgAction('membership_grant',{member:'doctor'})"):btn('Arztzugang widerrufen',"orgAction('membership_revoke',{member:'doctor'})",'','danger')))+row(btn('Aufbewahrung 10 Jahre',"orgAction('retention_policy',{days:3650})")+btn('Metriken aktualisieren',"orgAction('metrics')"))+row(btn('Störung eindämmen',"orgAction('incident',{status:'contained'})")+btn('Betrieb wiederherstellen',"orgAction('incident',{status:'recovered'})"))+row(btn('Bereitschaft besetzen',"orgAction('rota',{status:'covered',shift:'day'})")+btn('Inhalte veröffentlichen',"orgAction('content',{published:true})")),false)}
+function orgControls(){
+ if(role!==2)return ''
+ const o=data.org||{},status=o.incident?.status,notice=o.content
+ const eventText={open:'Offen',contained:'Eingedämmt',communicated:'Mitgeteilt',recovered:'Behoben'}
+ const shifts={assigned:'Eingeteilt',escalated:'Vertretung nötig',covered:'Besetzt',uncovered:'Unbesetzt'}
+ const controls=row(btn('Organisation prüfen',"orgAction('tenant_verify',{verified:true})")+
+ (o.memberships?.doctor?.status==='revoked'?btn('Arztzugang freigeben',"orgAction('membership_grant',{member:'doctor'})"):
+ btn('Arztzugang widerrufen',"orgAction('membership_revoke',{member:'doctor'})",'','danger')))
+ const incident=row((!status||status==='open'||status==='recovered'?btn('Störung eindämmen',"orgAction('incident',{status:'contained'})"):'')+
+ (status==='contained'?btn('Hinweis veröffentlichen',"orgAction('incident',{status:'communicated'})"):'')+
+ (['contained','communicated'].includes(status)?btn('Betrieb wiederherstellen',"orgAction('incident',{status:'recovered'})"):''))
+ const regions=notice?.regions?.join(',')||'BE,BB'
+ const publication='<h3>Praxishinweis</h3><p>Auf der Startseite erscheinen die Testregionen und ein Hinweis auf den simulierten Betrieb.</p>'+
+ (notice?.version?tag((notice.published?'Veröffentlicht':'Zurückgezogen')+' · Version '+notice.version):'')+
+ select('Testregion',['Berlin und Brandenburg','Berlin','Brandenburg'],['BE,BB','BE','BB'].indexOf(regions),"this.dataset.area=this.value").replace('<select ','<select id="notice-region" ')+
+ row(btn('Inhalte veröffentlichen','publishNotice(true)')+(notice?.published?btn('Zurückziehen','publishNotice(false)'):''))
+ return fold('org','Organisation, Datenschutz und Bereitschaft',demo+
+ '<h3>Praxiszugänge</h3>'+tag(o.verified?'Organisation geprüft':'Prüfung ausstehend')+controls+
+ row(btn('Aufbewahrung 10 Jahre',"orgAction('retention_policy',{days:3650})")+btn('Metriken aktualisieren',"orgAction('metrics')"))+
+ (o.metrics?'<p>'+o.metrics.open+' offen · '+o.metrics.completed+' abgeschlossen · '+o.metrics.cancelled+' storniert</p>':'')+
+ '<hr><h3>Betriebsstatus</h3>'+row(tag(eventText[status]||'Kein Vorfall')+tag(shifts[o.rota?.status]||'Keine Schicht'))+
+ incident+btn('Bereitschaft besetzen',"orgAction('rota',{status:'covered',shift:'day'})")+'<hr>'+publication,false)
+}
+function publishNotice(published){
+ const regions=[['BE','BB'],['BE'],['BB']][+$('#notice-region').value]
+ orgAction('content',{published,regions})
+}
 function adminMore(){if(!page)return box(tag('Auslastung · '+(times.length-data.off.length)+' von 6 Zeiten geöffnet')+bar(data.open?(6-data.off.length)*100/6:0)+support()+orgControls()+modules('incident rota'))
 if(page===1)return box(modules('group staff policy kv')+fold('editor','Leistungen und Fragebogen',select('Zusatzfrage',['Keine','Bisher behandelt?','Vorbefund vorhanden?'],progress('question'),"state().pending=+this.value")+primary('Ärztlich prüfen lassen',"propose(state().pending??progress('question'))")+select('Angebot',['Alle Leistungen','Nur Sprechstunde'],progress('catalog'),"update('catalog',+this.value,'Angebot aktualisiert')"),false))
 if(page===2)return box(data.visits.map((v,i)=>billing(i)).join('')||'Keine offenen Zahlungen')
 if(page===3&&online)return ''
-return box(modules('adapter')+fold('retry','Übertragungen',progress('retry')?tag('Erneut übertragen'):row(tag('KIM · Fehlgeschlagen')+btn('Erneut senden',"update('retry',1,'Übertragung bestätigt')"))))}
+return box(modules('adapter')+tag('Übertragungsprotokoll nur mit Serververbindung'))}
 function extra(){
 if(page===15)return box(title('Anmelden')+demo+primary('Als Lea fortfahren','go()'))
 if(page===16){let v=data.visits[id];return box(demo+title('Rechnung · '+date(v.day))+(role===2?ins[v.ins]:summary(v))+'<hr>'+money(cents(v))+' · '+['Offen','Bezahlt','Erstattung beantragt','Erstattet'][v.pay]+'<p>Beleg '+(v.invoice||v.uid||'Muster').slice(0,8)+'</p>'+(v.entries||[]).map(e=>'<p>'+stamp(e.at)+' · '+money(e.cents)+' · '+['','Zahlung','Antrag','Erstattung'][e.stage]+'</p>').join('')+row(btn('Zurück','go(2)')+btn('Drucken','print()')))}
@@ -1428,7 +1479,7 @@ async function request(op,args={},done=render,msg='Gespeichert'){
    if(fresh.rev===revision+1)revision=fresh.rev
   }catch{}
  }
- toast(({504:'Zeitüberschreitung. Bitte erneut versuchen.',425:'Übertragung ausstehend',424:'Anfrage abgelehnt',502:'Dienst nicht erreichbar',403:'Aktion nicht verfügbar',409:'Stand aktualisiert. Bitte erneut prüfen.',422:'Bitte Angaben und Verfügbarkeit prüfen.'})[e]||'Verbindung prüfen und erneut versuchen.')
+ toast(({504:'Zeitüberschreitung. Vor einer neuen Anfrage den Status prüfen.',425:'Übertragung ausstehend',424:'Anfrage abgelehnt',502:'Dienst nicht erreichbar',403:'Aktion nicht verfügbar',409:'Stand aktualisiert. Bitte erneut prüfen.',422:'Bitte Angaben und Verfügbarkeit prüfen.'})[e]||'Verbindung prüfen und erneut versuchen.')
  }finally{lock(false)}
 }
 function closed(){storage().removeItem(draftKey());data={visits:[],flow:{}};draft=null;document.querySelectorAll('dialog').forEach(el=>el.remove());hangup();revision=-1;stream?.getTracks().forEach(t=>t.stop());$('nav').innerHTML='';$('header').innerHTML='';$('main').innerHTML=box(title('Sitzung beendet')+btn('Neu starten','location.reload()'))}
@@ -1481,6 +1532,7 @@ function withVisit(op,i,extra={},done=render,msg){return request(op,{uid:data.vi
 let bookingAttempt
 function submitBooking(){
  if(!online)return false
+ if(bookingBlock()){toast(bookingBlock());return true}
  const booking={...draft,consent:true}
  delete booking.at
  const fingerprint=JSON.stringify([booking,data.visits[id]?.uid])
@@ -1625,15 +1677,27 @@ function shiftDay(mode){
 const levels=['Offen','Eingereicht','Anerkannt','Abgewiesen','Ausgeglichen']
 function claim(i,stage){withVisit('claim',i,{stage},render,levels[stage])}
 function ledger(){
+ const unsettled=(data.finance?.disputes||[]).filter(x=>x.status==='open')
  let done=data.visits.filter(x=>x.state===4&&!x.revoked),net=money(collected())
  const last=data.finance?.settlements?.at(-1)
- return title('Abrechnung')+(last?box(row(tag(last.status==='reconciled'?'Abgestimmt':'Abweichung')+'<b>'+money(last.total)+'</b><small>'+last.entries+' Buchungen · '+stamp(last.at)+'</small>')):'')+box(financePanel()+row(demo+tag(net+' · Kartenzahlungen')+tag(done.filter(v=>v.claim===4).length+' abgeglichen'))+row(btn('CSV herunterladen','ledgerCSV()','download')+btn('Abrechnung abgleichen',"request('finance',{action:'settlement'},render,'Abrechnung abgeglichen')")))+data.visits.map((v,i)=>{
+ return title('Abrechnung')+(unsettled.length?box(title('Offene Rechnungsprüfungen')+unsettled.map(x=>{
+ const i=data.visits.findIndex(v=>v.uid===x.uid)
+ return i<0?'':row('<b>'+date(data.visits[i].day)+' · '+money(cents(data.visits[i]))+'</b>'+btn('Rechnung ansehen','focusInvoice('+i+')'))
+ }).join('')):'')+(last?box(row(tag(last.status==='reconciled'?'Abgestimmt':'Abweichung')+'<b>'+money(last.total)+'</b><small>'+last.entries+' Buchungen · '+stamp(last.at)+'</small>')):'')+box(financePanel()+row(demo+(role===2?tag(net+' · Kartenzahlungen'):tag(done.length+' dokumentierte Fälle'))+tag(done.filter(v=>v.claim===4).length+' abgeglichen'))+row(btn('CSV herunterladen','ledgerCSV()','download')+btn('Abrechnung abgleichen',"request('finance',{action:'settlement'},render,'Abrechnung abgeglichen')")))+data.visits.map((v,i)=>{
  if(v.state!==4||v.revoked)return ''
  let stage=v.claim||0
  return box(row('<b>'+date(v.day)+' · '+(v.ins?'GOÄ':'EBM')+'</b>'+tag(v.sent?levels[stage]:'Praxisfreigabe offen'))+(v.journal||[]).map(([k,t])=>'<p>'+stamp(t)+' · '+levels[k]+'</p>').join('')+(v.sent&&role===2?row([[1],[2,3],[4],[1],[]][stage].map(k=>btn(['','Einreichen','Anerkennen','Ablehnen','Ausgleichen'][k],'claim('+i+','+k+')')).join('')):''))
  }).join('')
 }
+function focusInvoice(i){
+ const el=document.querySelector('[data-key="bill'+i+'"]')
+ if(el){expanded='bill'+i;el.open=true;el.scrollIntoView({block:'center'});el.querySelector('summary').focus({preventScroll:true})}
+}
 function ledgerCSV(){
+ if(role===1){
+  const rows=data.visits.filter(v=>v.state===4).map(v=>[v.uid,v.day,ins[v.ins],v.revoked?'Widerrufen':levels[v.claim||0]].join(';'))
+  return fileOut('Abrechnung.csv','\ufeffFall;Datum;Versicherung;Abrechnung\r\n'+rows.join('\r\n'),'text/csv')
+ }
  let records=data.visits.map(v=>[v.uid,v.day,v.invoice||'',cents(v),ins[v.ins],states[v.state],['Offen','Bezahlt','Erstattung beantragt','Erstattet'][v.pay||0],v.revoked?'Widerrufen':levels[v.claim||0]].join(';'))
  fileOut('Abrechnung.csv','\ufeffFall;Datum;Beleg;Cent;Versicherung;Status;Zahlung;Abrechnung\r\n'+records.join('\r\n'),'text/csv')
 }
@@ -1646,6 +1710,11 @@ function additions(){
  if(page===3&&online&&(!exampleToken||data.example==='D17'))$('main').insertAdjacentHTML('beforeend',box(btn('Abmelden','signOut()')))
  if(!online)return
  if(page===0){
+ if(!role&&data.notice){
+  const names=data.notice.regions.map(k=>({BE:'Berlin',BB:'Brandenburg'})[k]).join(' und ')
+  $('main').insertAdjacentHTML('beforeend',box('<h3>Testregion · '+names+'</h3><p>Diese Praxis simuliert Abläufe. Hier findet keine medizinische Versorgung statt.</p>'))
+ }
+ if(role!==2&&progress('incidentNotice'))$('main').insertAdjacentHTML('afterbegin','<p class="notice" role="status">Die Praxis arbeitet an einer Störung der Terminbuchung.</p>')
  let recent=entries().filter(mine).slice(0,2)
  if(recent.length)$('main').insertAdjacentHTML('afterbegin',title('Aktuelle Vorgänge')+recent.map(taskRow).join(''))
  if(role===2)$('main').insertAdjacentHTML('beforeend',analytics())

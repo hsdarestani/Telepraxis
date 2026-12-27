@@ -18,7 +18,7 @@ with sync_playwright() as pw:
    p.evaluate('document.fonts.ready')
    info=p.evaluate('''() => ({role,page, width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,overflow:[...document.querySelectorAll("main *")].filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&getComputedStyle(el).overflowX==='visible').map(el=>el.tagName+"."+el.className+" "+el.textContent.slice(0,20))})''')
    if info['width']>width or errors or info['overflow']:print(k,width,info,errors,flush=True)
-   assert info['width']<=width and not errors,(k,width,errors)
+   assert info['width']<=width and not errors and not info['overflow'],(k,width,errors)
    p.screenshot(path=str(out/f'{k}-{width}.jpg'),full_page=True,type='jpeg',quality=84,animations='disabled')
    (out/f'{k}-{width}.json').write_text(json.dumps(info))
   for r in range(3):

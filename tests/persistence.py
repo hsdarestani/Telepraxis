@@ -81,6 +81,48 @@ def run():
         write(admin,'org',action='membership_grant')
         assert session(1)
         denied(401,lambda:tx(doctor,'poll'))
+        # Request identity survives reconnects. A key cannot authorize another intent.
+        nonce=s.uid()
+        def setting(value):
+            return tx(patient,'setting',key='reminder',value=value,rid=nonce,rev=tx(patient)[0]['rev'])[0]
+        assert setting(1)['rev']==setting(1)['rev']
+        denied(409,lambda:setting(0))
+        denied(409,lambda:tx(admin,'org',action='metrics',rid=nonce,rev=tx(admin)[0]['rev']))
+        write(admin,'org',action='content',regions=['BB'])
+        assert view(patient)['notice']['regions']==['BB'] and 'org' not in view(patient)
+        denied(422,lambda:write(admin,'org',action='content',regions=['unknown']))
+        write(admin,'org',action='content',published=False)
+        assert 'notice' not in view(patient)
+        write(admin,'org',action='incident',status='contained')
+        write(admin,'org',action='incident',status='communicated')
+        assert view(patient)['flow']['incidentNotice']==1
+        write(admin,'org',action='incident',status='recovered')
+        assert not view(patient)['flow']['incidentNotice']
+        write(admin,'org',action='credential_review',scope='Dermatologie')
+        booking=dict(intake,day=s.day(3),time='09:00',consent=True)
+        denied(409,lambda:write(patient,'book',booking=booking))
+        write(admin,'finance',action='eligibility',route=1,eligible=False)
+        write(patient,'finance',action='eligibility',route=1,eligible=True)
+        assert not view(patient)['finance']['eligibility']['1']['eligible']
+        denied(409,lambda:write(patient,'book',booking=dict(booking,spec=1)))
+        write(admin,'finance',action='eligibility',route=1,eligible=True)
+        visit=write(patient,'book',booking=dict(booking,spec=1))['visits'][0]
+        key=visit['uid']
+        write(patient,'payment',uid=key,value=1)
+        dispute=write(patient,'finance',action='dispute',uid=key)['finance']['disputes'][0]
+        denied(409,lambda:write(patient,'finance',action='dispute',uid=key))
+        args=dict(action='resolve',uid=key,dispute=dispute['id'],decision='refund_requested')
+        denied(403,lambda:write(patient,'finance',**args))
+        denied(409,lambda:write(admin,'finance',**args))
+        write(patient,'transition',target=5,uid=key)
+        write(admin,'finance',**args)
+        denied(409,lambda:write(admin,'finance',**args))
+        assert view(patient)['visits'][0]['pay']==2
+        write(admin,'payment',uid=key,value=3)
+        fin=write(admin,'finance',action='settlement')['finance']
+        assert fin['settlements'][-1]['total']==2400 and fin['settlements'][-1]['entries']==7
+        assert 'disputes' not in view(session(1))['finance']
+        print('Payload-bound replays, publication, incident updates, scope, coverage, dispute and refund separation passed')
         print('Scoped drafts, stale release, net settlement, ledger mismatch and durable revocation passed')
 
 if __name__=='__main__':run()
