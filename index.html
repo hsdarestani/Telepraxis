@@ -570,7 +570,7 @@ function filterIntegrations(category){document.querySelectorAll('#integration-li
 function admin(){if(!page)return ''
 if(page===1)return practice()
 if(page===2&&online)return '';if(page===2)return title('Abrechnung vorbereiten')+(data.visits.filter(v=>v.state===4).map(v=>box('<h3>'+date(v.day)+' · '+services[v.type][0]+'</h3>'+row(tag(ins[v.ins])+tag('Nicht übermittelt')))).join('')||empty('Keine abgeschlossenen Termine'))
-if(page===3&&online)return integrationCenter()
+if(page===3&&online)return integrationCenter()+(presenter?btn('Sitzung zurücksetzen','go(11)'):'')
 return ['MEDICAL OFFICE','MeetOne','KIM','Zahlungsdienst'].map((t,n)=>box(row('<b>'+t+'</b>'+demo+(progress('connection'+n)?tag('Test erfolgreich'):btn('Verbindung testen','connect('+n+')'))))).join('')+title('Aktivitäten')+box(data.events.map(t=>'<p>'+t+'</p>').join('')||'Keine Aktivitäten')+(presenter?btn('Sitzung zurücksetzen','go(11)'):'')}
 function view(){let v=data.visits[id];if(page===19)return documentDetail(v,docNumber);if(page===21)return tasks();if(page===22)return openCase(selectedKey,selectedCase)
 if(page===23)return title('Versicherungen')+insurancePanel()
