@@ -20,8 +20,14 @@ with sync_playwright() as pw:
  click(a,'Code anfordern')
  a.locator('#code_account input').fill(a.locator('#code_account p').inner_text()[-6:])
  click(a,'Code prüfen');a.wait_for_function('data.flow.account===2')
- click(a,'Testkonto verwalten');click(a,'Zugang erstellen')
+ click(a,'Testkonto verwalten');click(a,'Zugang erstellen');a.wait_for_function('data.account?.status==="active"')
  name,password,code=credentials(a)
+ assert a.evaluate('data.account.identifier')==name
+ saved=a.evaluate('revision')
+ a.reload()
+ a.wait_for_function('data.account?.status==="active"')
+ assert a.evaluate('data.account.identifier')==name and a.evaluate('revision')==saved
+ click(a,'Profil');click(a,'Testkonto verwalten')
  g=open_account()
  click(g,'Testkonto verwalten');g.locator('dialog summary').click()
  enter(g,name,'invalidpassword');click(g,'Anmelden')
@@ -32,6 +38,7 @@ with sync_playwright() as pw:
  enter(g,name,secret);click(g,'Anmelden')
  g.wait_for_function('!owner && revision>=0 && data.flow.account===2')
  assert g.locator('header select').count()==0
+ assert g.evaluate('data.account.identifier')==name
  click(a,'Aktive Geräte')
  a.locator('dialog').get_by_role('button',name='Abmelden').click()
  g.get_by_text('Sitzung beendet').wait_for()
