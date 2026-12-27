@@ -1,6 +1,8 @@
 # Evidence register
 Public primary sources reviewed on 2026-12-16. Public descriptions are not proof of private APIs or internal implementation. Regulatory sources must be rechecked at launch. This is a functional benchmark, not an assertion of affiliation or access to proprietary software.
 
+The provider handover was rechecked against official pages on 2026-12-27. The current review confirms that MEDICAL OFFICE publicly documents HL7 message exchange in its product material, gematik documents practice-side E-Rezept signing and TI storage, and KBV describes the need for a certified video service and practice notification. These sources still do not provide a Telepraxis contract, credentials, private API access or certification for this product.
+
 | ID | Source | Supports |
 |---|---|---|
 | S1 | [TeleClinic patient journey](https://www.teleclinic.com/so-funktionierts/) | Registration, intake, mobile consultation, prescriptions, AU, referrals, cost routes |
@@ -25,6 +27,9 @@ Public primary sources reviewed on 2026-12-16. Public descriptions are not proof
 | S20 | [BfArM software classification](https://www.bfarm.de/DE/Medizinprodukte/Aufgaben/Feststellung-rechtlicher-Status-und-Klassifizierung/_artikel.html) | Intended purpose and medical device assessment |
 | S21 | [KBV IT security](https://www.kbv.de/praxis/digitalisierung/it-sicherheit) | Practice security guidance |
 | S22 | [KBV Nov 26 2026 authentication update](https://www.kbv.de/praxis/tools-und-services/praxisnachrichten/2026/11-26/zuschlag-fuer-authentifizierung-von-patienten-verlaengert) | Current unknown patient verification workflow |
+| S23 | [INDAMED MEDICAL OFFICE performance description 2025](https://www.indamed.de/wp-content/uploads/2025/09/MEDICAL-OFFICE-Leistungsbeschreibung-2025.pdf) | Publicly described HL7 message domains and integration boundary |
+| S24 | [KBV Videosprechstunde](https://www.kbv.de/praxis/digitalisierung/anwendungen/videosprechstunde) | Current certification, privacy and practice-notification requirements for video services |
+| S25 | [gematik E-Rezept for practices](https://www.gematik.de/anwendungen/e-rezept/praxen) | Practice-side creation, signing and TI delivery model |
 
 ## Additional legal references for counsel verification
 [SGB V §140a](https://www.gesetze-im-internet.de/sgb_5/__140a.html), [§129](https://www.gesetze-im-internet.de/sgb_5/__129.html), [§390](https://www.gesetze-im-internet.de/sgb_5/__390.html), [StGB §203](https://www.gesetze-im-internet.de/stgb/__203.html), [GOÄ](https://www.gesetze-im-internet.de/go__1982/), [MDR](https://eur-lex.europa.eu/eli/reg/2017/745/oj), [AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj). Applicability is not presumed.
