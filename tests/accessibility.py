@@ -30,11 +30,11 @@ def run(url):
                 for section in sections:
                     page.locator("#nav .nav-item").get_by_text(section, exact=True).click()
                     page.wait_for_function("!busy")
-                if section == sections[0]:
-                    keyboard_item = page.locator("#nav .nav-item").filter(has_text=section).first
-                    keyboard_item.focus()
-                    keyboard_item.press("Enter")
-                    page.wait_for_function("!busy")
+                    if section == sections[0]:
+                        keyboard_item = page.locator("#nav .nav-item").filter(has_text=section).first
+                        keyboard_item.focus()
+                        keyboard_item.press("Enter")
+                        page.wait_for_function("!busy")
                     assert page.locator("main").inner_text().strip()
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                     assert page.locator('#nav .nav-item[aria-current="page"]').count() == 1
