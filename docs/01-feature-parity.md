@@ -1,5 +1,5 @@
 # Functional parity matrix
-Baseline 2026-12-16. All rows PLANNED. Evidence IDs in [09](09-evidence.md). E = publicly evidenced competitor capability; R = required by project or operational design; V = precise competitor behavior to verify. External gates: PVS, VIDEO, PAYER, PAY, PARTNER, CLINICAL, PRIVACY. Every row must pass its acceptance criterion; mock success never counts as live parity.
+Original acceptance criteria dated 16 December 2026. See the [current maturity matrix](10-product-maturity.md) for implementation and outstanding work. Evidence IDs in [09](09-evidence.md). E = publicly evidenced competitor capability; R = required by project or operational design; V = precise competitor behavior to verify. External gates: PVS, VIDEO, PAYER, PAY, PARTNER, CLINICAL, PRIVACY. Every row must pass its acceptance criterion; mock success never counts as live parity.
 
 | ID | Actor / capability | Basis | Dependency | Acceptance |
 |---|---|---|---|---|

@@ -7,6 +7,7 @@ import sqlite3
 import tempfile
 import time
 from contextlib import closing
+from uuid import uuid5, NAMESPACE_URL
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -116,8 +117,8 @@ def events(db,scope):
         body=json.dumps(dict(event=event,occurred_at=stamp,
             payload=dict(public_id=ROOM,participants=[dict(access_token="drop")]))).encode()
         digest=hmac.new(b"fixture",str(now).encode()+b"."+body,hashlib.sha256).hexdigest()
-        headers={"X-Webhook-Timestamp":str(now),"X-Webhook-Signature-256":"sha256="+digest,"X-Request-ID":rid}
-        return app.receive_room_event(db,scope,headers,body,secret,now)
+        headers={"X-Webhook-Timestamp":str(now),"X-Webhook-Signature-256":"sha256="+digest,"X-Request-ID":str(uuid5(NAMESPACE_URL,rid))}
+        return app.receive_meetone_event(db,scope,headers,body,secret,now)
     assert not send("evt","room.closed",END)["duplicate"]
     assert send("evt","room.closed",END)["duplicate"]
     denied(lambda:send("evt","room.created",START),WebhookVerificationError)
@@ -131,6 +132,25 @@ def events(db,scope):
     rows=db.execute("select status,payload from integration_outbox").fetchall()
     assert len(rows)==3 and "drop" not in str(rows) and sum(st=="needs_review" for st,_ in rows)==1
     assert "closed" in db.execute("select body from provider_shadow where kind='room'").fetchone()[0]
+
+
+    send("booking","appointment.reschedule",END)
+    db.commit()
+    calls=[]
+    def exchange(method,url,*args):
+        assert not db.in_transaction and method=="GET" and url.endswith("/api/v1/appointments/"+ROOM)
+        calls.append(url)
+        if len(calls)<=2:return 503,{},b"{}"
+        return reply(dict(id=ROOM,status="completed",scheduled_at=START,updated_at="2026-01-02T00:00:00Z",
+                          patient_email="drop"))
+    client=MeetOne(ProviderClient(config(),transport=exchange,sleep=lambda _:None,
+                    policy=app.RetryPolicy(max_attempts=2)),"practice")
+    assert app.sync_appointment_event(db,client,now)=="queued"
+    assert app.sync_appointment_event(db,client,now+1)=="idle"
+    assert app.sync_appointment_event(db,client,now+3)=="succeeded"
+    assert app.sync_appointment_event(db,client,now+4)=="idle"
+    state=db.execute("select body from provider_shadow where kind='appointment'").fetchone()[0]
+    assert "completed" in state and "drop" not in state
 
 
 def discovery():

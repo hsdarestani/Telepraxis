@@ -91,3 +91,9 @@ Next finish the visual evidence, capability matrix and dependency register. Use 
 ## Domain and visual review
 
 Source checkpoint ace6ff5 is on the continuation branch. This pass also binds replay keys to request contents, enforces configured specialty and payer decisions, separates invoice review from actual refunds, removes misleading doctor payment data, and publishes versioned synthetic regional and incident notices. Server and normal clinical tests cover replays, administrative decisions, dispute review and notice persistence. [Visual evidence](14-visual-review.md) includes all roles at three sizes. The matrix and provider register are the final documentation steps before PR acceptance.
+
+## Release candidate
+
+Source checkpoint 59c984f contains the role comparisons and workflow changes. This candidate completes the [69-row evidence matrix](10-product-maturity.md), [18-route implementation register](11-external-dependency-register.md) and signed scheduling refresh. The generator verifies every ID and test path and the protected workflow checks for drift. All 264 final route captures passed local Chromium page and control overflow checks. Contract tests use injected responses. This release intentionally keeps synthetic-only server startup and offline access limited to public assets.
+
+The follow-up pull request on `maturity/workflows-and-reconciliation` is the release record. Its description will record the accepted main SHA, deployment workflow, public verification and evidence. Check that record before dispatching any future deployment.

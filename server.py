@@ -10,9 +10,9 @@ from contextlib import closing
 import sys
 if sys.flags.isolated:
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from provider_contracts import init_shadow, meeting_event, merge_shadow
+from provider_contracts import init_shadow, meeting_event, merge_shadow, identifier, appointment_hint
 from integration_runtime import (
-    IntegrationRuntimeError,
+    IntegrationRuntimeError, ProviderResponseError, ConfigurationError,
     reject_constant,
     RetryPolicy,
     WebhookVerificationError,
@@ -194,8 +194,13 @@ def process_integration_webhook(c, practice, provider, request_id, timestamp, si
     except (TypeError,ValueError,RecursionError,IntegrationRuntimeError) as exc:
         raise WebhookVerificationError('Invalid event') from exc
     body_hash=hashlib.sha256(raw_body).hexdigest()
+    operation='webhook.event'
     if provider=='meetone' and 'occurred_at' in payload:
-        payload=meeting_event(payload)
+        if str(payload.get('event')).startswith('appointment.'):
+            payload=appointment_hint(payload)
+            operation='webhook.appointment'
+        else:
+            payload=meeting_event(payload)
     elif provider=='meetone':
         # Compatibility with the previous internal contract, never retain
         # credentials from an unversioned envelope.
@@ -209,12 +214,12 @@ def process_integration_webhook(c, practice, provider, request_id, timestamp, si
     )
     if not inserted.rowcount:raise WebhookVerificationError('Webhook delivery was already processed')
     outbox_request=f'webhook:{provider}:{request_id}'
-    queue_outbox(c,practice,provider,'webhook.event',
+    queue_outbox(c,practice,provider,operation,
                  {'requestId':request_id,'payload':payload},outbox_request,now)
     return {'accepted':True,'duplicate':False,'requestId':request_id}
 
 
-def receive_room_event(c, scope, headers, body, secret, now=None):
+def receive_meetone_event(c, scope, headers, body, secret, now=None):
     """Call inside a tenant-bound transaction. Identical retries are ACKed.
     The public synthetic server deliberately exposes no callback URL.
     """
@@ -222,18 +227,63 @@ def receive_room_event(c, scope, headers, body, secret, now=None):
     timestamp=headers.get('x-webhook-timestamp')
     sig=headers.get('x-webhook-signature-256')
     rid=headers.get('x-request-id')
+    if not isinstance(body,bytes) or len(body)>256000:
+        raise WebhookVerificationError('Invalid receipt')
     verify_webhook_signature(body,timestamp,sig,secret,now=now)
-    if not isinstance(rid,str) or not rid or len(rid)>128 or len(body)>256000:
-        raise WebhookVerificationError('Invalid room receipt')
+    try:rid=identifier(rid)
+    except IntegrationRuntimeError as exc:raise WebhookVerificationError('Invalid receipt ID') from exc
     old=c.execute('select payload_hash from integration_webhook_receipts where practice=? and provider=? and request_id=?',
                   (scope,'meetone',rid)).fetchone()
     if old:
         if old[0]!=hashlib.sha256(body).hexdigest():raise WebhookVerificationError('Conflicting receipt')
         return dict(accepted=True,duplicate=True,requestId=rid)
-    try:meeting_event(json.loads(body,parse_constant=reject_constant))
+    try:
+        event=validate_json_payload(json.loads(body,parse_constant=reject_constant))
+        if str(event.get('event')).startswith('appointment.'):appointment_hint(event)
+        else:meeting_event(event)
     except (ValueError,RecursionError,IntegrationRuntimeError) as exc:
-        raise WebhookVerificationError('Unsupported room event') from exc
+        raise WebhookVerificationError('Unsupported provider event') from exc
     return process_integration_webhook(c,scope,'meetone',rid,timestamp,sig,body,secret,now)
+
+
+def sync_appointment_event(c, client, now):
+    """Process a single hint on a dedicated connection. Keep I/O outside the
+    transaction and recheck the attempt number before applying the snapshot.
+    """
+    require(not c.in_transaction,409)
+    scope=client.scope
+    row=c.execute("""select request_id,payload,attempts from integration_outbox
+        where practice=? and provider='meetone' and operation='webhook.appointment'
+        and status='queued' and available_at<=? order by available_at,rowid limit 1""",(scope,now)).fetchone()
+    if not row:return 'idle'
+    rid,raw,n=row
+    item=None
+    retry=False
+    delay=None
+    try:
+        item=client.read_appointment(json.loads(raw)['payload']['payload']['id'])
+    except ConfigurationError:
+        raise
+    except ProviderResponseError as error:
+        retry=error.retryable
+        delay=error.retry_after
+    except (ValueError,TypeError,KeyError,IntegrationRuntimeError):
+        pass
+    with c:
+        c.execute('begin immediate')
+        current=c.execute("select attempts,status from integration_outbox where practice=? and request_id=?",
+                          (scope,rid)).fetchone()
+        if current!=(n,'queued'):return 'superseded'
+        if retry:
+            return retry_outbox(c,scope,rid,now,retry_after=delay,error='temporary_read_failure')
+        init_shadow(c)
+        if item is not None:
+            try:merge_shadow(c,scope,'appointment',item)
+            except IntegrationRuntimeError:item=None
+        status='succeeded' if item is not None else 'needs_review'
+        complete_outbox(c,scope,rid,now,status=status,attempts=n+1,
+                        error=None if item is not None else 'unresolved_appointment')
+        return status
 
 
 def consume_room_events(c, scope, now, limit=50):

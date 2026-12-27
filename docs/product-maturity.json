@@ -1,12 +1,12 @@
 {
   "updated": "2026-12-27",
   "framework": {
-    "L1": "User interface implemented",
-    "L2": "Internal business logic and persistence operational",
-    "L3": "Required integration architecture and justified prerequisites implemented",
-    "L4": "Simulated or sandbox behavior verified through meaningful tests",
-    "L5": "Actual external integration verified end-to-end",
-    "L6": "Operational, security and applicable regulatory readiness independently established"
+    "L1": "User interface only",
+    "L2": "Local behavior or persisted workflow tested",
+    "L3": "Integration boundary implemented with named prerequisites",
+    "L4": "Synthetic workflow or provider contract tested with substantive assertions",
+    "L5": "Real external exchange verified end to end",
+    "L6": "Operational, security and applicable regulatory readiness independently reviewed"
   },
   "capabilities": [
     {
@@ -15,19 +15,15 @@
       "role": "P",
       "dependency": "privacy",
       "acceptance": "Register, verify contact, resume on iOS/Android; own branding",
-      "achieved_level": 1,
-      "status": "L1 · Web-/PWA-Oberfläche vorhanden. Native iOS-/Android-Binaries fehlen bewusst",
+      "achieved_level": 2,
+      "status": "Registration returns the persisted patient and revision. Chromium restarts the public PWA shell offline and reconnects to the same session.",
       "tests": [
         "tests/accounts.py",
-        "tests/accessibility.py",
-        "tests/layout.py",
-        "tests/ux_normal_navigation.py"
+        "tests/pwa.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "index.html patientMore()/installApp(), manifest.webmanifest, sw.js and server.py transact(register) with SQLite account/event persistence. Browser acceptance remains runner-dependent in this executor"
+        "Real contact delivery, physical iOS and Android install tests and separate native clients"
+      ]
     },
     {
       "id": "P02",
@@ -35,17 +31,15 @@
       "role": "P",
       "dependency": "privacy",
       "acceptance": "Expiring tokens, revoke devices, recovery verified",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "Recovery rotates both credentials and revokes patient sessions. A second browser loses access after device removal.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/accounts.py",
+        "tests/server_acceptance.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Production identity, account lifecycle beyond the synthetic expiry and security review"
+      ]
     },
     {
       "id": "P03",
@@ -54,17 +48,14 @@
       "dependency": "PVS",
       "acceptance": "Edit and reconcile identifiers without duplicates",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Changing contact and insurance aliases preserves one patient member ID. A changed identifier invalidates prior evidence.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Reconcile identifiers against the selected PVS"
+      ]
     },
     {
       "id": "P04",
@@ -72,18 +63,15 @@
       "role": "P",
       "dependency": "PVS,payer",
       "acceptance": "Evidence recorded; clinician confirms coverage route",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "The clinician confirms one of three evidence routes. Rejection, resubmission and admin redaction are exercised.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/lifecycle.py",
         "tests/normal_workflows.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Payer acceptance, proof source and retention policy"
+      ]
     },
     {
       "id": "P05",
@@ -92,17 +80,14 @@
       "dependency": "payer,pay",
       "acceptance": "Correct eligibility and price disclosure per route",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Server pricing covers all three payer choices. An effective administrator denial blocks booking and survives patient rechecks.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Contracted fee schedule and live eligibility responses"
+      ]
     },
     {
       "id": "P06",
@@ -110,18 +95,15 @@
       "role": "P",
       "dependency": "clinical",
       "acceptance": "Guardian authorization verified, records isolated",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "Guardian decisions gate dependent booking and record visibility. Reapproval restores the same member ID.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/decisions.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Real guardianship verification and revocation policy"
+      ]
     },
     {
       "id": "P07",
@@ -130,17 +112,14 @@
       "dependency": "clinical",
       "acceptance": "Browse supported indications; emergency warning",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Search filters treatment cards, shows no matches and respects the published offer. The booking page displays safety guidance.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/examples.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Clinical review of the catalog and copy"
+      ]
     },
     {
       "id": "P08",
@@ -149,17 +128,14 @@
       "dependency": "clinical",
       "acceptance": "Request is not a guarantee of document issuance",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Consent creates a consultation request. Documents appear only after a separate clinician release.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/examples.py",
+        "tests/drafts_browser.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Indication and service authorization by the practice"
+      ]
     },
     {
       "id": "P09",
@@ -167,18 +143,16 @@
       "role": "P",
       "dependency": "clinical",
       "acceptance": "Required data and consent validated and resumed",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "A revisioned intake draft survives reload. Stale questionnaire versions, incomplete answers and missing consent are rejected.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/drafts_browser.py",
+        "tests/persistence.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Clinical questionnaire approval and real-data retention"
+      ]
     },
     {
       "id": "P10",
@@ -186,17 +160,15 @@
       "role": "P",
       "dependency": "privacy",
       "acceptance": "Authorized scan/quarantine, safe retrieval",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 3,
+      "status": "Only exact synthetic samples pass. A receipt binds the PDF or PNG to booking and a scoped clinician can retrieve the same bytes.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Isolated scanning, quarantine infrastructure and storage approval before arbitrary uploads"
+      ]
     },
     {
       "id": "P11",
@@ -205,17 +177,14 @@
       "dependency": "PVS",
       "acceptance": "No double booking; timezone correct",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "SQLite serializes booking, rejects occupied slots and converts Berlin wall time across seasonal changes.",
       "tests": [
         "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "External calendar conflict and cancellation acknowledgment"
+      ]
     },
     {
       "id": "P12",
@@ -223,18 +192,15 @@
       "role": "P",
       "dependency": "clinical",
       "acceptance": "Capacity-aware queue, ETA uncertainty, cancellation",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "A bounded specialty queue uses creation time and sequence for ties. Polling reroutes and ultimately expires unanswered requests.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Staffed capacity and measured wait estimates"
+      ]
     },
     {
       "id": "P13",
@@ -243,17 +209,14 @@
       "dependency": "clinical",
       "acceptance": "Atomic assignment, requeue if declined or timeout",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Acceptance, manual reassignment and decline reasons persist. A queue timeout records a timeline entry.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/workflows.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Real clinician directory and independent assignment authority"
+      ]
     },
     {
       "id": "P14",
@@ -261,18 +224,15 @@
       "role": "P",
       "dependency": "VIDEO",
       "acceptance": "Device checks, expiring room access, retry",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Calendar export contains an alarm. Session-scoped room signaling expires and the browser checks media access.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/examples.py",
+        "tests/browser_test.py"
       ],
       "remaining": [
-        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
-        "SDK/Redirect, DPA und Sandbox-Zugang",
-        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved reminder delivery, physical device checks and certified join URL"
+      ]
     },
     {
       "id": "P15",
@@ -280,18 +240,15 @@
       "role": "P",
       "dependency": "VIDEO",
       "acceptance": "Real certified session end-to-end with verified doctor",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Two browsers exchange synthetic media. A separate room client looks up timed-out writes and reads back the provider state after close.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/browser_test.py",
+        "tests/provider_sync.py"
       ],
       "remaining": [
-        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
-        "SDK/Redirect, DPA und Sandbox-Zugang",
-        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Certified operating scope, test tenant, secure join and provider acceptance"
+      ]
     },
     {
       "id": "P16",
@@ -300,17 +257,14 @@
       "dependency": "clinical,VIDEO",
       "acceptance": "Secure messaging; audio-only care only if legally permitted",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Bidirectional text is escaped. Chromium checks audio packets in both directions, mute, disconnect and audio-only reconnection.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/browser_test.py",
+        "tests/groups.py"
       ],
       "remaining": [
-        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
-        "SDK/Redirect, DPA und Sandbox-Zugang",
-        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Communication policy, hosting and approved media service"
+      ]
     },
     {
       "id": "P17",
@@ -319,17 +273,14 @@
       "dependency": "PVS,pay",
       "acceptance": "State sync and refund when applicable",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Conflicting changes are rejected. Cancellation preserves a timeline and allows the separate refund path.",
       "tests": [
         "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "External appointment and payment reconciliation"
+      ]
     },
     {
       "id": "P18",
@@ -338,17 +289,14 @@
       "dependency": "PVS",
       "acceptance": "Only correct patient and released version accessible",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Patient download checks the document number, member and current version. Withdrawals block retrieval and downloads are audited.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Authoritative archive and validated document format"
+      ]
     },
     {
       "id": "P19",
@@ -357,17 +305,14 @@
       "dependency": "PVS,TI",
       "acceptance": "Signed and transmitted by clinician; verified status",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "GKV selection, clinician release, simulated dispatch and an explicitly invalid sample prescription are exercised.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Authorized TI route, identity, signature and task status"
+      ]
     },
     {
       "id": "P20",
@@ -376,17 +321,14 @@
       "dependency": "PVS,clinical",
       "acceptance": "Valid approved route and clinician signature",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Private billing produces a separate prescription label and a versioned sample document after review.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved private prescription route and signature"
+      ]
     },
     {
       "id": "P21",
@@ -395,17 +337,14 @@
       "dependency": "PVS,TI",
       "acceptance": "Correct eligibility, dispatch and patient copy",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Release includes a synthetic AU and dispatch contract. Download checks the released version.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/groups.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved eAU, KIM transport and delivery receipt"
+      ]
     },
     {
       "id": "P22",
@@ -414,17 +353,14 @@
       "dependency": "PVS,clinical",
       "acceptance": "Clinician-issued document or in-person handoff",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Clinician review records a referral and disposition. Patient opens the released sample and can start follow-up.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/examples.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "PVS filing, signature and practice-approved referral process"
+      ]
     },
     {
       "id": "P23",
@@ -433,17 +369,14 @@
       "dependency": "TI",
       "acceptance": "Approved token/eGK route, patient choice",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Local redemption requires consent and the signed unexpired version. Duplicate redemption is rejected.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Zugelassener TI/KIM/eRezept-Weg und PVS-Modul",
-        "Zertifikate, Rollen und Testnachweise",
-        "Klinische und rechtliche Freigabe"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved token route and pharmacy confirmation"
+      ]
     },
     {
       "id": "P24",
@@ -452,17 +385,14 @@
       "dependency": "PARTNER",
       "acceptance": "Explicit selection, secure transfer, outcome reconciliation",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Mail-order selection persists an order reference. Cancellation, reissue and timed synthetic status updates are tested.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
-        "Callback-/Statusformat und Supportprozess",
-        "Partner- und klinische Abnahme"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Partner handoff, delivery callback and cancellation terms"
+      ]
     },
     {
       "id": "P25",
@@ -471,17 +401,14 @@
       "dependency": "PAY",
       "acceptance": "Correct invoice, secure payment, reconciliation",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Invoice charge, immutable event references and patient dispute review survive reload. A payment request alone moves no money.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Hosted checkout, invoicing and processor reconciliation"
+      ]
     },
     {
       "id": "P26",
@@ -490,17 +417,14 @@
       "dependency": "PAY",
       "acceptance": "Idempotent refund and visible status",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Refund request and administrator approval are separate. Replays produce one net reversal. Wrong-role and stale requests fail.",
       "tests": [
         "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/persistence.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Processor refund and settlement evidence"
+      ]
     },
     {
       "id": "P27",
@@ -508,18 +432,15 @@
       "role": "P",
       "dependency": "PAYER",
       "acceptance": "Eligibility, enrollment, effective dates, no false entitlements",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Enrollment follows a three-role decision and is hidden outside the effective window. Denial clears entitlement.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/groups.py",
         "tests/normal_workflows.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Executed payer rules and authoritative eligibility"
+      ]
     },
     {
       "id": "P28",
@@ -528,16 +449,14 @@
       "dependency": "privacy",
       "acceptance": "Ticket creation, tracked resolution, limited access",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Numbered support histories record request, assignment, resolution and acknowledgement. Clinicians cannot see tickets.",
       "tests": [
         "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/workflows.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Operational escalation and support policy"
+      ]
     },
     {
       "id": "P29",
@@ -546,16 +465,14 @@
       "dependency": "privacy",
       "acceptance": "Export, correction, erasure subject to retention",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "The patient downloads their projected data. Correction and retention requests track decisions and objections.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/normal_workflows.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Approved identity checks, retention, erasure and response process"
+      ]
     },
     {
       "id": "P30",
@@ -563,15 +480,15 @@
       "role": "P",
       "dependency": "none",
       "acceptance": "Keyboard, screen reader, readable forms; German primary",
-      "achieved_level": 1,
-      "status": "L1 · Responsive und zugängliche Web-Oberfläche geprüft; native Plattformtiefe bleibt offen",
+      "achieved_level": 2,
+      "status": "German UI, font scaling, skip link, focus targets, accessible labels and current navigation are checked at five widths.",
       "tests": [
         "tests/accessibility.py",
-        "tests/layout.py",
-        "tests/ux_normal_navigation.py"
+        "tests/examples.py"
       ],
-      "remaining": [],
-      "evidence": "index.html responsive tokens and role navigation, skip link, aria-current, focus-visible and touch-target rules; tests/accessibility.py covers 320/390/768/1024/1440 CSS widths when Chromium is available"
+      "remaining": [
+        "Assistive technology and physical device review, localization review"
+      ]
     },
     {
       "id": "P31",
@@ -580,17 +497,14 @@
       "dependency": "clinical",
       "acceptance": "Route to qualified eligible specialist; availability",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Specialty selection persists. Configured clinician scope restricts bookings and acceptance.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_workflows.py"
+        "tests/examples.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Verified professional directory and real specialty coverage"
+      ]
     },
     {
       "id": "D01",
@@ -598,18 +512,16 @@
       "role": "D",
       "dependency": "clinical",
       "acceptance": "Verify Approbation, scope, practice and KV eligibility",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 3,
+      "status": "A credential review has separate actors. An expired or rejected credential prevents new assignments.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/groups.py",
+        "tests/normal_workflows.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Authoritative professional registry and KV verification"
+      ]
     },
     {
       "id": "D02",
@@ -617,18 +529,15 @@
       "role": "D",
       "dependency": "PVS,clinical",
       "acceptance": "Practice grants access; revoke on departure",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Practice membership is approved in stages. Revocation invalidates sessions and outstanding invitations.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/normal_workflows.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Real organization membership mapping and identity proof"
+      ]
     },
     {
       "id": "D03",
@@ -636,17 +545,15 @@
       "role": "D",
       "dependency": "privacy",
       "acceptance": "Strong MFA, scoped patient access",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 3,
+      "status": "Synthetic one-time codes expire and are attempt-limited. Scoped sessions cannot change their role.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/normal_clinical.py",
+        "tests/server_acceptance.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Independent second factor, enrollment, recovery and identity service"
+      ]
     },
     {
       "id": "D04",
@@ -655,17 +562,14 @@
       "dependency": "PVS",
       "acceptance": "Publish availability without overlaps",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Quarter-hour schedule edits preserve booked intervals and reject unauthorized changes.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/decisions.py",
+        "tests/server_acceptance.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Practice calendar synchronization and external conflicts"
+      ]
     },
     {
       "id": "D05",
@@ -674,17 +578,14 @@
       "dependency": "clinical",
       "acceptance": "View authorized intake, accept/decline and reason",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Clinicians can inspect requests, accept or decline with a reason. Timeline and queue checks prevent invalid states.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/examples.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Clinical assignment and escalation policy"
+      ]
     },
     {
       "id": "D06",
@@ -692,18 +593,15 @@
       "role": "D",
       "dependency": "payer",
       "acceptance": "New/known patient rules, manual evidence path",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Manual proof selection is checked before starting a visit and independent evidence review survives reload.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/lifecycle.py",
         "tests/normal_clinical.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Evidence policy and insurer verification"
+      ]
     },
     {
       "id": "D07",
@@ -711,18 +609,15 @@
       "role": "D",
       "dependency": "VIDEO",
       "acceptance": "Join correct encounter; fallback/escalation",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "The signaling service restricts access to the verified visit. Separate MeetOne fixtures exercise create recovery and close.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/browser_test.py",
+        "tests/provider_sync.py"
       ],
       "remaining": [
-        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
-        "SDK/Redirect, DPA und Sandbox-Zugang",
-        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Certified provider, device denial and live fallback review"
+      ]
     },
     {
       "id": "D08",
@@ -730,18 +625,15 @@
       "role": "D",
       "dependency": "PVS",
       "acceptance": "Only relevant records, audit access",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Intake and sample files are available to the treating role. Retrieval checks scope and records access.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/normal_clinical.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved PVS history and real attachment pipeline"
+      ]
     },
     {
       "id": "D09",
@@ -750,17 +642,15 @@
       "dependency": "PVS",
       "acceptance": "Authoritative medical record in PVS; corrections tracked",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Draft findings and diagnoses persist for the clinician only. Stale sign-off fails and amendments preserve prior versions.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/persistence.py",
+        "tests/drafts_browser.py",
+        "tests/clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Authoritative PVS record and qualified signature where required"
+      ]
     },
     {
       "id": "D10",
@@ -769,17 +659,14 @@
       "dependency": "PVS,TI",
       "acceptance": "Draft handoff, clinician approval, authoritative status",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Prescription selection is retained in a private draft. Signing, correction and simulated rejection are tested.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/drafts_browser.py",
+        "tests/clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved signing and prescribing service"
+      ]
     },
     {
       "id": "D11",
@@ -788,17 +675,14 @@
       "dependency": "PVS",
       "acceptance": "Rules, medical judgment and release",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Clinician chooses AU and referral details, reviews them and releases the chosen documents to the patient.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/examples.py",
         "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Practice policy, PVS and KIM acknowledgment"
+      ]
     },
     {
       "id": "D12",
@@ -807,17 +691,14 @@
       "dependency": "clinical",
       "acceptance": "Document disposition and next steps",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Disposition including in-person escalation is saved with the signed encounter and shown in follow-up.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/lifecycle.py",
+        "tests/examples.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Clinical review and monitored escalation service"
+      ]
     },
     {
       "id": "D13",
@@ -825,18 +706,15 @@
       "role": "D",
       "dependency": "PVS,payer",
       "acceptance": "Complete clinical record; reviewed EBM/GOÄ data",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Coding choices are stored at completion. Billing requires release, handoff and a valid claim transition.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/examples.py",
         "tests/normal_clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Current EBM and GOÄ mappings plus payer validation"
+      ]
     },
     {
       "id": "D14",
@@ -845,17 +723,15 @@
       "dependency": "PVS,payer",
       "acceptance": "Validated format, accepted by practice, reconciliation",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Synthetic PVS handoff persists success or fails without applying the mutation. Repeated handoff is rejected.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/examples.py",
+        "tests/groups.py",
+        "tests/clinical.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Accepted export file, transport, acknowledgment and clearing"
+      ]
     },
     {
       "id": "D15",
@@ -863,18 +739,15 @@
       "role": "D",
       "dependency": "payer",
       "acceptance": "Reconciled settlement statement",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 2,
+      "status": "The doctor downloads a case statement with claim status and sees aggregate settlement. Private payment details stay hidden.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/normal_clinical.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Contracted fees, individual earnings and settlement statements"
+      ]
     },
     {
       "id": "D16",
@@ -882,18 +755,15 @@
       "role": "D",
       "dependency": "VIDEO",
       "acceptance": "Invite eligible patient and isolate practice context",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 2,
+      "status": "Invitation acceptance or refusal is scoped to the doctor and patient workflow.",
       "tests": [
-        "tests/server_acceptance.py",
-        "tests/normal_clinical.py"
+        "tests/normal_workflows.py",
+        "tests/decisions.py"
       ],
       "remaining": [
-        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
-        "SDK/Redirect, DPA und Sandbox-Zugang",
-        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Real recipient verification and external invitation delivery"
+      ]
     },
     {
       "id": "D17",
@@ -902,16 +772,14 @@
       "dependency": "privacy",
       "acceptance": "No stranded appointment; revoke active tokens",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Booking can be paused. Revocation invalidates doctor sessions, signaling and invitations. Regrant needs a new session.",
       "tests": [
-        "tests/server_acceptance.py",
+        "tests/persistence.py",
         "tests/normal_clinical.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Staffed handoff for active cases and identity provider revocation"
+      ]
     },
     {
       "id": "A01",
@@ -920,17 +788,14 @@
       "dependency": "clinical",
       "acceptance": "Verified organization, role and consent boundaries",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Organization verification and practice membership are persisted within isolated synthetic workspaces.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/normal_workflows.py",
+        "tests/practice_org.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Verified organization onboarding and multi-site directory"
+      ]
     },
     {
       "id": "A02",
@@ -938,17 +803,15 @@
       "role": "A",
       "dependency": "privacy",
       "acceptance": "Least privilege and access audits",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "Reception is limited to schedule data. Doctor and reception grants can be withdrawn without reviving old sessions.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/lifecycle.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Enterprise directory, access review and audit sign-off"
+      ]
     },
     {
       "id": "A03",
@@ -957,13 +820,14 @@
       "dependency": "none",
       "acceptance": "Capacity, wait and incident signals without excess PHI",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Queue filters operate on current visits and aggregates. Administration receives a restricted record projection.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/examples.py"
       ],
-      "remaining": [],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+      "remaining": [
+        "Operational capacity baseline and alert thresholds"
+      ]
     },
     {
       "id": "A04",
@@ -971,18 +835,15 @@
       "role": "A",
       "dependency": "clinical",
       "acceptance": "Versioned publication with medical approval",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 4,
+      "status": "A clinician reviews the questionnaire before publication. Version conflicts and unapproved changes are rejected.",
       "tests": [
-        "tests/practice_org.py",
+        "tests/lifecycle.py",
         "tests/normal_workflows.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Clinical sign-off on real content"
+      ]
     },
     {
       "id": "A05",
@@ -990,18 +851,15 @@
       "role": "A",
       "dependency": "clinical",
       "acceptance": "Expired credentials prevent new assignment",
-      "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "achieved_level": 3,
+      "status": "Credential denial and expiry stop assignments. A new approved review enables the synthetic route.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/groups.py",
+        "tests/lifecycle.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Independent verification and renewal monitoring"
+      ]
     },
     {
       "id": "A06",
@@ -1010,16 +868,14 @@
       "dependency": "privacy",
       "acceptance": "Redacted default views, scoped escalation",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "A scoped support queue records take-over and resolution with a ticket history and limited topics.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/workflows.py",
+        "tests/server_acceptance.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Support staffing, response targets and privacy approval"
+      ]
     },
     {
       "id": "A07",
@@ -1028,17 +884,14 @@
       "dependency": "PAY,payer",
       "acceptance": "Ledger, disputes, failed payment, invoice audit",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "Capture, refund, dispute resolution, claim rejection and resubmission feed settlement checks. Mismatches remain visible.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/persistence.py",
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Provider statement matching and practice finance review"
+      ]
     },
     {
       "id": "A08",
@@ -1047,17 +900,15 @@
       "dependency": "PVS",
       "acceptance": "Failed messages visible, safe retry and dedup",
       "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "status": "All 18 probes run the synthetic adapter contract. Only due known failures retry. Ambiguous writes require review and exhausted work stops.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/integrations.py",
+        "tests/provider_sync.py",
+        "tests/product_maturity.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Vendor-specific clearing decisions and monitored sandbox delivery"
+      ]
     },
     {
       "id": "A09",
@@ -1065,18 +916,16 @@
       "role": "A",
       "dependency": "payer",
       "acceptance": "Effective dated contract rules and audit",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Contract dates and overlap are checked. Enrollment and payer decisions respect their effective period.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/finance.py",
+        "tests/groups.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Payer agreements and contractual pricing logic"
+      ]
     },
     {
       "id": "A10",
@@ -1085,16 +934,15 @@
       "dependency": "privacy",
       "acceptance": "Immutable audit events and legal retention",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Event and download history is scoped by practice. Retention settings and an administrator export are exercised.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/groups.py",
+        "tests/normal_clinical.py",
+        "tests/practice_org.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Tamper-resistant archival infrastructure, legal holds and DPO review"
+      ]
     },
     {
       "id": "A11",
@@ -1103,16 +951,14 @@
       "dependency": "privacy",
       "acceptance": "Alert, contain, communicate, recover",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "A contained incident blocks booking. Communication publishes a notice and recovery clears it. Invalid transitions are denied.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/persistence.py",
+        "tests/groups.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Monitoring, incident owners and approved notification routes"
+      ]
     },
     {
       "id": "A12",
@@ -1121,16 +967,14 @@
       "dependency": "privacy",
       "acceptance": "Aggregated metrics; no patient advertising trackers",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "The dashboard counts active, canceled and completed visits. Queue filters and saved aggregate snapshots are exercised.",
       "tests": [
         "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py"
       ],
       "remaining": [
-        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
-        "Produktions-Sicherheitsnachweise und Incident-Prozess"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Data quality, reporting definitions and analytics approval"
+      ]
     },
     {
       "id": "A13",
@@ -1139,17 +983,14 @@
       "dependency": "clinical",
       "acceptance": "Approved claims, language, availability disclaimers",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Administrator publishes or withdraws a versioned German notice for two supported test regions. Published copy is visible to the patient.",
       "tests": [
-        "tests/practice_org.py",
-        "tests/normal_workflows.py"
+        "tests/normal_clinical.py",
+        "tests/persistence.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Regional service authorization and approved public copy"
+      ]
     },
     {
       "id": "X01",
@@ -1157,19 +998,15 @@
       "role": "X",
       "dependency": "PARTNER,clinical",
       "acceptance": "Separate consent, approved workflow, pharmacy settlement",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Pharmacy choice, clinician response and patient consent are recorded by distinct actors.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
+        "tests/normal_workflows.py",
         "tests/decisions.py"
       ],
       "remaining": [
-        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
-        "Callback-/Statusformat und Supportprozess",
-        "Partner- und klinische Abnahme"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Partner agreement, handoff and settlement"
+      ]
     },
     {
       "id": "X02",
@@ -1177,19 +1014,15 @@
       "role": "X",
       "dependency": "PARTNER,payer",
       "acceptance": "Contract eligibility, order/result and clinical follow-up",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Consent gates ordering. A result must follow an order and review records a disposition.",
       "tests": [
         "tests/clinical.py",
-        "tests/finance.py",
-        "tests/decisions.py"
+        "tests/normal_workflows.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Lab identity, message mapping, eligibility and escalation"
+      ]
     },
     {
       "id": "X03",
@@ -1197,19 +1030,15 @@
       "role": "X",
       "dependency": "PAYER",
       "acceptance": "Signed contract and tested claims route",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Selective enrollment supports denial, effective dates and expiry across roles.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
-        "tests/decisions.py"
+        "tests/groups.py",
+        "tests/normal_workflows.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Signed selective contract, claim format and payer acceptance"
+      ]
     },
     {
       "id": "X04",
@@ -1217,19 +1046,15 @@
       "role": "X",
       "dependency": "PARTNER,payer",
       "acceptance": "Separately negotiated and approved service",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Regional assignment needs a clinician decision and patient response.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
+        "tests/normal_workflows.py",
         "tests/decisions.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Regional participation agreement, coverage and billing"
+      ]
     },
     {
       "id": "X05",
@@ -1238,18 +1063,14 @@
       "dependency": "clinical",
       "acceptance": "Staffed rota, escalation, measured SLA; no unsupported claim",
       "achieved_level": 2,
-      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "status": "Shift coverage or escalation follows a recorded decision. The app makes no round-the-clock service guarantee.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
-        "tests/decisions.py"
+        "tests/normal_workflows.py",
+        "tests/groups.py"
       ],
       "remaining": [
-        "Benannte medizinische Leitung und genehmigte Fachprozesse",
-        "Credential-/Qualitätsprüfung und klinische Abnahme",
-        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
-      ],
-      "evidence": "server.py apply/transact path with SQLite practice/event/session persistence, permit role gate and project role projection. Capability-specific listed tests"
+        "Verified staffing, measured response times and on-call escalation"
+      ]
     },
     {
       "id": "X06",
@@ -1257,19 +1078,15 @@
       "role": "X",
       "dependency": "clinical,payer",
       "acceptance": "Separate intended-purpose/legal assessment and physician decision; otherwise disabled",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Written intake produces a request with consent. A clinician reviews it before any synthetic release.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
-        "tests/decisions.py"
+        "tests/workflows.py",
+        "tests/examples.py"
       ],
       "remaining": [
-        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
-        "Sandbox- und Produktionsfreigabe",
-        "Finanzielle Abstimmung und PCI-Scope"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Clinical and intended-use approval before real asynchronous treatment"
+      ]
     },
     {
       "id": "X07",
@@ -1277,19 +1094,15 @@
       "role": "X",
       "dependency": "PARTNER,clinical",
       "acceptance": "Approved assessment product/workflow; MDR determination",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 2,
+      "status": "An assisted assessment ends with a human decision on consultation or in-person assessment.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
+        "tests/normal_workflows.py",
         "tests/decisions.py"
       ],
       "remaining": [
-        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
-        "Callback-/Statusformat und Supportprozess",
-        "Partner- und klinische Abnahme"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Approved clinical protocol and intended-purpose assessment"
+      ]
     },
     {
       "id": "X08",
@@ -1297,19 +1110,15 @@
       "role": "X",
       "dependency": "PVS",
       "acceptance": "Second adapter passes common contract tests",
-      "achieved_level": 4,
-      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "achieved_level": 3,
+      "status": "Typed PVS and HL7 simulators share replay checks. FHIR R4 capability discovery filters supported resources and interactions.",
       "tests": [
-        "tests/clinical.py",
-        "tests/finance.py",
-        "tests/decisions.py"
+        "tests/provider_sync.py",
+        "tests/groups.py"
       ],
       "remaining": [
-        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
-        "Testmandant und Feld-/Statusmapping",
-        "Abnahme mit Praxis und medizinischer Leitung"
-      ],
-      "evidence": "server.py capability path plus synthetic adapter/clinical/finance/case transition, SQLite delivery/event persistence, role authorization and deterministic failure handling. Capability-specific listed tests"
+        "Second contracted PVS with profile, sandbox and end-to-end conformance"
+      ]
     }
   ]
 }

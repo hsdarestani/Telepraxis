@@ -49,6 +49,15 @@ def meeting_event(event):
                 updated=instant(event["occurred_at"]))
 
 
+def appointment_hint(event):
+    """A scheduling webhook is only a hint. Fetch the authoritative record."""
+    validate_json_payload(event, required=("event", "occurred_at", "payload"))
+    require(event["event"] in ("appointment.created","appointment.cancel","appointment.complete",
+                                "appointment.schedule","appointment.reschedule","appointment.reopen"))
+    data = validate_json_payload(event["payload"],required=("public_id",))
+    return dict(id=identifier(data["public_id"]),occurred=instant(event["occurred_at"]))
+
+
 def appointment(item):
     validate_json_payload(item, required=("id", "status", "updated_at", "scheduled_at"))
     status = item["status"]
@@ -140,6 +149,12 @@ class MeetOne:
         self.client.request("PUT","/api/rooms/"+key+"/close",operation="room.close",retry_write=False)
         return self.room(key)
 
+    def read_appointment(self, public_id):
+        key=identifier(public_id)
+        row=appointment(self.client.request("GET",self.route+"/"+key,operation="appointment.read"))
+        require(row["id"]==key)
+        return row
+
     def _next(self, header, since):
         if not header:
             return None
@@ -147,12 +162,15 @@ class MeetOne:
         if not links:
             require(not re.search(r'rel\s*=\s*"?next\b', header, re.I))
             return None
-        require(len(links)==1)
+        require(len(links)==1 and len(links[0])<=4096)
         url = urlsplit(links[0])
         origin = urlsplit(self.client.config.base_url)
         require(url.scheme=="https" and url.netloc==origin.netloc and
                 url.path==self.route and not url.fragment)
-        query = parse_qs(url.query, strict_parsing=True)
+        try:
+            query = parse_qs(url.query, strict_parsing=True, max_num_fields=3)
+        except ValueError as exc:
+            raise IntegrationRuntimeError("Malformed sync link") from exc
         require(set(query)<= {"page","per_page","updated_since"} and
                 query.get("updated_since")==[since] and len(query.get("page",[]))==1)
         return url.path+"?"+url.query

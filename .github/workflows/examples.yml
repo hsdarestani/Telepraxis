@@ -23,6 +23,8 @@ jobs:
           python -I -B -c "import runpy;runpy.run_path('server.py')"
           python tests/persistence.py
           python tests/provider_sync.py
+          python tools/generate_maturity.py
+          git diff --exit-code -- docs/product-maturity.json docs/10-product-maturity.md
       - name: Check drafts and offline recovery under the public CSP
         if: success() || failure()
         run: |
