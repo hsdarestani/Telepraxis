@@ -23,6 +23,8 @@ jobs:
       - if: success() || failure()
         run: python tests/browser_test.py tests/layout.py
       - if: success() || failure()
+        run: python tests/browser_test.py tests/accessibility.py
+      - if: success() || failure()
         run: python tests/browser_test.py tests/product_maturity.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/accounts.py
@@ -33,7 +35,7 @@ jobs:
       - if: success() || failure()
         run: python tests/server_acceptance.py && python tests/decisions.py && python tests/groups.py && python tests/lifecycle.py
       - if: success() || failure()
-        run: python tests/integrations.py && python -m py_compile server.py
+        run: python tests/integrations.py && python tests/runtime_contracts.py && python -m py_compile server.py integration_runtime.py
       - if: success() || failure()
         run: python tests/browser_test.py tests/examples.py
       - if: success() || failure()

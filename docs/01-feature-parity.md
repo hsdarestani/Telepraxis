@@ -75,3 +75,8 @@ Baseline 2026-12-16. All rows PLANNED. Evidence IDs in [09](09-evidence.md). E =
 
 ## Scope verification
 Inspect public treatment catalog, official help center, iOS/Android store flows, doctor/MVZ materials and partner offerings. Obtain authorized walkthroughs of authenticated patient/doctor/practice flows without real patient data. Record dated screenshots/observations privately; split confirmed versus inferred. No unauthorized reverse engineering, scraping private endpoints or reproducing protected assets. Validate edge cases, regional and insurance variations. Live parity requires services and contracts, not only UI. No claim of an exact exhaustive competitor inventory yet.
+
+
+### Continuation scope note
+
+P01 currently delivers a responsive German web application with a tested PWA shell and a synthetic registration flow. It does not claim native iOS or Android binaries. P30 covers responsive web accessibility and language behavior. Native application packaging, store review and platform-specific acceptance remain separate work.

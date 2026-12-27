@@ -20,7 +20,7 @@ with sync_playwright() as pw:
  click(a,'Code anfordern')
  a.locator('#code_account input').fill(a.locator('#code_account p').inner_text()[-6:])
  click(a,'Code prüfen');a.wait_for_function('data.flow.account===2')
- click(a,'Testkonto verwalten');click(a,'Zugang erstellen')
+ click(a,'Testkonto verwalten');click(a,'Zugang erstellen');a.wait_for_function('data.account?.status==="active"')
  name,password,code=credentials(a)
  g=open_account()
  click(g,'Testkonto verwalten');g.locator('dialog summary').click()

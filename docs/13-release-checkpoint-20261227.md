@@ -40,3 +40,30 @@ Before the release, the live desktop patient shell showed the existing dashboard
 ## Next executable step
 
 When provider contracts, credentials, certificates, scopes, callback URLs and approvals become available, use [11-external-dependency-register.md](11-external-dependency-register.md). Configure one adapter in sandbox mode, run its contract and end-to-end acceptance, record the connection health evidence, then promote through a separate reviewed release. Keep all unverified providers disabled and synthetic-only.
+
+## Continuation handover verification
+
+The continuation worker verified the repository and deployment state before making changes.
+
+| Item | Verified state |
+|---|---|
+| Repository main at handover | `2a1a34e1a0ddf21f144ed63757ce158fee9e2a95` |
+| Continuation branch | `continuation/product-maturity-20261227` |
+| Continuation branch head | `1d88072` (`c489d63`, `530218c`, `1d88072`) |
+| PR #5 | Merged at `2a1a34e1a0ddf21f144ed63757ce158fee9e2a95` |
+| Latest Telepraxis protected CI | Run `52154894405`, successful on PR #5 revision |
+| Public `/revision.json` at inspection | `7a35bdf13f75f0904279b51ea106300f46bd2e0d` |
+| Deployment conclusion | PR #5 was merged and accepted by source CI, but its final revision was not deployed to the public service. The live service still reports the PR #3 revision. |
+| Local browser conclusion | Chromium installation is blocked by the executor network policy and the supplied `/usr/bin/chromium` wrapper targets a missing binary. Browser screenshots and interactions therefore remain protected-runner evidence. |
+
+## Continuation work recorded
+
+- Added `integration_runtime.py` with environment-scoped provider configuration, secret-safe status, HTTPS and tenant validation, bearer transport, payload validation, retry classification, stable idempotency keys, MeetOne room response filtering and signed webhook verification.
+- Connected `server.py` synthetic dispatches to `integration_outbox` and added durable webhook receipts through `process_integration_webhook(...)`. No provider is activated and no secret is returned to the browser.
+- Added the PWA shell metadata, generated brand icons, install prompt handling and responsive Integration Center metadata.
+- Added `tests/runtime_contracts.py` and `tests/accessibility.py`. The latter covers 320, 390, 768, 1024 and 1440 CSS widths when Chromium is available.
+- Updated the capability matrix, feature parity scope note, design-system review sizes and external dependency estimates with specific continuation evidence.
+
+## Continuation verification
+
+The local Python suites for server acceptance, accounts, lifecycle, decisions, groups, finance, clinical, practice organization, integrations and provider runtime contracts pass after these changes. `py_compile` and the service JavaScript syntax check pass. The protected browser workflow still needs to run on the continuation revision because the local executor cannot launch Chromium. The next executable release action is to push this branch through the repository's existing protected pull request and deployment process, then re-check `/revision.json` and all live journeys. No final production deployment is claimed in this checkpoint.
