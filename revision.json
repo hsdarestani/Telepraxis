@@ -1,0 +1,15 @@
+{
+  "source_repository": "hsdarestani/Telepraxis",
+  "source_revision": "f8faa17e151d7f8fbb4a0d36ccc7c89069626104",
+  "source_tree": "af7120be5da4756d9bacd339a0f275bdcc13f8d8",
+  "acceptance_run": null,
+  "parity_pull_request": null,
+  "deploy_blobs": {
+    "index.html": "2288a69622eca649717d0bfc327adf283ad62e52",
+    "sw.js": "a284916f8fd95e4372729a4c8cf9a029d9666200",
+    "manifest.webmanifest": "d54501cbdecfdef8aa129dbe2747d52edf00ff95",
+    "icon.svg": "26521ffd2a182289849ea1de34d1ca9ab7e019df",
+    "server.py": "ed8857c864ee7331ecde66e0dcde4f26958ea131",
+    "telepraxis.service": "b825921089f22eddc52732a5cb795b4d3dd3400d"
+  }
+}

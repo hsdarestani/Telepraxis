@@ -12,6 +12,9 @@ Version 0.1 | 2026-12-16 | Proposed, not a medical or legal approval
 | [05 Compliance](05-compliance.md) | Legal, safety, privacy and security release gates |
 | [08 Verification](08-verification.md) | Test strategy and definition of done |
 | [09 Evidence register](09-evidence.md) | Primary sources and limitations |
+| [10 Product maturity](10-product-maturity.md) | Evidence-based L1–L6 maturity matrix for all 69 capabilities |
+| [11 External dependency register](11-external-dependency-register.md) | Owner handover checklists and activation / rollback procedures |
+| [12 Design system](12-design-system.md) | Reusable visual, responsive and accessibility rules |
 | [UX parity matrix](ux-parity-matrix.md) | 69-capability evidence-based UX parity audit |
 | [UX flow comparison](ux-flow-comparison.md) | Competitor versus Telepraxis flow and branch comparison |
 | [UX research evidence](ux-research-evidence.md) | Dated public sources, observations and limitations |

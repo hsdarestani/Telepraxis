@@ -1,0 +1,1243 @@
+{
+  "updated": "2026-12-27",
+  "framework": {
+    "L1": "User interface implemented",
+    "L2": "Internal business logic and persistence operational",
+    "L3": "Required integration architecture and justified prerequisites implemented",
+    "L4": "Simulated or sandbox behavior verified through meaningful tests",
+    "L5": "Actual external integration verified end-to-end",
+    "L6": "Operational, security and applicable regulatory readiness independently established"
+  },
+  "capabilities": [
+    {
+      "id": "P01",
+      "name": "Patient: web registration and mobile apps",
+      "role": "P",
+      "dependency": "privacy",
+      "acceptance": "Register, verify contact, resume on iOS/Android; own branding",
+      "achieved_level": 1,
+      "status": "L1 · Benutzeroberfläche vorhanden, weitere Plattformtiefe offen",
+      "tests": [
+        "tests/layout.py",
+        "tests/ux_normal_navigation.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "Login, recovery, session/device management",
+      "role": "P",
+      "dependency": "privacy",
+      "acceptance": "Expiring tokens, revoke devices, recovery verified",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "Patient profile and contact details",
+      "role": "P",
+      "dependency": "PVS",
+      "acceptance": "Edit and reconcile identifiers without duplicates",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "Identity and insurance evidence",
+      "role": "P",
+      "dependency": "PVS,payer",
+      "acceptance": "Evidence recorded; clinician confirms coverage route",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "GKV, PKV, self-pay selection",
+      "role": "P",
+      "dependency": "payer,pay",
+      "acceptance": "Correct eligibility and price disclosure per route",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "P06",
+      "name": "Dependent/child accounts",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Guardian authorization verified, records isolated",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P07",
+      "name": "Treatment catalog, search and information",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Browse supported indications; emergency warning",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "Request consultation, prescription, AU, referral",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Request is not a guarantee of document issuance",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P09",
+      "name": "Versioned structured intake/anamnesis",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Required data and consent validated and resumed",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "Upload images and documents",
+      "role": "P",
+      "dependency": "privacy",
+      "acceptance": "Authorized scan/quarantine, safe retrieval",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "Scheduled consultation selection",
+      "role": "P",
+      "dependency": "PVS",
+      "acceptance": "No double booking; timezone correct",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P12",
+      "name": "On-demand availability / queue",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Capacity-aware queue, ETA uncertainty, cancellation",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P13",
+      "name": "Doctor matching and request acceptance",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Atomic assignment, requeue if declined or timeout",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "P14",
+      "name": "Reminder, join and technical precheck",
+      "role": "P",
+      "dependency": "VIDEO",
+      "acceptance": "Device checks, expiring room access, retry",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
+        "SDK/Redirect, DPA und Sandbox-Zugang",
+        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
+      ]
+    },
+    {
+      "id": "P15",
+      "name": "Certified video consultation",
+      "role": "P",
+      "dependency": "VIDEO",
+      "acceptance": "Real certified session end-to-end with verified doctor",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
+        "SDK/Redirect, DPA und Sandbox-Zugang",
+        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
+      ]
+    },
+    {
+      "id": "P16",
+      "name": "Audio/chat communication",
+      "role": "P",
+      "dependency": "clinical,VIDEO",
+      "acceptance": "Secure messaging; audio-only care only if legally permitted",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
+        "SDK/Redirect, DPA und Sandbox-Zugang",
+        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
+      ]
+    },
+    {
+      "id": "P17",
+      "name": "Appointment history, reschedule/cancel",
+      "role": "P",
+      "dependency": "PVS,pay",
+      "acceptance": "State sync and refund when applicable",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P18",
+      "name": "Released clinical documents and history",
+      "role": "P",
+      "dependency": "PVS",
+      "acceptance": "Only correct patient and released version accessible",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P19",
+      "name": "GKV electronic prescription",
+      "role": "P",
+      "dependency": "PVS,TI",
+      "acceptance": "Signed and transmitted by clinician; verified status",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P20",
+      "name": "Private prescription",
+      "role": "P",
+      "dependency": "PVS,clinical",
+      "acceptance": "Valid approved route and clinician signature",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P21",
+      "name": "AU/eAU",
+      "role": "P",
+      "dependency": "PVS,TI",
+      "acceptance": "Correct eligibility, dispatch and patient copy",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P22",
+      "name": "Referral and follow-up",
+      "role": "P",
+      "dependency": "PVS,clinical",
+      "acceptance": "Clinician-issued document or in-person handoff",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "P23",
+      "name": "Local pharmacy redemption",
+      "role": "P",
+      "dependency": "TI",
+      "acceptance": "Approved token/eGK route, patient choice",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Zugelassener TI/KIM/eRezept-Weg und PVS-Modul",
+        "Zertifikate, Rollen und Testnachweise",
+        "Klinische und rechtliche Freigabe"
+      ]
+    },
+    {
+      "id": "P24",
+      "name": "Mail-order pharmacy",
+      "role": "P",
+      "dependency": "PARTNER",
+      "acceptance": "Explicit selection, secure transfer, outcome reconciliation",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
+        "Callback-/Statusformat und Supportprozess",
+        "Partner- und klinische Abnahme"
+      ]
+    },
+    {
+      "id": "P25",
+      "name": "Invoice and payment methods",
+      "role": "P",
+      "dependency": "PAY",
+      "acceptance": "Correct invoice, secure payment, reconciliation",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "P26",
+      "name": "Refund / canceled appointment",
+      "role": "P",
+      "dependency": "PAY",
+      "acceptance": "Idempotent refund and visible status",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "P27",
+      "name": "Insurance partner benefits",
+      "role": "P",
+      "dependency": "PAYER",
+      "acceptance": "Eligibility, enrollment, effective dates, no false entitlements",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "P28",
+      "name": "Patient support and complaints",
+      "role": "P",
+      "dependency": "privacy",
+      "acceptance": "Ticket creation, tracked resolution, limited access",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "P29",
+      "name": "Privacy rights and preferences",
+      "role": "P",
+      "dependency": "privacy",
+      "acceptance": "Export, correction, erasure subject to retention",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "P30",
+      "name": "Accessibility, language, responsive UI",
+      "role": "P",
+      "dependency": "none",
+      "acceptance": "Keyboard, screen reader, readable forms; German primary",
+      "achieved_level": 1,
+      "status": "L1 · Benutzeroberfläche vorhanden, weitere Plattformtiefe offen",
+      "tests": [
+        "tests/layout.py",
+        "tests/ux_normal_navigation.py"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "P31",
+      "name": "Specialty consultation",
+      "role": "P",
+      "dependency": "clinical",
+      "acceptance": "Route to qualified eligible specialist; availability",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "D01",
+      "name": "Doctor onboarding, professional credentials",
+      "role": "D",
+      "dependency": "clinical",
+      "acceptance": "Verify Approbation, scope, practice and KV eligibility",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "D02",
+      "name": "Practice association and approval",
+      "role": "D",
+      "dependency": "PVS,clinical",
+      "acceptance": "Practice grants access; revoke on departure",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D03",
+      "name": "Doctor MFA and permission scopes",
+      "role": "D",
+      "dependency": "privacy",
+      "acceptance": "Strong MFA, scoped patient access",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "D04",
+      "name": "Calendar, availability and shifts",
+      "role": "D",
+      "dependency": "PVS",
+      "acceptance": "Publish availability without overlaps",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D05",
+      "name": "Request review and acceptance",
+      "role": "D",
+      "dependency": "clinical",
+      "acceptance": "View authorized intake, accept/decline and reason",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "D06",
+      "name": "Patient identity/insurance confirmation",
+      "role": "D",
+      "dependency": "payer",
+      "acceptance": "New/known patient rules, manual evidence path",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "D07",
+      "name": "Encounter workspace and certified room",
+      "role": "D",
+      "dependency": "VIDEO",
+      "acceptance": "Join correct encounter; fallback/escalation",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
+        "SDK/Redirect, DPA und Sandbox-Zugang",
+        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
+      ]
+    },
+    {
+      "id": "D08",
+      "name": "Review intake, history and attachments",
+      "role": "D",
+      "dependency": "PVS",
+      "acceptance": "Only relevant records, audit access",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D09",
+      "name": "Clinical notes, diagnoses, findings",
+      "role": "D",
+      "dependency": "PVS",
+      "acceptance": "Authoritative medical record in PVS; corrections tracked",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D10",
+      "name": "Prescription creation workflow",
+      "role": "D",
+      "dependency": "PVS,TI",
+      "acceptance": "Draft handoff, clinician approval, authoritative status",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D11",
+      "name": "AU and referral workflow",
+      "role": "D",
+      "dependency": "PVS",
+      "acceptance": "Rules, medical judgment and release",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D12",
+      "name": "Follow-up and in-person escalation",
+      "role": "D",
+      "dependency": "clinical",
+      "acceptance": "Document disposition and next steps",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "D13",
+      "name": "Encounter completion and coding",
+      "role": "D",
+      "dependency": "PVS,payer",
+      "acceptance": "Complete clinical record; reviewed EBM/GOÄ data",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D14",
+      "name": "Billing file / export to practice",
+      "role": "D",
+      "dependency": "PVS,payer",
+      "acceptance": "Validated format, accepted by practice, reconciliation",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "D15",
+      "name": "Earnings and fee transparency",
+      "role": "D",
+      "dependency": "payer",
+      "acceptance": "Reconciled settlement statement",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "D16",
+      "name": "Doctor workspace for own patients",
+      "role": "D",
+      "dependency": "VIDEO",
+      "acceptance": "Invite eligible patient and isolate practice context",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "Zertifizierter Videoanbieter und dokumentierter Geltungsbereich",
+        "SDK/Redirect, DPA und Sandbox-Zugang",
+        "End-to-end-Abnahme mit qualifizierter Ärztin oder qualifiziertem Arzt"
+      ]
+    },
+    {
+      "id": "D17",
+      "name": "Unavailability, logout, access revocation",
+      "role": "D",
+      "dependency": "privacy",
+      "acceptance": "No stranded appointment; revoke active tokens",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/server_acceptance.py",
+        "tests/normal_clinical.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A01",
+      "name": "Multi-practice/MVZ tenant onboarding",
+      "role": "A",
+      "dependency": "clinical",
+      "acceptance": "Verified organization, role and consent boundaries",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "Staff roles and support RBAC",
+      "role": "A",
+      "dependency": "privacy",
+      "acceptance": "Least privilege and access audits",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "Operations dashboard and queue oversight",
+      "role": "A",
+      "dependency": "none",
+      "acceptance": "Capacity, wait and incident signals without excess PHI",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": []
+    },
+    {
+      "id": "A04",
+      "name": "Treatment catalog and questionnaire editor",
+      "role": "A",
+      "dependency": "clinical",
+      "acceptance": "Versioned publication with medical approval",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "Credential renewal and quality workflow",
+      "role": "A",
+      "dependency": "clinical",
+      "acceptance": "Expired credentials prevent new assignment",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "Patient support case handling",
+      "role": "A",
+      "dependency": "privacy",
+      "acceptance": "Redacted default views, scoped escalation",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "Finance and reconciliation",
+      "role": "A",
+      "dependency": "PAY,payer",
+      "acceptance": "Ledger, disputes, failed payment, invoice audit",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "Integration health/retry/clearing",
+      "role": "A",
+      "dependency": "PVS",
+      "acceptance": "Failed messages visible, safe retry and dedup",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "Partner/insurance policy administration",
+      "role": "A",
+      "dependency": "payer",
+      "acceptance": "Effective dated contract rules and audit",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "Audit, consent, data request workflows",
+      "role": "A",
+      "dependency": "privacy",
+      "acceptance": "Immutable audit events and legal retention",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "Incident and service status management",
+      "role": "A",
+      "dependency": "privacy",
+      "acceptance": "Alert, contain, communicate, recover",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "Analytics and service quality",
+      "role": "A",
+      "dependency": "privacy",
+      "acceptance": "Aggregated metrics; no patient advertising trackers",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "DPO: Zweck, Rechtsgrundlage, DPIA, Aufbewahrung und Betroffenenprozesse",
+        "Produktions-Sicherheitsnachweise und Incident-Prozess"
+      ]
+    },
+    {
+      "id": "A13",
+      "name": "Public content and supported regions",
+      "role": "A",
+      "dependency": "clinical",
+      "acceptance": "Approved claims, language, availability disclaimers",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/practice_org.py",
+        "tests/normal_workflows.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "X01",
+      "name": "Pharmacy-assisted telemedicine",
+      "role": "X",
+      "dependency": "PARTNER,clinical",
+      "acceptance": "Separate consent, approved workflow, pharmacy settlement",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
+        "Callback-/Statusformat und Supportprozess",
+        "Partner- und klinische Abnahme"
+      ]
+    },
+    {
+      "id": "X02",
+      "name": "Partner laboratory services",
+      "role": "X",
+      "dependency": "PARTNER,payer",
+      "acceptance": "Contract eligibility, order/result and clinical follow-up",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "X03",
+      "name": "Selective contracts and enrollment",
+      "role": "X",
+      "dependency": "PAYER",
+      "acceptance": "Signed contract and tested claims route",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "X04",
+      "name": "Regional KV partnership offerings",
+      "role": "X",
+      "dependency": "PARTNER,payer",
+      "acceptance": "Separately negotiated and approved service",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "X05",
+      "name": "24/7 service coverage",
+      "role": "X",
+      "dependency": "clinical",
+      "acceptance": "Staffed rota, escalation, measured SLA; no unsupported claim",
+      "achieved_level": 2,
+      "status": "L2 · Interne synthetische Logik und Persistenz geprüft",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "Benannte medizinische Leitung und genehmigte Fachprozesse",
+        "Credential-/Qualitätsprüfung und klinische Abnahme",
+        "Prüfung der einschlägigen Zulassungs- oder Zertifizierungspflichten"
+      ]
+    },
+    {
+      "id": "X06",
+      "name": "Asynchronous questionnaire prescription offerings",
+      "role": "X",
+      "dependency": "clinical,payer",
+      "acceptance": "Separate intended-purpose/legal assessment and physician decision; otherwise disabled",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "PSP-Merchant, Webhook-Signatur und Refund-Vertrag",
+        "Sandbox- und Produktionsfreigabe",
+        "Finanzielle Abstimmung und PCI-Scope"
+      ]
+    },
+    {
+      "id": "X07",
+      "name": "Pharmacy-assisted clinical initial assessment",
+      "role": "X",
+      "dependency": "PARTNER,clinical",
+      "acceptance": "Approved assessment product/workflow; MDR determination",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "Ausgehandelter Partnervertrag und Datenverarbeitungsvereinbarung",
+        "Callback-/Statusformat und Supportprozess",
+        "Partner- und klinische Abnahme"
+      ]
+    },
+    {
+      "id": "X08",
+      "name": "Additional PVS vendors and portability",
+      "role": "X",
+      "dependency": "PVS",
+      "acceptance": "Second adapter passes common contract tests",
+      "achieved_level": 4,
+      "status": "L4 · Synthetischer Vertrag/Simulator geprüft, Live-Aktivierung blockiert",
+      "tests": [
+        "tests/clinical.py",
+        "tests/finance.py",
+        "tests/decisions.py"
+      ],
+      "remaining": [
+        "Vertrag und freigegebene PVS-Schnittstelle oder Gateway",
+        "Testmandant und Feld-/Statusmapping",
+        "Abnahme mit Praxis und medizinischer Leitung"
+      ]
+    }
+  ]
+}
